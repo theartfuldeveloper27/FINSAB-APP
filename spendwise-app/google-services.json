@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "849092495464",
+    "project_id": "finsab-a81a9",
+    "storage_bucket": "finsab-a81a9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:849092495464:android:888e75aac7220b5edfd3dd",
+        "android_client_info": {
+          "package_name": "finsab.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTjsYpTxZpwPdqB3CYfJFCvQ4YyD88ZVI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
