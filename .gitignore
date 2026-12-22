@@ -1,0 +1,16 @@
+node_modules/
+dist/
+android/
+ios/
+.DS_Store
+*.log
+.env
+.env.*
+GoogleService-Info.plist
+.firebase/
+.idea/
+*.apk
+*.aab
+local.properties
+.gradle/
+build/
