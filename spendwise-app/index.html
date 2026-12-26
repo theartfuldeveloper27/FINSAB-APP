@@ -936,8 +936,8 @@ d.innerHTML='<div class="bx"><h3>Log out?</h3><p>Your entries stay safe in your 
 '<button class="bt danger" onclick="logoutAllDevices()">Log out from all devices</button>'+
 '<small class="mu" style="display:block;margin:6px 2px 14px">Signs you out here now, and other devices sign out when they next open FinSab.</small>'+
 (sched?'<button class="bt" onclick="closeModal();cancelLogout()">Cancel scheduled logout ('+Math.max(1,Math.ceil((at-Date.now())/60000))+' min left)</button>'
-:'<button class="bt" onclick="confirmLogout()">Log out from this device in 15 minutes</button>'+
-'<small class="mu" style="display:block;margin:6px 2px 0">You can keep using FinSab until then, and cancel anytime from Account.</small>')+
+:'<button class="bt" onclick="confirmLogout()">Log out from this device</button>'+
+'<small class="mu" style="display:block;margin:6px 2px 0">Security delay — sign-out after 15 minutes, so your account stays safe. You can cancel anytime from Account.</small>')+
 '<button class="ghost" onclick="closeModal()">Cancel</button></div>';
 d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
 async function logoutAllDevices(){closeModal();localStorage.removeItem(LOKEY);toast('Logging out from all devices…');
@@ -964,7 +964,7 @@ return (at&&left?'<div class="lobanner"><b>Logout scheduled</b> — you will be 
 (u.m=='Phone'?''+esc(u.ph):u.m=='Email'?''+(u.email?esc(maskEmail(u.email)):'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>'+ic('edit')+'Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
-vPremiumRows()+vSecurity(at,left)+vSettings()+'<p class="mu" style="text-align:center;margin:18px 0 10px">FinSab v1.5.2 · by The Artful Developers</p><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min) — tap for options':'Log out')+'</span><i>›</i></div></div>'}
+vPremiumRows()+vSecurity(at,left)+vSettings()+'<p class="mu" style="text-align:center;margin:18px 0 10px">FinSab v1.5.3 · by The Artful Developers</p><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min) — tap for options':'Log out')+'</span><i>›</i></div></div>'}
 function initUI(){const P={tx:'M4 6h16M4 12h16M4 18h10',cal:'M3 8a3 3 0 013-3h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M8 3v4M16 3v4',st:'M12 3a9 9 0 109 9h-9z',bd:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',ac:'M3 9a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M16 15h2',ai:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'};
 document.querySelectorAll('nav button').forEach(b=>b.querySelector('span').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[b.dataset.t]}"/></svg>`);
 const nav=document.querySelector('nav'),gl=document.createElement('i');gl.className='gl';nav.prepend(gl);

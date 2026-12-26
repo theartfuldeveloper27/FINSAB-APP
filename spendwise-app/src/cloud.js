@@ -107,7 +107,15 @@ function requireAuth() {
 function mapAuthError(e) {
   const code = String((e && e.code) || '');
   const msg = String((e && e.message) || e || '');
-  const s = code + ' ' + msg;
+  // Native phone-auth failures arrive as message-only, e.g.
+  // "An internal error has occurred. [ INVALID_APP_CREDENTIAL ]" — normalise
+  // underscores so patterns match, and keep the raw code for display.
+  const bracket = (msg.match(/\[\s*([A-Z][A-Z0-9_ ]{2,})\s*\]/) || [])[1];
+  const status = (msg.match(/status code:?\s*(\d{4,6})/i) || [])[1];
+  const rawCode = (bracket ? bracket.trim().replace(/\s+/g, '_') : '') ||
+    (status ? 'STATUS_' + status : '') || code.replace(/^auth\//, '').toUpperCase().replace(/-/g, '_');
+  const suffix = rawCode ? ' (' + rawCode + ')' : '';
+  const s = (code + ' ' + msg).replace(/_/g, '-');
   try { console.warn('[FinSab] auth error:', code || msg); } catch (_) {}
   if (/cancel|closed|popup-closed|user-cancelled/i.test(s)) return 'Sign-in cancelled';
   if (/invalid-email/i.test(s)) return 'Enter a valid email address';
@@ -124,24 +132,22 @@ function mapAuthError(e) {
   if (/session-expired|code-expired|expired.*code/i.test(s)) return 'Code expired. Request a new one';
   if (/missing-verification|no verification/i.test(s)) return 'Request a new code first';
   if (/quota-exceeded|billing-not-enabled|billing/i.test(s))
-    return 'Daily SMS limit reached. Try email sign-in, or try again tomorrow';
-  if (/app-not-authorized|invalid-app-credential|missing-client|not authorized|sha|fingerprint/i.test(s))
-    return 'This app build is not authorised for phone sign-in yet (Firebase SHA setup). Please use email sign-in';
-  if (/play.?integrity|integrity.*(fail|token)|safetynet/i.test(s))
-    return 'Google could not verify this device (Play Integrity). Update Google Play services, or use email sign-in';
+    return 'Daily SMS limit reached. Try email sign-in, or try again tomorrow' + suffix;
+  if (/app-not-authorized|invalid-app-credential|missing-client|not authorized|sha|fingerprint|17028/i.test(s))
+    return 'This app build is not authorised for phone sign-in yet. Please use email sign-in' + suffix;
+  if (/play.?integrity|integrity.*(fail|token)|safetynet|17028/i.test(s))
+    return 'Google could not verify this device. Update Google Play services, or use email sign-in' + suffix;
   if (/captcha|recaptcha/i.test(s))
-    return 'The verification check could not finish. Try again, or use email sign-in';
+    return 'The verification check could not finish. Try again, or use email sign-in' + suffix;
   if (/operation-not-allowed/i.test(s))
-    return 'Phone sign-in is not enabled for FinSab yet. Please use email sign-in';
+    return 'Phone sign-in is not enabled for FinSab yet. Please use email sign-in' + suffix;
   if (/credential-already-in-use|phone-number-already-exists|account-exists-with-different/i.test(s))
     return 'This mobile number is already linked to another FinSab account';
   if (/provider-already-linked/i.test(s)) return 'A mobile number is already connected to this account';
   if (/network|unavailable|offline|failed to fetch/i.test(s)) return 'Network error. Check your connection and try again';
   if (/timeout/i.test(s)) return 'Sending the code took too long. Please try again';
-  if (/internal-error/i.test(s)) return 'Firebase had a temporary problem. Please try again in a moment';
-  const clean = code.replace(/^auth\//, '').replace(/-/g, ' ');
-  return clean ? 'Something went wrong (' + clean + '). Please try again'
-               : 'Something went wrong. Please try again';
+  if (/internal-error/i.test(s)) return 'Phone verification could not start. Please try again' + suffix;
+  return 'Something went wrong. Please try again' + suffix;
 }
 
 
@@ -300,8 +306,9 @@ const Cloud = {
   async sendCode(num, opts) {
     linkMode = !!(opts && opts.link); linkCred = null; phoneAutoVerified = false;
     requireAuth();
-    const phoneNumber = String(num || '').trim();
-    if (!phoneNumber || phoneNumber.length < 8) {
+    let phoneNumber = String(num || '').replace(/[\s()-]/g, '');
+    if (phoneNumber && !phoneNumber.startsWith('+')) phoneNumber = '+' + phoneNumber.replace(/^00/, '');
+    if (!/^\+\d{8,15}$/.test(phoneNumber)) {
       throw new Error('Enter a valid phone number with country code');
     }
 
@@ -309,7 +316,7 @@ const Cloud = {
     await clearPhoneListeners();
     vid = '';
 
-    return new Promise(async (resolve, reject) => {
+    const attempt = () => new Promise(async (resolve, reject) => {
       let settled = false;
       const done = (fn, arg) => {
         if (settled) return;
@@ -355,7 +362,7 @@ const Cloud = {
           phoneHandles.push(failHandle);
         } catch (_) {}
 
-        const options = { phoneNumber };
+        const options = { phoneNumber, timeout: 60 };
         if (!nat) {
           if (!document.getElementById('rc')) {
             const d = document.createElement('div');
@@ -376,6 +383,23 @@ const Cloud = {
         done(reject, e);
       }
     });
+    try {
+      return await attempt();
+    } catch (e) {
+      const m = String((e && (e.code || '') + ' ' + (e && e.message || e)) || '');
+      const appCheckFail = /INVALID_APP_CREDENTIAL|APP_NOT_AUTHORIZED|MISSING_CLIENT|CAPTCHA|play_integrity|17028|internal error/i.test(m);
+      if (!nat || !appCheckFail) throw e;
+      // Play Integrity could not verify this (sideloaded) build. Retry once
+      // through Firebase's reCAPTCHA fallback, which only needs the SHA-1.
+      try { Cloud.logError('phone retry via reCAPTCHA fallback after: ' + m.slice(0, 200), ''); } catch (_) {}
+      await clearPhoneListeners(); vid = '';
+      try { await FinNative.forceRecaptchaFlow({ on: true }); } catch (_) {}
+      try {
+        return await attempt();
+      } finally {
+        try { await FinNative.forceRecaptchaFlow({ on: false }); } catch (_) {}
+      }
+    }
   },
 
   async verify(code, ph) {
@@ -706,7 +730,7 @@ const Cloud = {
       const q = JSON.parse(localStorage.getItem('finsabErrors') || '[]');
       q.push({ message: String(message || '').slice(0, 300),
                stack: String(stack || '').slice(0, 1200),
-               version: '1.5.2', at: Date.now(),
+               version: '1.5.3', at: Date.now(),
                ua: (navigator.userAgent || '').slice(0, 120) });
       localStorage.setItem('finsabErrors', JSON.stringify(q.slice(-30)));
     } catch (_) {}

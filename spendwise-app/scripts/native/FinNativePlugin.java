@@ -18,6 +18,7 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
@@ -103,6 +104,19 @@ public class FinNativePlugin extends Plugin {
                 else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
             });
         }
+        call.resolve();
+    }
+
+    /** Force Firebase phone auth through the reCAPTCHA fallback flow.
+        Used once as a retry when Play Integrity cannot verify a sideloaded
+        build; turned off again immediately after the attempt. */
+    @PluginMethod
+    public void forceRecaptchaFlow(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        try {
+            FirebaseAuth.getInstance().getFirebaseAuthSettings()
+                .forceRecaptchaFlowForTesting(on);
+        } catch (Exception ignored) {}
         call.resolve();
     }
 
