@@ -165,7 +165,7 @@ export function insights(tx, ym, tb, fmt) {
   ex.forEach((t) => { by[t.c] = (by[t.c] || 0) + t.a; });
   pex.forEach((t) => { pby[t.c] = (pby[t.c] || 0) + t.a; });
   const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
-  out.push({ icon: '🏆', title: 'Top category', text: `${top[0]} is your biggest spend at ${R(top[1])} (${Math.round(top[1] / E * 100)}% of expenses).` });
+  out.push({ icon: '', title: 'Top category', text: `${top[0]} is your biggest spend at ${R(top[1])} (${Math.round(top[1] / E * 100)}% of expenses).` });
 
   // Biggest month-over-month category change (min base to avoid noise)
   let change = null;
@@ -176,7 +176,7 @@ export function insights(tx, ym, tb, fmt) {
     }
   }
   if (change && Math.abs(change.pct) >= 15) {
-    out.push({ icon: change.pct > 0 ? '📈' : '📉', title: 'Category change',
+    out.push({ icon: change.pct > 0 ? '' : '', title: 'Category change',
       text: `${change.c} is ${Math.abs(change.pct)}% ${change.pct > 0 ? 'higher' : 'lower'} than last month (${R(change.prev)} → ${R(change.cur)}).` });
   }
 
@@ -185,7 +185,7 @@ export function insights(tx, ym, tb, fmt) {
   ex.forEach((t) => { const k = (t.n || '').trim(); if (k) merch[k] = (merch[k] || 0) + t.a; });
   const tm = Object.entries(merch).sort((a, b) => b[1] - a[1])[0];
   if (tm && tm[1] >= E * 0.08) {
-    out.push({ icon: '🛍️', title: 'Top merchant', text: `You spent ${R(tm[1])} at ${tm[0]} this month.` });
+    out.push({ icon: '', title: 'Top merchant', text: `You spent ${R(tm[1])} at ${tm[0]} this month.` });
   }
 
   // Unusual expense: > 3x median expense and meaningful size
@@ -193,7 +193,7 @@ export function insights(tx, ym, tb, fmt) {
   const median = amounts[Math.floor(amounts.length / 2)] || 0;
   const big = ex.reduce((a, b) => (b.a > a.a ? b : a), ex[0]);
   if (median > 0 && big.a > median * 3 && big.a >= 1000) {
-    out.push({ icon: '💥', title: 'Unusual expense', text: `${R(big.a)} on ${big.c}${big.n ? ' (' + big.n + ')' : ''} is well above your typical ${R(median)} expense.` });
+    out.push({ icon: '', title: 'Unusual expense', text: `${R(big.a)} on ${big.c}${big.n ? ' (' + big.n + ')' : ''} is well above your typical ${R(median)} expense.` });
   }
 
   // Forecast + budget
@@ -202,14 +202,14 @@ export function insights(tx, ym, tb, fmt) {
   const isCurrent = ym === today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
   const elapsed = isCurrent ? today.getDate() : daysInMonth;
   const forecast = E / elapsed * daysInMonth;
-  out.push({ icon: '🔮', title: 'Month forecast', text: `At this pace you will spend about ${R(forecast)} by month end${PE ? ` (last month: ${R(PE)})` : ''}.` });
+  out.push({ icon: '', title: 'Month forecast', text: `At this pace you will spend about ${R(forecast)} by month end${PE ? ` (last month: ${R(PE)})` : ''}.` });
   if (tb > 0) {
     out.push(E > tb
-      ? { icon: '🚨', title: 'Over budget', text: `You are ${R(E - tb)} over your ${R(tb)} monthly budget.` }
-      : { icon: '🎯', title: 'Budget status', text: `${Math.round(E / tb * 100)}% of your ${R(tb)} budget used, ${R(tb - E)} left.` });
+      ? { icon: '', title: 'Over budget', text: `You are ${R(E - tb)} over your ${R(tb)} monthly budget.` }
+      : { icon: '', title: 'Budget status', text: `${Math.round(E / tb * 100)}% of your ${R(tb)} budget used, ${R(tb - E)} left.` });
   }
   if (I > 0) {
-    out.push({ icon: I >= E ? '💚' : '🔴', title: 'Savings rate', text: `You kept ${Math.round((I - E) / I * 100)}% of your income this month.` });
+    out.push({ icon: I >= E ? '' : '', title: 'Savings rate', text: `You kept ${Math.round((I - E) / I * 100)}% of your income this month.` });
   }
   // No-spend streak this month
   const spendDays = new Set(ex.map((t) => t.d));
@@ -218,7 +218,7 @@ export function insights(tx, ym, tb, fmt) {
     const ds = ym + '-' + String(d).padStart(2, '0');
     if (!spendDays.has(ds)) { streak++; best = Math.max(best, streak); } else streak = 0;
   }
-  if (best >= 3) out.push({ icon: '🔥', title: 'No-spend streak', text: `Your longest no-spend streak this month is ${best} days. Keep it going!` });
+  if (best >= 3) out.push({ icon: '', title: 'No-spend streak', text: `Your longest no-spend streak this month is ${best} days. Keep it going!` });
   return out;
 }
 

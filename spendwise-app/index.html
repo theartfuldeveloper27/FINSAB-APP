@@ -19,7 +19,7 @@ main{max-width:560px;margin:auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .gh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:13px;color:var(--mu)}
 .r{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}
-.ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
+.ic{font-weight:700;color:var(--pr);font-size:15px}.sic{width:19px;height:19px;vertical-align:-4px;flex:none;color:var(--pr)}.lr .sic{margin-right:10px}.bt .sic{color:inherit;margin-right:6px}.ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
 .rm{flex:1;min-width:0}.rm small,.mu{color:var(--mu);font-size:12px;display:block}
 .gi{color:var(--inc)}.ge{color:var(--exp)}u{text-decoration:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -56,7 +56,7 @@ nav button span{width:46px;margin:0 auto 2px;border-radius:14px;padding:3px 0;tr
 .ins{display:flex;gap:10px;overflow-x:auto;margin:0 -12px 10px;padding:2px 12px}.ins>div{flex:none;width:200px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;font-size:13px}.ins span{font-size:22px;display:block;margin-bottom:4px}
 #ob{display:none;position:fixed;inset:0;z-index:35;background:var(--bg);overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px 28px}
 .obx{max-width:460px;margin:auto}.obx h1{font-size:26px;margin:14px 0 4px}.obx label{display:block;font-weight:600;margin:20px 0 4px}.logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--pr),var(--pr2));display:grid;place-items:center;font-size:32px}
-.mg b{font-weight:700}.em::before{content:"🧾";display:block;font-size:40px;margin-bottom:6px}
+.mg b{font-weight:700}.em::before{content:"";display:block;font-size:40px;margin-bottom:6px}
 :root{--bg:#f2f2f7;--tx:#111;--mu:#8a8a8e;--bd:rgba(60,60,67,.14);--pr:#5856d6;--pr2:#7d7aff;--inc:#34c759;--exp:#ff3b30}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#fff;--mu:#98989f;--bd:rgba(84,84,88,.5);--pr:#7d7aff;--inc:#30d158;--exp:#ff453a}}
 :root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#fff;--mu:#98989f;--bd:rgba(84,84,88,.5);--pr:#7d7aff;--inc:#30d158;--exp:#ff453a}
@@ -106,10 +106,10 @@ header button{min-width:34px;min-height:34px}
 *{-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
 
 /* --- FinSab polish: slim header, liquid glass nav, fluidity --- */
-header{padding:8px 16px 12px;border-radius:0 0 22px 22px}
-.hero{margin:0 0 8px}.hero small{font-size:12px}.hero b{font-size:29px}
-.mnr{margin:4px 0}.mnr b{font-size:15px}
-.pills div{padding:6px 12px;border-radius:13px}.pills b{font-size:15px}
+header{padding:6px 16px 9px;border-radius:0 0 20px 20px}
+.hero{margin:0 0 5px}.hero small{font-size:11.5px}.hero b{font-size:26px}
+.mnr{margin:2px 0}.mnr b{font-size:14.5px}
+.pills div{padding:5px 12px;border-radius:12px}.pills b{font-size:14.5px}
 body{padding-bottom:110px}
 .card{content-visibility:auto;contain-intrinsic-size:auto 120px}
 nav{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
@@ -236,7 +236,7 @@ body.busy #ob .fld,body.busy #ob .autonote,body.busy #ob .fpnote{opacity:.5;poin
 .gdx{max-width:460px;margin:auto;min-height:calc(100dvh - 90px);display:flex;flex-direction:column}
 .gdcard{background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:30px 24px;text-align:center;box-shadow:0 18px 44px rgba(40,35,110,.13);animation:gdslide .45s cubic-bezier(.2,.9,.3,1) both}
 @keyframes gdslide{from{opacity:0;transform:translateX(34px) scale(.98)}}
-.gdic{width:92px;height:92px;margin:0 auto 16px;border-radius:28px;display:grid;place-items:center;font-size:46px;background:linear-gradient(150deg,rgba(125,122,255,.20),rgba(255,184,48,.16));animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}
+.gdic .sic{width:44px;height:44px}.gdic{width:92px;height:92px;margin:0 auto 16px;border-radius:28px;display:grid;place-items:center;font-size:46px;background:linear-gradient(150deg,rgba(125,122,255,.20),rgba(255,184,48,.16));animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}
 .gdcard h2{font-size:24px;letter-spacing:-.02em;margin-bottom:8px}
 .gdcard p{color:var(--mu);font-size:15px;line-height:1.55}
 .gdwhere{display:inline-block;margin-top:16px;background:rgba(88,86,214,.12);color:var(--pr);font-weight:700;font-size:13px;padding:7px 14px;border-radius:20px}
@@ -388,24 +388,60 @@ nav{transform:translateX(-50%) translateZ(0);will-change:transform;contain:layou
 .splitrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}
 </style></head><body>
 <header>
- <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span class="tpacts"><span class="havwrap"><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i></span><button class="thbtn" onclick="th()" aria-label="Theme">🌓</button></span></div>
+ <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span class="tpacts"><span class="havwrap"><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i></span><button class="thbtn" onclick="th()" aria-label="Theme"></button></span></div>
  <div class="mnr"><button onclick="mv(-1)">‹</button><b id="mn"></b><button onclick="mv(1)">›</button></div>
  <div class="hero"><small>Balance this month</small><b id="sb"></b></div><div class="pills"><div>↓ Income<b id="si"></b></div><div>↑ Expense<b id="se"></b></div></div>
 </header>
 <main id="v"></main>
 <button class="fab" onclick="window.Cloud&&Cloud.hap();nw()">＋</button>
 <nav>
- <button data-t="tx" onclick="go('tx')"><span>📒</span>Trans</button>
- <button data-t="cal" onclick="go('cal')"><span>📅</span>Calendar</button>
- <button data-t="st" onclick="go('st')"><span>📊</span>Stats</button>
- <button data-t="bd" onclick="go('bd')"><span>🎯</span>Budget</button>
- <button data-t="ac" onclick="go('ac')"><span>🏦</span>Wallets</button>
- <button data-t="ai" onclick="go('ai')"><span>✨</span>AI</button>
- <button data-t="me" onclick="go('me')"><span>👤</span>Account</button>
+ <button data-t="tx" onclick="go('tx')"><span></span>Trans</button>
+ <button data-t="cal" onclick="go('cal')"><span></span>Calendar</button>
+ <button data-t="st" onclick="go('st')"><span></span>Stats</button>
+ <button data-t="bd" onclick="go('bd')"><span></span>Budget</button>
+ <button data-t="ac" onclick="go('ac')"><span></span>Wallets</button>
+ <button data-t="ai" onclick="go('ai')"><span></span>AI</button>
+ <button data-t="me" onclick="go('me')"><span></span>Account</button>
 </nav>
 <div id="splash"><span class="orbit" style="width:118px;height:118px"><i></i><u></u><img src="/logo.png" alt="FinSab" style="width:82px;height:82px;border-radius:24px"></span><b style="font-size:30px">Fin<i style="font-style:normal;color:#ffb830">Sab</i></b><div class="bar skel" style="height:8px"></div></div><div id="pull">↓ Pull to refresh</div><div id="sh"></div><div id="ob"></div><div id="guide"></div><div id="ts"></div>
 <script>
 const p=n=>String(n).padStart(2,'0'),$=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+
+/* ---- Professional SVG icon set (no emoji in UI) ---- */
+const ICONP={
+crown:'<path d="M3 8l4 4 5-6 5 6 4-4v9H3z"/><path d="M3 21h18"/>',
+lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+shield:'<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+bolt:'<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',
+bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 7M21 20c0-3-1.8-4.8-4.5-5.3"/>',
+spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+cloud:'<path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.3 10 4 4 0 0 1 17.5 18z"/>',
+palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c4 0 3-4 6-4"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+repeat:'<path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/>',
+phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+check:'<path d="M4 12.5l5 5L20 6.5"/>',
+alert:'<path d="M12 3l10 17H2z"/><path d="M12 10v5M12 18.5v.5"/>',
+wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v3"/><path d="M3 7v10a2 2 0 0 0 2 2h16v-9H6a3 3 0 0 1-3-3z"/><circle cx="16.5" cy="14.5" r="1" fill="currentColor"/>',
+compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>',
+scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+paste:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/>',
+download:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+upload:'<path d="M12 15V3M7 8l5-5 5 5M4 21h16"/>',
+edit:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/>',
+key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5L20 3M16 7l3 3"/>',
+eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+camera:'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+bank:'<path d="M3 9l9-6 9 6M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 21h18"/>',
+tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-8 8z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
+trend:'<path d="M3 17l6-6 4 4 7-7M15 8h5v5"/>'};
+const ic=n=>'<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONP[n]||'')+'</svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const maskEmail=e=>{const t=String(e||'').trim(),i=t.indexOf('@');if(i<1)return t;return t.slice(0,Math.min(3,i))+'***@'+t.slice(i+1)};
 const R=n=>{n=+n||0;return(n<0?'−':'')+CU()+Math.abs(Math.round(n)).toLocaleString(LC())},K=n=>{const a=Math.abs(+n||0);return(n<0?'−':'')+(a>=1000?(a/1000).toFixed(a>=10000?0:1).replace(/\.0$/,'')+'k':Math.round(a))};
@@ -414,7 +450,7 @@ const sm=(a,t)=>a.filter(x=>x.t==t).reduce((s,x)=>s+x.a,0);
 const KEY='paisapal1',PAL=['#5b4bdb','#ef5a6f','#12a37f','#f5a524','#3aa0ff','#c44bd8','#ff7a45','#22b8cf','#8d99ae','#a0c34e'];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S||{tx:[],acc:[{id:'a1',n:'Cash',b:0},{id:'a2',n:'Bank',b:0},{id:'a3',n:'Card',b:0}],bud:{},tb:0,
-cats:{e:[['🍔','Food'],['🚌','Travel'],['🛍️','Shopping'],['🏠','Rent'],['💡','Bills'],['🎬','Fun'],['💊','Health'],['📚','Study'],['🎁','Gifts'],['📦','Other']],i:[['💼','Salary'],['💰','Bonus'],['📈','Invest'],['🎁','Gift'],['📦','Other']]}};
+cats:{e:[['F','Food'],['T','Travel'],['S','Shopping'],['R','Rent'],['B','Bills'],['F','Fun'],['H','Health'],['S','Study'],['G','Gifts'],['O','Other']],i:[['S','Salary'],['B','Bonus'],['I','Invest'],['G','Gift'],['O','Other']]}};
 window.S=S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.Cloud&&Cloud.push();if(window._featHook)window._featHook()};
 try{const t=localStorage.getItem(KEY+'t');if(t)document.documentElement.dataset.theme=t}catch(e){}
@@ -422,7 +458,7 @@ const D=new Date(),td=()=>D.getFullYear()+'-'+p(D.getMonth()+1)+'-'+p(D.getDate(
 let Y=D.getFullYear(),M=D.getMonth(),tab='tx',sd=null,fl='all',q='',stT='e',chat=[],busy=false,F=null,rst=false,tt;
 const ym=()=>Y+'-'+p(M+1);
 const mt=()=>S.tx.filter(t=>t.d.startsWith(ym())).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
-const em=(t,c)=>{const x=(S.cats[t]||[]).find(v=>v[1]==c);return x?x[0]:'🏷️'};
+const em=(t,c)=>esc(String(c||'?').trim().charAt(0).toUpperCase()||'?');
 const an=id=>(S.acc.find(a=>a.id==id)||{n:'?'}).n;
 const bar=(v,c)=>`<div class="bar"><i style="width:${Math.min(v,100)}%;background:${c||(v>100?'var(--exp)':v>80?'#f5a524':'var(--inc)')}"></i></div>`;
 const accBal=()=>S.acc.map(a=>{let b=a.b;S.tx.forEach(t=>{if(t.ac==a.id)b+=t.t=='i'?t.a:-t.a;if(t.t=='t'&&t.to==a.id)b+=t.a});return{...a,bal:b}});
@@ -453,7 +489,7 @@ M=nM;Y=nY;sd=null;render();
 const v=$('#v'),dir=d>0?'pgR':'pgL';v.classList.remove('pgR','pgL');void v.offsetWidth;v.classList.add(dir);pg();
 setTimeout(()=>v.classList.remove(dir),460)}
 
-const row=t=>{const tr=t.t=='t';return `<div class="r" data-id="${t.id}" onclick="ed('${t.id}')"><span class="ic">${tr?'🔁':em(t.t,t.c)}</span><div class="rm"><b>${tr?'Transfer':esc(t.c)}</b><small>${esc(t.n||'')}${t.n?' · ':''}${(t.tg||[]).map(g=>'<span class="tagchip">#'+esc(g)+'</span> ').join('')}${tr?esc(an(t.ac))+' → '+esc(an(t.to)):esc(an(t.ac))}</small></div><b class="${t.t=='i'?'gi':t.t=='e'?'ge':''}">${t.t=='e'?'−':t.t=='i'?'+':''}${R(t.a)}</b></div>`};
+const row=t=>{const tr=t.t=='t';return `<div class="r" data-id="${t.id}" onclick="ed('${t.id}')"><span class="ic">${tr?ic('repeat'):em(t.t,t.c)}</span><div class="rm"><b>${tr?'Transfer':esc(t.c)}</b><small>${esc(t.n||'')}${t.n?' · ':''}${(t.tg||[]).map(g=>'<span class="tagchip">#'+esc(g)+'</span> ').join('')}${tr?esc(an(t.ac))+' → '+esc(an(t.to)):esc(an(t.ac))}</small></div><b class="${t.t=='i'?'gi':t.t=='e'?'ge':''}">${t.t=='e'?'−':t.t=='i'?'+':''}${R(t.a)}</b></div>`};
 function list(items){if(!items.length)return '<p class="em">No entries yet. Tap ＋ to add your first one!</p>';const g={};items.forEach(t=>(g[t.d]=g[t.d]||[]).push(t));
 const ks=Object.keys(g).sort().reverse();return ks.slice(0,window._lim||40).map(d=>{const a=g[d],i=sm(a,'i'),e=sm(a,'e');return `<div class="card"><div class="gh"><b>${new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'})}</b><span><u class="gi">${i?R(i):''}</u> <u class="ge">${e?R(e):''}</u></span></div>${a.map(row).join('')}</div>`}).join('')+(ks.length>(window._lim||40)?'<button class="bt" style="margin:4px 0 14px" onclick="window._lim=(window._lim||40)+40;render()">Show more</button>':'')}
 
@@ -464,12 +500,12 @@ let lockedNote='';
 if(searching&&!isPremium()){const cut=new Date();cut.setFullYear(cut.getFullYear()-1);
 const cutS=cut.toISOString().slice(0,10);const before=it.length;
 it=it.filter(t=>t.d>=cutS);
-if(it.length<before)lockedNote='<div class="card pd" style="text-align:center">👑 <b>'+(before-it.length)+' older result'+(before-it.length==1?'':'s')+' locked</b><br><small class="mu">History older than 1 year is Premium (Coming Soon). Your data is safe.</small><br><button class="bt" style="margin-top:10px" onclick="premiumSheet()">See FinSab Premium</button></div>'}
+if(it.length<before)lockedNote='<div class="card pd" style="text-align:center"><b>'+(before-it.length)+' older result'+(before-it.length==1?'':'s')+' locked</b><br><small class="mu">History older than 1 year is Premium (Coming Soon). Your data is safe.</small><br><button class="bt" style="margin-top:10px" onclick="premiumSheet()">See FinSab Premium</button></div>'}
 if(window.tagF)it=it.filter(t=>(t.tg||[]).includes(window.tagF));
 if(q){const s=q.toLowerCase();it=it.filter(t=>((t.c||'')+' '+(t.n||'')+' '+(t.tg||[]).join(' ')+' '+an(t.ac)+' '+t.a).toLowerCase().includes(s))}
-return (searching?'<p class="mu" style="margin:2px 2px 8px">🔎 '+it.length+' result'+(it.length==1?'':'s')+(isPremium()?' across all months':' in the last 12 months')+'</p>':'')+lockedNote+list(it)};
+return (searching?'<p class="mu" style="margin:2px 2px 8px">'+it.length+' result'+(it.length==1?'':'s')+(isPremium()?' across all months':' in the last 12 months')+'</p>':'')+lockedNote+list(it)};
 const SCANIC='<svg class="scanic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M3.5 12h17" stroke="#ffb830"/><path d="M7 8.5h3M7 15.5h3M14 8.5h3M14 15.5h3" stroke-width="1.7"/></svg>';
-const vTx=()=>`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="bt" style="flex:1" onclick="document.getElementById('rcpt').click()">${SCANIC}Scan receipt</button><button class="bt" style="flex:1" onclick="pasteSheet()">📋 Paste bank message</button></div><input id="rcpt" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanReceipt(this)"><input class="sr" placeholder="🔍 Search all entries, notes, tags…" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div>${quickAdd()}${allTags().length?`<div class="chips">${allTags().map(g=>`<button class="ch ${window.tagF==g?'on':''}" onclick="tagPick(${allTags().indexOf(g)})">#${esc(g)}</button>`).join('')}</div>`:''}<div id="tl">${txi()}</div>`;
+const vTx=()=>`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="bt" style="flex:1" onclick="document.getElementById('rcpt').click()">${SCANIC}Scan receipt</button><button class="bt" style="flex:1" onclick="pasteSheet()">Paste bank message</button></div><input id="rcpt" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanReceipt(this)"><input class="sr" placeholder="Search all entries, notes, tags…" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div>${quickAdd()}${allTags().length?`<div class="chips">${allTags().map(g=>`<button class="ch ${window.tagF==g?'on':''}" onclick="tagPick(${allTags().indexOf(g)})">#${esc(g)}</button>`).join('')}</div>`:''}<div id="tl">${txi()}</div>`;
 
 function vCal(){const f=new Date(Y,M,1).getDay(),n=new Date(Y,M+1,0).getDate();let h='<div class="cg">'+'SMTWTFS'.split('').map(d=>`<b>${d}</b>`).join('');
 for(let i=0;i<f;i++)h+='<i></i>';
@@ -487,13 +523,13 @@ return seg+trendCard()+`<div class="card pd"><div class="dn" style="background:c
 `<div class="card">${ar.map(([c,v],i)=>`<div class="r" style="cursor:default"><span class="ic" style="background:${PAL[i%10]}33">${em(stT,c)}</span><div class="rm"><b>${esc(c)}</b><small>${Math.round(v/tot*100)}%</small>${bar(v/tot*100,PAL[i%10])}</div><b>${R(v)}</b></div>`).join('')}</div>`}
 
 function vBd0(){const m=mt().filter(t=>t.t=='e'),ex=sm(m,'e'),by={};m.forEach(t=>by[t.c]=(by[t.c]||0)+t.a);const tb=S.tb||0,n=new Date(Y,M+1,0).getDate(),left=ym()==tm()?n-D.getDate()+1:0;
-return `<div class="card pd"><b>🎯 Monthly budget</b><input class="in" type="number" inputmode="decimal" placeholder="Set total monthly budget" value="${tb||''}" onchange="S.tb=+this.value||0;save();render()">${tb?`${bar(ex/tb*100)}<div class="gh" style="padding:0"><span>Spent ${R(ex)}</span><span>${tb>=ex?R(tb-ex)+' left':R(ex-tb)+' over budget'}</span></div>${left&&tb>ex?`<small class="mu" style="margin-top:6px">You can spend ~${R((tb-ex)/left)} per day (${left} days left)</small>`:''}`:''}</div>`+
+return `<div class="card pd"><b>Monthly budget</b><input class="in" type="number" inputmode="decimal" placeholder="Set total monthly budget" value="${tb||''}" onchange="S.tb=+this.value||0;save();render()">${tb?`${bar(ex/tb*100)}<div class="gh" style="padding:0"><span>Spent ${R(ex)}</span><span>${tb>=ex?R(tb-ex)+' left':R(ex-tb)+' over budget'}</span></div>${left&&tb>ex?`<small class="mu" style="margin-top:6px">You can spend ~${R((tb-ex)/left)} per day (${left} days left)</small>`:''}`:''}</div>`+
 S.cats.e.map(([e,c],i)=>{const b=S.bud[c]||0,s=by[c]||0;return `<div class="card pd"><div class="gh" style="padding:0"><b style="color:var(--tx)">${e} ${esc(c)}</b><input class="in sm" type="number" inputmode="decimal" placeholder="Budget" value="${b||''}" onchange="S.bud[S.cats.e[${i}][1]]=+this.value||0;save();render()"></div>${b?bar(s/b*100)+`<small class="mu">${R(s)} / ${R(b)} · ${s<=b?R(b-s)+' left':R(s-b)+' over!'}</small>`:s?`<small class="mu">Spent ${R(s)}</small>`:''}</div>`}).join('')}
 
 const vBd=()=>vBd0()+vGoals()+vRec()+vSplit();
 function vAc(){const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0);
-return `<div class="card pd"><small class="mu">Net balance</small><b style="font-size:24px">${R(tot)}</b></div>`+a.map(x=>`<div class="card"><div class="r" onclick="edAc('${x.id}')"><span class="ic">🏦</span><div class="rm"><b>${esc(x.n)}</b><small>Tap to manage</small></div><b class="${x.bal<0?'ge':''}">${R(x.bal)}</b><i style="color:var(--mu);font-style:normal">›</i></div></div>`).join('')+
-`<div class="card pd"><b>➕ New account</b><input id="an" class="in" placeholder="Name (Bank, UPI, Wallet...)"><input id="ab" class="in" type="number" inputmode="decimal" placeholder="Opening balance"><button class="bt" onclick="addAc()">Add account</button></div>`+
+return `<div class="card pd"><small class="mu">Net balance</small><b style="font-size:24px">${R(tot)}</b></div>`+a.map(x=>`<div class="card"><div class="r" onclick="edAc('${x.id}')"><span class="ic">${ic('bank')}</span><div class="rm"><b>${esc(x.n)}</b><small>Tap to manage</small></div><b class="${x.bal<0?'ge':''}">${R(x.bal)}</b><i style="color:var(--mu);font-style:normal">›</i></div></div>`).join('')+
+`<div class="card pd"><b>New account</b><input id="an" class="in" placeholder="Name (Bank, UPI, Wallet...)"><input id="ab" class="in" type="number" inputmode="decimal" placeholder="Opening balance"><button class="bt" onclick="addAc()">Add account</button></div>`+
 ''}
 function addAc(){const n=$('#an').value.trim(),b=parseFloat($('#ab').value)||0;if(!n)return toast('Enter a name');S.acc.push({id:uid(),n,b});save();render()}
 function delAc(id){if(S.tx.some(t=>t.ac==id||t.to==id))return toast('This account has entries');if(S.acc.length<2)return toast('Keep at least one account');S.acc=S.acc.filter(a=>a.id!=id);save();render()}
@@ -505,11 +541,11 @@ $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b styl
 <button class="bt" style="margin-top:8px;background:var(--exp)" onclick="askDelAc('${id}')">Delete wallet</button></div>`;
 const sh=$('#sh');sh.classList.remove('out');sh.classList.add('ni')}
 function saveAc(id){const a=S.acc.find(x=>x.id==id),n=$('#wan').value.trim();if(!n)return toast('Enter a wallet name');
-a.n=n;a.b=parseFloat($('#wab').value)||0;save();cl();render();toast('Wallet updated ✅')}
+a.n=n;a.b=parseFloat($('#wab').value)||0;save();cl();render();toast('Wallet updated ')}
 function askDelAc(id){const a=S.acc.find(x=>x.id==id);
 showModal('Delete wallet?','“'+esc(a?a.n:'')+'” will be removed from your wallets.','Delete wallet',"cl();delAc('"+id+"')",1)}
 async function ex(){busyToast('Preparing your Excel file…');const rows=S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).map(t=>({Date:t.d,Type:t.t=='i'?'Income':t.t=='e'?'Expense':'Transfer',Category:t.c||'',Amount:t.a,Account:an(t.ac),Note:t.n||''}));
-try{await Cloud.exportExcel(rows);toast('Excel file ready 📗')}catch(e){toast('Export failed — please try again')}}
+try{await Cloud.exportExcel(rows);toast('Excel file ready ')}catch(e){toast('Export failed — please try again')}}
 /* ---- Excel/CSV import with smart column mapping ---- */
 const HDR={date:['date','day','time','datetime','txn date','transaction date','value date'],
 amount:['amount','amt','value','sum','total','price','money','debit','credit','expense','income'],
@@ -554,37 +590,37 @@ try{const buf=await f.arrayBuffer();const raw=await Cloud.parseSheet(buf);
 const rows=raw.map(mapRow).filter(Boolean);
 if(!rows.length)return toast('No readable data found in this file');
 impRows=rows;const inc=rows.filter(r=>r.t=='i').length,incTot=rows.filter(r=>r.t=='i').reduce((x,r)=>x+r.a,0),expTot=rows.filter(r=>r.t=='e').reduce((x,r)=>x+r.a,0);
-showModal('📥 Import preview',rows.length+' entries found ('+inc+' income, '+(rows.length-inc)+' expense/transfer).<br>First entry: '+esc(rows[0].d)+' · '+R(rows[0].a)+(rows[0].c?' · '+esc(rows[0].c):'')+'<br><br>Add these entries to FinSab? Missing categories and accounts will be created automatically.','Import entries','impConfirm()')}
+showModal('Import preview',rows.length+' entries found ('+inc+' income, '+(rows.length-inc)+' expense/transfer).<br>First entry: '+esc(rows[0].d)+' · '+R(rows[0].a)+(rows[0].c?' · '+esc(rows[0].c):'')+'<br><br>Add these entries to FinSab? Missing categories and accounts will be created automatically.','Import entries','impConfirm()')}
 catch(e){toast('Could not open that file — please choose an Excel (.xlsx) or CSV file')}}
 function impConfirm(){closeModal();if(!impRows)return;let added=0;
 impRows.forEach(r=>{let ac=S.acc.find(a=>a.n.toLowerCase()==r.acc.toLowerCase());
 if(!ac&&r.acc){ac={id:uid(),n:r.acc,b:0};S.acc.push(ac)}ac=ac||S.acc[0];
 const o={id:uid(),t:r.t,a:r.a,d:r.d,ac:ac.id,n:r.n};
 if(r.t=='t')o.to=(S.acc.find(a=>a.id!=ac.id)||ac).id;
-else{let c=r.c||'Other';if(!S.cats[r.t].some(x=>x[1].toLowerCase()==c.toLowerCase()))S.cats[r.t].push(['🏷️',c]);
+else{let c=r.c||'Other';if(!S.cats[r.t].some(x=>x[1].toLowerCase()==c.toLowerCase()))S.cats[r.t].push(['',c]);
 o.c=S.cats[r.t].find(x=>x[1].toLowerCase()==c.toLowerCase())[1]}
 S.tx.push(o);added++});
-impRows=null;save();render();toast(added+' entries imported ✅')}
+impRows=null;save();render();toast(added+' entries imported ')}
 
 /* add / edit sheet */
 function nw(t){F={id:null,t:t||'e',d:sd||td(),a:'',c:'',ac:S.acc[0].id,to:(S.acc[1]||S.acc[0]).id,n:'',tg:''};sheet();setTimeout(()=>$('#am')&&$('#am').focus({preventScroll:true}),60)}
 function ed(id){const t=S.tx.find(x=>x.id==id);F={...t,a:String(t.a),c:t.c||'',n:t.n||'',tg:(t.tg||[]).join(', '),to:t.to||(S.acc[1]||S.acc[0]).id};sheet()}
 const cl=()=>{F=null;const s=$('#sh');s.classList.add('out');setTimeout(()=>{if(!F){s.innerHTML='';s.className=''}},270)};
 const pick=i=>{F.c=S.cats[F.t][i][1];sheet()};
-function addCat(v){v=v.trim();if(!v||F.t=='t')return;if(!S.cats[F.t].some(c=>c[1]==v))S.cats[F.t].push(['🏷️',v]);F.c=v;save();sheet()}
+function addCat(v){v=v.trim();if(!v||F.t=='t')return;if(!S.cats[F.t].some(c=>c[1]==v))S.cats[F.t].push(['',v]);F.c=v;save();sheet()}
 function sv(force){const a=parseFloat(F.a);if(!(a>0))return toast('Enter an amount');if(F.t!='t'&&!F.c)return toast('Pick a category');if(F.t=='t'&&F.ac==F.to)return toast('Choose two different accounts');
-if(!F.id&&!force&&S.tx.some(x=>x.t==F.t&&x.a==a&&x.d==(F.d||td())&&(x.c||'')==(F.c||''))){showModal('⚠️ Possible duplicate','You already have a '+R(a)+' '+(F.c||'transfer')+' entry on '+(F.d||td())+'. Save it again?','Save anyway','closeModal();sv(1)');return}
+if(!F.id&&!force&&S.tx.some(x=>x.t==F.t&&x.a==a&&x.d==(F.d||td())&&(x.c||'')==(F.c||''))){showModal('Possible duplicate','You already have a '+R(a)+' '+(F.c||'transfer')+' entry on '+(F.d||td())+'. Save it again?','Save anyway','closeModal();sv(1)');return}
 const o={id:F.id||uid(),t:F.t,a,d:F.d||td(),ac:F.ac,n:F.n.trim()};const tg=String(F.tg||'').split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean);if(tg.length)o.tg=[...new Set(tg)];if(F.t=='t')o.to=F.to;else o.c=F.c;
-S.tx=S.tx.filter(x=>x.id!=o.id);S.tx.push(o);Y=+o.d.slice(0,4);M=+o.d.slice(5,7)-1;const isNew=!F.id;save();cl();render();if(isNew){confetti(16);toast('Entry added ✅')}}
+S.tx=S.tx.filter(x=>x.id!=o.id);S.tx.push(o);Y=+o.d.slice(0,4);M=+o.d.slice(5,7)-1;const isNew=!F.id;save();cl();render();if(isNew){confetti(16);toast('Entry added ')}}
 const dl=()=>{S.tx=S.tx.filter(x=>x.id!=F.id);save();cl();render()};
 function sheet(){const sp0=$('#sh .sp'),sy=sp0?sp0.scrollTop:0,fo=!$('#sh .sp')||$('#sh').classList.contains('out'),f=F,op=v=>S.acc.map(a=>`<option value="${a.id}" ${a.id==v?'selected':''}>${esc(a.n)}</option>`).join('');
 $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><div class="seg">${[['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="${k}${f.t==k?' on':''}" onclick="F.t='${k}';F.c='';sheet()">${l}</button>`).join('')}</div>
-${f.id?'':`<div class="mgc"><input id="mg" placeholder="✨ Describe it: “Lunch 250 yesterday by card”" onkeydown="if(event.key=='Enter')mg()"><button onclick="mg()">Go</button></div>`}<input type="date" value="${f.d}" onchange="F.d=this.value">
+${f.id?'':`<div class="mgc"><input id="mg" placeholder="Describe it: “Lunch 250 yesterday by card”" onkeydown="if(event.key=='Enter')mg()"><button onclick="mg()">Go</button></div>`}<input type="date" value="${f.d}" onchange="F.d=this.value">
 <input id="am" type="number" inputmode="decimal" placeholder="Amount" value="${esc(f.a)}" oninput="F.a=this.value">
 ${f.t!='t'?`<div class="chips">${S.cats[f.t].map(([e,n],i)=>`<button class="ch ${f.c==n?'on':''}" onclick="pick(${i})">${e} ${esc(n)}</button>`).join('')}</div><input placeholder="＋ New category (type, then Enter)" onchange="addCat(this.value)">`:''}
 <select onchange="F.ac=this.value">${op(f.ac)}</select>${f.t=='t'?`<select onchange="F.to=this.value">${op(f.to)}</select>`:''}
 <input placeholder="Note (optional)" value="${esc(f.n)}" oninput="F.n=this.value">
-<input placeholder="🏷️ Tags (comma separated, e.g. trip, family)" value="${esc(f.tg||'')}" oninput="F.tg=this.value">
+<input placeholder="Tags (comma separated, e.g. trip, family)" value="${esc(f.tg||'')}" oninput="F.tg=this.value">
 <button class="bt" onclick="sv()">${f.id?'Update':'Save'}</button>${f.id?'<button class="bt" style="margin-top:8px;background:var(--exp)" onclick="dl()">Delete</button>':''}</div>`;const sh=$('#sh');sh.classList.remove('out');sh.classList.toggle('ni',fo);const s2=$('#sh .sp');if(s2&&sy)s2.scrollTop=sy}
 
 const REG=[['India','₹','en-IN','INR','+91'],['United States','$','en-US','USD','+1'],['United Kingdom','£','en-GB','GBP','+44'],['Eurozone','€','de-DE','EUR','+49'],['UAE','AED ','en-AE','AED','+971'],['Canada','C$','en-CA','CAD','+1'],['Australia','A$','en-AU','AUD','+61'],['Singapore','S$','en-SG','SGD','+65'],['Japan','¥','ja-JP','JPY','+81'],['Pakistan','Rs ','en-PK','PKR','+92'],['Bangladesh','৳','bn-BD','BDT','+880'],['Nepal','Rs ','ne-NP','NPR','+977'],['Sri Lanka','Rs ','en-LK','LKR','+94'],['Saudi Arabia','SAR ','ar-SA','SAR','+966'],['Qatar','QAR ','ar-QA','QAR','+974'],['Kuwait','KWD ','ar-KW','KWD','+965'],['Malaysia','RM','ms-MY','MYR','+60'],['Indonesia','Rp','id-ID','IDR','+62'],['Philippines','₱','en-PH','PHP','+63'],['South Africa','R','en-ZA','ZAR','+27'],['Nigeria','₦','en-NG','NGN','+234'],['Brazil','R$','pt-BR','BRL','+55'],['Mexico','$','es-MX','MXN','+52'],['China','¥','zh-CN','CNY','+86'],['South Korea','₩','ko-KR','KRW','+82'],['Switzerland','CHF ','de-CH','CHF','+41'],['New Zealand','NZ$','en-NZ','NZD','+64']],LANG=['English','Hindi','Spanish','French','German','Portuguese','Arabic','Bengali','Tamil'];
@@ -593,13 +629,13 @@ const obx=()=>{OB=null;clearBusy();const o=$('#ob');o.classList.add('out');setTi
 function obd(){const n=OB.n.trim(),r=REG[OB.r];if(!n)return toast('Please enter your name');S.pf={...(S.pf||{}),name:n,r:OB.r,country:r[0],cur:r[1],loc:r[2],code:r[3],lang:OB.l};save();if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);obx();render()}
 function ins(){const m=mt(),ex=m.filter(t=>t.t=='e'),I=sm(m,'i'),E=sm(ex,'e');if(!ex.length)return '';const by={};ex.forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
 const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0],big=ex.reduce((a,b)=>b.a>a.a?b:a),n=new Date(Y,M+1,0).getDate(),dy=ym()==tm()?D.getDate():n,c=[];
-c.push(['🏆',`Top spend: <b>${esc(top[0])}</b> · ${R(top[1])} (${Math.round(top[1]/E*100)}%)`]);
-c.push(['💥',`Biggest expense: <b>${R(big.a)}</b> on ${esc(big.c)} (${big.d.slice(5)})`]);
-c.push(['📈',`At this pace you'll spend <b>${R(E/dy*n)}</b> by month end`]);
-if(I)c.push([I>=E?'💚':'🔴',`Savings rate: <b>${Math.round((I-E)/I*100)}%</b> of income`]);
-if(S.tb)c.push([E>S.tb?'🚨':'🎯',E>S.tb?`Over budget by <b>${R(E-S.tb)}</b>`:`<b>${Math.round(E/S.tb*100)}%</b> of budget used`]);
+c.push(['',`Top spend: <b>${esc(top[0])}</b> · ${R(top[1])} (${Math.round(top[1]/E*100)}%)`]);
+c.push(['',`Biggest expense: <b>${R(big.a)}</b> on ${esc(big.c)} (${big.d.slice(5)})`]);
+c.push(['',`At this pace you'll spend <b>${R(E/dy*n)}</b> by month end`]);
+if(I)c.push([I>=E?'':'',`Savings rate: <b>${Math.round((I-E)/I*100)}%</b> of income`]);
+if(S.tb)c.push([E>S.tb?'':'',E>S.tb?`Over budget by <b>${R(E-S.tb)}</b>`:`<b>${Math.round(E/S.tb*100)}%</b> of budget used`]);
 return `<div class="ins">${c.map(([e,t])=>`<div><span>${e}</span>${t}</div>`).join('')}</div>`}
-async function mg(){const v=$('#mg').value.trim();if(!v)return;toast('✨ Reading your entry…');
+async function mg(){const v=$('#mg').value.trim();if(!v)return;toast('Reading your entry…');
 let j=null;
 try{const tx=await aiRemote([{role:'user',content:'Parse this money entry. Reply with ONLY a JSON object, no other text: {"type":"e"|"i"|"t","amount":number,"category":string,"date":"YYYY-MM-DD","note":string,"account":string}. Today is '+td()+'. Expense categories: '+S.cats.e.map(c=>c[1]).join(', ')+'. Income categories: '+S.cats.i.map(c=>c[1]).join(', ')+'. Accounts: '+S.acc.map(a=>a.n).join(', ')+'. Choose the closest category and account (first account if unsure). Entry: '+v}]);
 j=JSON.parse(tx.slice(tx.indexOf('{'),tx.lastIndexOf('}')+1))}catch(e){}
@@ -610,13 +646,13 @@ j={type:/salary|income|received|bonus|got paid/.test(low)?'i':'e',amount:parseFl
 date:/yesterday/.test(low)?new Date(Date.now()-864e5).toISOString().slice(0,10):td(),note:v.replace(/[\d,]+(?:\.\d+)?/,'').trim(),account:''}}
 if(!F)return;F.t=j.type=='i'?'i':j.type=='t'?'t':'e';F.a=String(j.amount||'');if(/^\d{4}-\d\d-\d\d$/.test(j.date))F.d=j.date;F.n=j.note||'';
 F.c=((S.cats[F.t]||[]).find(c=>c[1].toLowerCase()==String(j.category).toLowerCase())||[0,''])[1];
-const ac=S.acc.find(a=>a.n.toLowerCase()==String(j.account).toLowerCase());if(ac)F.ac=ac.id;sheet();toast('✨ Filled for you — check and Save')}
-const ini=n=>(n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'👤').toUpperCase();
+const ac=S.acc.find(a=>a.n.toLowerCase()==String(j.account).toLowerCase());if(ac)F.ac=ac.id;sheet();toast('Filled for you — check and Save')}
+const ini=n=>(n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'').toUpperCase();
 const GI='<b style="font:700 21px system-ui;background:conic-gradient(from -45deg,#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);-webkit-background-clip:text;background-clip:text;color:transparent">G</b>',
 APL='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
 CC=['+91','+1','+44','+971','+61','+65','+81','+49','+92','+880','+977','+94','+966','+974','+965','+60','+62','+63','+27','+234','+55','+52','+86','+82','+41','+64'];
 const obs=[
-()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['📒','Track everything','Expenses, income and transfers in seconds'],['☁️','Synced & safe','Your data backed up to your cloud account'],['✨','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=7;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
+()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['','Track everything','Expenses, income and transfers in seconds'],['','Synced & safe','Your data backed up to your cloud account'],['','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=7;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
 ()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Set up FinSab in under a minute. Your data syncs securely to your account.</p>
 <div class="stepbar"><i class="on"></i><i class="on"></i><i></i></div>
 <h6 style="margin-left:0">YOUR DETAILS</h6>
@@ -628,13 +664,13 @@ const obs=[
 <div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters" value="${esc(OB.pw||'')}"><p class="err" id="e-cpw"></p></div>
 <h6 style="margin-left:0">MONEY PREFERENCES</h6>
 <div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
-<div class="autonote"><span style="font-size:20px">⚡</span><div><b>Automatic expense tracking</b><br>No permission needed. When a bank/UPI <b>transaction SMS</b> arrives, Google shows a small prompt — tap <b>Allow</b> once and FinSab adds the expense automatically, no typing. Your personal messages are never read or uploaded. You can also share any bank message to FinSab, or paste it in the app. Turn this off anytime in Account settings.<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="csms" checked style="width:20px;height:20px"> Turn on automatic expense tracking</label></div></div>
+<div class="autonote"><span style="font-size:20px"></span><div><b>Automatic expense tracking</b><br>No permission needed. When a bank/UPI <b>transaction SMS</b> arrives, Google shows a small prompt — tap <b>Allow</b> once and FinSab adds the expense automatically, no typing. Your personal messages are never read or uploaded. You can also share any bank message to FinSab, or paste it in the app. Turn this off anytime in Account settings.<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="csms" checked style="width:20px;height:20px"> Turn on automatic expense tracking</label></div></div>
 <div class="bot"><button class="bt" id="cabtn" onclick="createAccount()">Create account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`},
 ()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p>
 <div class="fld" style="margin-top:14px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
 <div class="fld"><label for="pw">Password</label><input id="pw" class="in" type="password" autocomplete="current-password" placeholder="Your password" value="${esc(OB.pw||'')}" onkeydown="if(event.key=='Enter')emailAuth(false)"></div>
 <div class="bot"><button class="bt" onclick="emailAuth(false)">Sign in</button>
-<button class="ab" style="margin-top:10px" onclick="OB.s=3;ob()">📱 Sign in with phone number</button>
+<button class="ab" style="margin-top:10px" onclick="OB.s=3;ob()">Sign in with phone number</button>
 <button class="ghost" onclick="forgotPw()">Forgot password?</button>
 <button class="ghost" onclick="OB.s=7;ob()">New to FinSab? <b>Create an account</b></button></div></div>`,
 ()=>`<div class="obx au"><h1>Your phone number</h1><p class="mu">We'll text you a 6-digit verification code.</p><div class="grp ph" style="margin-top:22px"><select id="cc" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="pn" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}" onkeydown="if(event.key=='Enter')sendOtp()"></div><div class="bot"><button class="bt" onclick="sendOtp()">Send code</button><button class="ghost" onclick="OB.s=2;ob()">Back to sign in</button></div></div>`,
@@ -663,18 +699,18 @@ ${E?`<h6 style="margin-left:0">CHANGE PASSWORD</h6>
 <div class="fld"><label for="clang">AI reply language</label><select id="clang" class="in" onchange="OB.l=this.value">${LANG.map(l=>`<option ${OB.l==l?'selected':''}>${l}</option>`).join('')}</select></div>
 <div class="bot"><button class="bt" id="epbtn" onclick="saveProfileEdit()">${E?'Save changes':'Get started'}</button>${E?'<button class="ghost" onclick="obx();render()">Cancel</button>':''}</div></div>`},
 ()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Forgot password</h1><p class="mu">Enter the email you signed up with and we will send you a link to set a new password.</p>
-${OB.fpSent?`<div class="autonote"><span style="font-size:20px">📧</span><div><b>Reset link sent</b><br>We sent a password reset link to <b>${esc(OB.em)}</b>. Open the email and tap the link to choose a new password.</div></div>
-<div class="fpnote"><span style="font-size:20px">🗂️</span><div><b>Didn't get it?</b><br>If you don't receive the email within <b>1 minute</b>, check your <b>Spam</b> or <b>Junk</b> folder. If it landed in Spam, the link may not be clickable there — first mark it <b>“Not spam”</b>, then open it from your inbox and tap the link.</div></div>`:
+${OB.fpSent?`<div class="autonote"><span style="font-size:20px"></span><div><b>Reset link sent</b><br>We sent a password reset link to <b>${esc(OB.em)}</b>. Open the email and tap the link to choose a new password.</div></div>
+<div class="fpnote"><span style="font-size:20px"></span><div><b>Didn't get it?</b><br>If you don't receive the email within <b>1 minute</b>, check your <b>Spam</b> or <b>Junk</b> folder. If it landed in Spam, the link may not be clickable there — first mark it <b>“Not spam”</b>, then open it from your inbox and tap the link.</div></div>`:
 `<div class="fld" style="margin-top:14px"><label for="fpem">Email address</label><input id="fpem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}" onkeydown="if(event.key=='Enter')sendReset()"><p class="err" id="e-fpem"></p></div>
-<div class="fpnote"><span style="font-size:20px">🗂️</span><div>If you don't receive the email within <b>1 minute</b>, check your <b>Spam</b> or <b>Junk</b> folder. Links inside Spam may not be clickable until you mark the email <b>“Not spam”</b>.</div></div>`}
+<div class="fpnote"><span style="font-size:20px"></span><div>If you don't receive the email within <b>1 minute</b>, check your <b>Spam</b> or <b>Junk</b> folder. Links inside Spam may not be clickable until you mark the email <b>“Not spam”</b>.</div></div>`}
 <div class="bot">${OB.fpSent?'<button class="bt" onclick="sendReset(true)">Resend email</button>':'<button class="bt" id="fpbtn" onclick="sendReset()">Send reset link</button>'}
 <button class="ghost" onclick="OB.s=2;OB.fpSent=false;ob()">Back to sign in</button></div></div>`,
 ()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Start with your mobile number — we'll text you a 6-digit verification code. No password to remember.</p>
 <div class="fld" style="margin-top:16px"><label for="pn">Mobile number</label><div class="grp ph"><select id="cc" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="pn" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Mobile number" value="${esc(OB.pn||'')}" onkeydown="if(event.key=='Enter')sendOtp()"></div><p class="err" id="e-pn"></p></div>
-<div class="autonote"><span style="font-size:20px">🔒</span><div>Your number is only used to sign you in securely. We never share it or send marketing messages.</div></div>
+<div class="autonote"><span style="font-size:20px"></span><div>Your number is only used to sign you in securely. We never share it or send marketing messages.</div></div>
 <p class="mu" style="text-align:center;font-size:12.5px;margin:14px 8px 0">By creating an account you agree to our <a href="#" onclick="policyDoc('terms');return false">Terms of Service</a>, <a href="#" onclick="policyDoc('privacy');return false">Privacy Policy</a> and <a href="#" onclick="policyDoc('agreement');return false">User Agreement</a>.</p><div class="bot"><button class="bt" onclick="sendOtp()">Send OTP</button>
 <div class="ordiv">or</div>
-<button class="ab" onclick="OB.s=1;ob()">✉️ Create your account with your email instead</button>
+<button class="ab" onclick="OB.s=1;ob()">Create your account with your email instead</button>
 <button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`];
 
 
@@ -698,7 +734,7 @@ function pickPhoto(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)retur
 processPhoto(f,d=>{OB.photo=d;ob();toast('Photo ready — tap Save changes to keep it')})}
 function setPhotoDirect(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
 processPhoto(f,d=>{S.pf={...(S.pf||{}),photo:d};save();
-if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);render();toast('Profile photo updated ✅')})}
+if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);render();toast('Profile photo updated ')})}
 async function saveProfileEdit(){if(OB.b)return;
 const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),
 em=($('#cem').value||'').trim().toLowerCase(),r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
@@ -717,7 +753,7 @@ OB.n=n;OB.c=dial;OB.pn=ph;
 const data={n,dial,ph,em,r,cur,opw,pw,pwChange};
 if(pwChange&&S.set&&S.set.pinHash){/* confirm with app PIN before completing */
   window._pwPending=data;
-  showModal('🔒 Confirm with your PIN','Enter your 4-digit app PIN to confirm the password change.'+
+  showModal('Confirm with your PIN','Enter your 4-digit app PIN to confirm the password change.'+
   '<input id="pwcpin" class="in" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" style="margin-top:12px;text-align:center;letter-spacing:.4em" oninput="if(this.value.length==4)pinConfirmPw()">'+
   '<p class="err" id="pwcpinerr" style="display:none;text-align:center">Wrong PIN</p>',
   'Confirm','pinConfirmPw()');
@@ -735,10 +771,10 @@ cur:curReg[1],loc:curReg[2],code:d.cur,lang:OB.l||'English',photo:OB.photo||''};
 save();
 let pwMsg='';
 if(d.pwChange&&window.Cloud&&Cloud.changePassword){
-  try{await Cloud.changePassword(d.opw,d.pw);pwMsg=' Password updated ✅'}
+  try{await Cloud.changePassword(d.opw,d.pw);pwMsg=' Password updated '}
   catch(e){pwMsg=' Password not changed: '+erm(e)}}
 if(window.Cloud&&Cloud.saveProfile){try{await Cloud.saveProfile(S.pf)}catch(e){}}
-OB.b=0;clearBusy();pfStore(S.user&&S.user.uid);obx();render();toast('Profile saved ✅'+pwMsg);
+OB.b=0;clearBusy();pfStore(S.user&&S.user.uid);obx();render();toast('Profile saved '+pwMsg);
 if(window._newPhoneUser){window._newPhoneUser=false;S.set.isNewAccount=true;save();confetti(50);maybeGuide(true)}}
 async function createAccount(){if(OB.b)return;
 const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),em=$('#cem').value.trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
@@ -755,8 +791,8 @@ S.pf={name:n,r:OB.r,country:r[0],phone:dial+ph,cur:curReg[1],loc:curReg[2],code:
 S.set.autoSms=!!($('#csms')&&$('#csms').checked);
 try{const u=await Cloud.emailRegister(em,pw);S.user=u;save();
 if(window.Cloud&&Cloud.saveProfile)await Cloud.saveProfile(S.pf);
-OB.b=0;S.set.isNewAccount=true;save();obx();render();confetti(50);toast('Welcome to FinSab, '+n.split(' ')[0]+' 🎉');maybeGuide(true);
-if(S.set.autoSms){Cloud.autoSetEnabled(true);const r=await Cloud.autoStart();if(r.native)setTimeout(()=>toast('⚡ Auto-add is on — when a bank SMS comes, tap Allow on Google\'s prompt and the expense adds itself'),600)}
+OB.b=0;S.set.isNewAccount=true;save();obx();render();confetti(50);toast('Welcome to FinSab, '+n.split(' ')[0]+' ');maybeGuide(true);
+if(S.set.autoSms){Cloud.autoSetEnabled(true);const r=await Cloud.autoStart();if(r.native)setTimeout(()=>toast('Auto-add is on — when a bank SMS comes, tap Allow on Google\'s prompt and the expense adds itself'),600)}
 Cloud.notifyPermission().then(ok=>{S.set.notif=ok;saveSet()})}
 catch(e){OB.b=0;clearBusy(btn,'Create account');toast(erm(e))}}
 async function emailAuth(register){const em=(($('#em')||{}).value||'').trim(),pw=($('#pw')||{}).value||'';if(!em||!em.includes('@'))return toast('Enter a valid email address');if(!pw||pw.length<6)return toast('Password must be at least 6 characters');if(OB.b)return;OB.b=1;OB.em=em;OB.pw=pw;
@@ -771,7 +807,7 @@ async function sendReset(resend){if(OB.b)return;
 const em=(resend?OB.em:($('#fpem')||{}).value||'').trim().toLowerCase();
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ferr('fpem','Enter a valid email address');return toast('Enter a valid email address')}
 OB.em=em;OB.b=1;const btn=$('#fpbtn')||document.querySelector('#ob .bt');setBusy(btn,'Sending…')
-try{await Cloud.emailReset(em);OB.b=0;clearBusy();OB.fpSent=true;ob();toast('📧 Reset link sent — check your inbox (and Spam/Junk)')}
+try{await Cloud.emailReset(em);OB.b=0;clearBusy();OB.fpSent=true;ob();toast('Reset link sent — check your inbox (and Spam/Junk)')}
 catch(e){OB.b=0;clearBusy(btn,resend?'Resend email':'Send reset link');toast(erm(e))}}
 
 async function au(m){toast('Use Phone or Email to sign in')}
@@ -806,19 +842,19 @@ if(!S.pf&&u&&u.m=='Email'&&u.email){const base=u.email.split('@')[0].replace(/[.
   S.pf={name:nm,r:0,country:'India',phone:'',cur:'₹',loc:'en-IN',code:'INR',lang:'English'}}
 if(S.pf){pfStore(uid2);
   if(u&&u.isNew){S.set.isNewAccount=true;save();obx();render();confetti(50);
-    toast('Welcome to FinSab, '+S.pf.name.split(' ')[0]+' 🎉');maybeGuide(true)}
+    toast('Welcome to FinSab, '+S.pf.name.split(' ')[0]+' ');maybeGuide(true)}
   else{S.set.guideSeen=true;save();obx();render();
-    toast('Welcome back, '+S.pf.name.split(' ')[0]+'! Your data is back 🎉')}}
+    toast('Welcome back, '+S.pf.name.split(' ')[0]+'! Your data is back ')}}
 else{/* genuinely new phone user with no name anywhere */
   window._newPhoneUser=true;OB.n=(u&&u.name)||'';OB.s=5;ob()}}
-function sel(k,v,e){OB[k]=v;e.parentNode.querySelectorAll('i').forEach(x=>x.remove());e.insertAdjacentHTML('beforeend','<i>✓</i>')}
+function sel(k,v,e){OB[k]=v;e.parentNode.querySelectorAll('i').forEach(x=>x.remove());e.insertAdjacentHTML('beforeend','<i></i>')}
 function showModal(title,body,btn,fn,danger){const d=document.createElement('div');d.className='mdl';d.id='mdl';
 d.innerHTML='<div class="bx"><h3>'+title+'</h3><p>'+body+'</p><button class="bt '+(danger?'danger':'')+'" onclick="'+fn+'">'+btn+'</button><button class="ghost" onclick="closeModal()">Cancel</button></div>';
 d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
 function closeModal(){const d=$('#mdl');if(d)d.remove()}
 /* ---- Legal documents ---- */
 const POLICIES={
-privacy:{t:'🛡️ Privacy Policy',b:`<p><b>Last updated: 26 December 2026</b></p>
+privacy:{t:'Privacy Policy',b:`<p><b>Last updated: 26 December 2026</b></p>
 <p>FinSab is made by <b>The Artful Developers</b> (Aniruddh Saxena), New Delhi, India. This policy explains what data FinSab collects and how it is protected. Questions: <b>aniruddhcoder27@gmail.com</b></p>
 <h4>Data we collect</h4><ul>
 <li><b>Profile:</b> your name, country, phone number, email address, currency and profile photo (if you add one).</li>
@@ -837,7 +873,7 @@ privacy:{t:'🛡️ Privacy Policy',b:`<p><b>Last updated: 26 December 2026</b><
 <p>You can export your data (Excel/backup) anytime. To delete your account and cloud data, contact us at <b>aniruddhcoder27@gmail.com</b> from your registered email and we will delete it. Deleting the app removes data stored only on that device.</p>
 <h4>Children</h4><p>FinSab is intended for users aged 13 and above. If you are under 18, please use it with a parent or guardian's permission.</p>
 <h4>Changes</h4><p>If this policy changes, the updated version will appear here with a new date.</p>`},
-terms:{t:'📜 Terms of Service',b:`<p><b>Last updated: 26 December 2026</b></p>
+terms:{t:'Terms of Service',b:`<p><b>Last updated: 26 December 2026</b></p>
 <p>Welcome to FinSab, a personal money-tracking app by <b>The Artful Developers</b> (Aniruddh Saxena). By using FinSab you agree to these terms.</p>
 <h4>What FinSab is</h4>
 <p>FinSab helps you record income and expenses, set budgets and goals, and understand your spending. FinSab is <b>not a bank</b>, does not hold your money, and does not move money between accounts.</p>
@@ -856,7 +892,7 @@ terms:{t:'📜 Terms of Service',b:`<p><b>Last updated: 26 December 2026</b></p>
 <h4>Ending use</h4>
 <p>You may stop using FinSab anytime and request account deletion by emailing <b>aniruddhcoder27@gmail.com</b>. We may suspend accounts that misuse the service.</p>
 <h4>Contact</h4><p>The Artful Developers · Aniruddh Saxena · New Delhi, India · aniruddhcoder27@gmail.com</p>`},
-agreement:{t:'🤝 User Agreement',b:`<p><b>Last updated: 26 December 2026</b></p>
+agreement:{t:'User Agreement',b:`<p><b>Last updated: 26 December 2026</b></p>
 <p>This User Agreement is between you and <b>The Artful Developers</b> (Aniruddh Saxena), the maker of FinSab.</p>
 <h4>You agree to</h4><ul>
 <li>Use FinSab only for your own personal money tracking.</li>
@@ -882,10 +918,10 @@ el.onclick=e=>{if(e.target===el)closeModal()};document.body.appendChild(el)}
 const LOKEY=KEY+'logoutAt';
 function lo(){const at=+localStorage.getItem(LOKEY)||0;
 if(at&&at>Date.now())return toast('Logout is already scheduled');
-showModal('⚠️ Log out?','For your security, you will be logged out <b>in 15 minutes</b>. Until then you can keep using FinSab, and you can cancel anytime from the Account screen.<br><br>Your entries stay safe on this device and in your cloud account.','Log out in 15 minutes','confirmLogout()',1)}
+showModal('Log out?','For your security, you will be logged out <b>in 15 minutes</b>. Until then you can keep using FinSab, and you can cancel anytime from the Account screen.<br><br>Your entries stay safe on this device and in your cloud account.','Log out in 15 minutes','confirmLogout()',1)}
 function confirmLogout(){closeModal();localStorage.setItem(LOKEY,String(Date.now()+900000));render();
-toast('⏳ Logout scheduled in 15 minutes — cancel anytime from Account')}
-function cancelLogout(){localStorage.removeItem(LOKEY);render();toast('Logout cancelled ✅')}
+toast('Logout scheduled in 15 minutes — cancel anytime from Account')}
+function cancelLogout(){localStorage.removeItem(LOKEY);render();toast('Logout cancelled ')}
 async function doLogout(){localStorage.removeItem(LOKEY);toast('Logging out…');
 try{await Cloud.out()}catch(e){}S.user=null;save();location.reload()}
 function checkLogout(){let at=+localStorage.getItem(LOKEY)||0;
@@ -897,17 +933,17 @@ checkLogout();
 function vMe(){const P=S.pf||{name:'',r:0,lang:''},u=S.user||{},g=REG[P.r]||REG[0];
 const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0),at=+localStorage.getItem(LOKEY)||0;
 const left=at?Math.max(0,Math.ceil((at-Date.now())/60000)):0;
-return (at&&left?'<div class="lobanner">⏳ <b>Logout scheduled</b> — you will be logged out in about '+left+' minutes.<button onclick="cancelLogout()">Cancel logout</button></div>':'')+
+return (at&&left?'<div class="lobanner"><b>Logout scheduled</b> — you will be logged out in about '+left+' minutes.<button onclick="cancelLogout()">Cancel logout</button></div>':'')+
 '<div class="mehero"><div class="av" onclick="document.getElementById(\'mephoto\').click()" title="Change profile photo" style="cursor:pointer">'+(P.photo?'<img src="'+P.photo+'" alt="Profile photo">':ini(P.name))+'</div><input id="mephoto" type="file" accept="image/*" style="display:none" onchange="setPhotoDirect(this)"><b style="font-size:22px">'+esc(P.name)+'</b><br><small>'+
-(u.m=='Phone'?'📱 '+esc(u.ph):u.m=='Email'?'✉️ '+(u.email?esc(maskEmail(u.email)):'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
+(u.m=='Phone'?''+esc(u.ph):u.m=='Email'?''+(u.email?esc(maskEmail(u.email)):'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
-'<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>✏️ Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
+'<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>'+ic('edit')+'Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
 vPremiumRows()+'<h6>DATA</h6><div class="grp">'+
-'<div class="lr" onclick="ex()"><span>📗 Export data (Excel)</span><i>›</i></div>'+
- '<div class="lr" onclick="document.getElementById(\'impf\').click()"><span>📥 Import data (Excel / CSV)</span><i>›</i></div>'+
-'<div class="lr" onclick="reportPdf()"><span>📄 Monthly report (PDF)</span><i>›</i></div>'+
-'<div class="lr" onclick="backupJson()"><span>💾 Backup (JSON file)</span><i>›</i></div>'+
-'<div class="lr" onclick="document.getElementById(\'bkf\').click()"><span>♻️ Restore backup</span><i>›</i></div>'+
+'<div class="lr" onclick="ex()"><span>'+ic('download')+'Export data (Excel)</span><i>›</i></div>'+
+ '<div class="lr" onclick="document.getElementById(\'impf\').click()"><span>'+ic('upload')+'Import data (Excel / CSV)</span><i>›</i></div>'+
+'<div class="lr" onclick="reportPdf()"><span>'+ic('doc')+'Monthly report (PDF)</span><i>›</i></div>'+
+'<div class="lr" onclick="backupJson()"><span>'+ic('cloud')+'Backup (JSON file)</span><i>›</i></div>'+
+'<div class="lr" onclick="document.getElementById(\'bkf\').click()"><span>'+ic('repeat')+'Restore backup</span><i>›</i></div>'+
 '<input id="bkf" type="file" accept=".json,application/json" style="display:none" onchange="restoreJson(this)">'+
 '</div><input id="impf" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="impFile(this)">'+
 vSettings()+vSecurity(at,left)+'<p class="mu" style="text-align:center;margin:18px 0">FinSab v1.5.1 · by The Artful Developers</p>'}
@@ -963,10 +999,10 @@ pl.textContent=pull.dy>52?'↻ Release to refresh':'↓ Pull to refresh'}},{pass
 addEventListener('touchend',()=>{if(!pull)return;const dy=pull.dy;pull=null;
 const v2=$('#v'),pl=$('#pull');v2.style.transition='transform .4s cubic-bezier(.2,.9,.3,1)';v2.style.transform='';
 pl.style.opacity=0;pl.style.transform='translate(-50%,-60px)';
-if(dy>52){render();pg();if(window.Cloud&&Cloud.syncNow)Cloud.syncNow();toast('Refreshed ✨')}});
+if(dy>52){render();pg();if(window.Cloud&&Cloud.syncNow)Cloud.syncNow();toast('Refreshed ')}});
 v.addEventListener('touchend',()=>{if(!w)return;const r=w.r;r.style.transition='';if(w.dx<-110){r.style.transform='translateX(-110%)';r.style.opacity=0;const id=r.dataset.id;setTimeout(()=>rmTx(id),230)}else r.style.transform='';w=null});pg()}
 /* AI */
-const vAi=()=>`${vInsights()}<div class="card pd"><b>✨ AI Assistant</b> <span class="aibadge"><i></i>Connected · Free</span><small class="mu" style="margin:4px 0 8px;display:block">Ask anything about your money — answers use your real numbers.</small><button class="bt" style="margin-bottom:8px;background:linear-gradient(135deg,#20202e,#8a6d1f)" onclick="deepReport()">👑 AI Deep Report ${isPremium()?'':'· Premium'}</button><button class="bt" onclick="ask('Write a clear summary of this month: total income and expense, top categories with percentages, budget status, and 3 specific saving tips.','📝 '+ym()+' summary')">📝 Summarize my month</button><div class="chips">${['Where did my money go?','How can I save more?','Am I overspending?','Compare with last month','Which expenses can I cut?','Give me a saving plan'].map(s=>`<button class="ch" onclick="ask(this.textContent)">${s}</button>`).join('')}</div><div class="privnote">🔒 Privacy: only summary numbers (totals, category amounts, budgets, goals) are sent to the AI. Your name, email, phone and personal notes are never sent.</div></div><div id="ch">${chat.map(m=>`<div class="mg ${m.r}">${m.r=='a'?(m.x=='__typing'?'<span class="typing"><i></i><i></i><i></i></span>':md(m.x)):esc(m.x)}</div>`).join('')}</div><div class="ask"><input id="qi" placeholder="Ask anything about your money…" onkeydown="if(event.key=='Enter')ask()" aria-label="Ask AI"><button class="bt" onclick="ask()" aria-label="Send">➤</button></div>`;
+const vAi=()=>`${vInsights()}<div class="card pd"><b>${ic('spark')} AI Assistant</b> <span class="aibadge"><i></i>Connected · Free</span><small class="mu" style="margin:4px 0 8px;display:block">Ask anything about your money — answers use your real numbers.</small><button class="bt" style="margin-bottom:8px;background:linear-gradient(135deg,#20202e,#8a6d1f)" onclick="deepReport()">AI Deep Report ${isPremium()?'':'· Premium'}</button><button class="bt" onclick="ask('Write a clear summary of this month: total income and expense, top categories with percentages, budget status, and 3 specific saving tips.',''+ym()+' summary')">Summarize my month</button><div class="chips">${['Where did my money go?','How can I save more?','Am I overspending?','Compare with last month','Which expenses can I cut?','Give me a saving plan'].map(s=>`<button class="ch" onclick="ask(this.textContent)">${s}</button>`).join('')}</div><div class="privnote">Privacy: only summary numbers (totals, category amounts, budgets, goals) are sent to the AI. Your name, email, phone and personal notes are never sent.</div></div><div id="ch">${chat.map(m=>`<div class="mg ${m.r}">${m.r=='a'?(m.x=='__typing'?'<span class="typing"><i></i><i></i><i></i></span>':md(m.x)):esc(m.x)}</div>`).join('')}</div><div class="ask"><input id="qi" placeholder="Ask anything about your money…" onkeydown="if(event.key=='Enter')ask()" aria-label="Ask AI"><button class="bt" onclick="ask()" aria-label="Send"></button></div>`;
 function ctx(){const m=mt(),by={};m.filter(t=>t.t=='e').forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
 const pd=new Date(Y,M-1,1),pm=S.tx.filter(t=>t.d.startsWith(pd.getFullYear()+'-'+p(pd.getMonth()+1))),pb={};
 pm.filter(t=>t.t=='e').forEach(t=>pb[t.c]=(pb[t.c]||0)+t.a);
@@ -1022,7 +1058,7 @@ let out='Here is your month so far:\n• Income: **'+R(I)+'**\n• Expense: **'+
 if(top.length)out+='\n\nTop spending:\n'+top.map(([c,v])=>'• '+c+': **'+R(v)+'** ('+(E?Math.round(v/E*100):0)+'%)').join('\n');
 if(S.tb)out+='\n\nBudget: **'+R(E)+'** of **'+R(S.tb)+'** used ('+Math.round(E/S.tb*100)+'%).';
 if(I)out+='\nSavings rate: **'+Math.round((I-E)/I*100)+'%** of income.';
-out+='\n\n💡 Tip: '+(top.length?'cutting '+top[0][0]+' by just 10% saves about **'+R(top[0][1]*.1)+'** a month.':'set a monthly budget in the Budget tab to stay on track.');
+out+='\n\nTip: '+(top.length?'cutting '+top[0][0]+' by just 10% saves about **'+R(top[0][1]*.1)+'** a month.':'set a monthly budget in the Budget tab to stay on track.');
 return out}
 async function ask(t,lb){t=t||($('#qi')?$('#qi').value.trim():'');if(!t||busy)return;
 chat.push({r:'u',x:lb||t});const a={r:'a',x:'__typing'};chat.push(a);busy=true;render();scrollTo(0,document.body.scrollHeight);
@@ -1040,7 +1076,7 @@ $('#hitx').textContent=S.pf?(D.getHours()<12?'Good morning':D.getHours()<18?'Goo
 const hav=$('#hav');if(hav){if(S.pf&&S.pf.photo){hav.innerHTML='<img src="'+S.pf.photo+'" alt="Profile photo">';hav.style.display='inline-grid'}
 else if(S.pf&&S.pf.name){hav.textContent=ini(S.pf.name);hav.style.display='inline-grid'}else hav.style.display='none'}
 $('#v').innerHTML=(historyLocked()&&['tx','cal','st','bd'].includes(tab))
-?'<div class="card pd" style="text-align:center;padding:34px 20px"><div style="font-size:46px">👑</div><h3 style="margin:10px 0 6px">Premium history</h3><p class="mu">This month is older than 1 year. Your data is safe and unlocks with FinSab Premium (Coming Soon). Your last 12 months are always free.</p><button class="bt" style="margin-top:16px" onclick="premiumSheet()">See FinSab Premium</button><button class="ghost" onclick="Y=new Date().getFullYear();M=new Date().getMonth();render()">Back to this month</button></div>'
+?'<div class="card pd" style="text-align:center;padding:34px 20px"><div style="font-size:46px"></div><h3 style="margin:10px 0 6px">Premium history</h3><p class="mu">This month is older than 1 year. Your data is safe and unlocks with FinSab Premium (Coming Soon). Your last 12 months are always free.</p><button class="bt" style="margin-top:16px" onclick="premiumSheet()">See FinSab Premium</button><button class="ghost" onclick="Y=new Date().getFullYear();M=new Date().getMonth();render()">Back to this month</button></div>'
 :{tx:vTx,cal:vCal,st:vSt,bd:vBd,ac:vAc,ai:vAi,me:vMe}[tab]();
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));if(window._navGl)requestAnimationFrame(window._navGl);$('.fab').classList.toggle('hid',tab=='ai'||tab=='me');
 if(f){const e=$('.sr');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
@@ -1059,7 +1095,7 @@ return `<div class="lr"><span>${icon} ${label}<small class="mu" style="display:b
    Allow and the entry is added with no further confirmation. */
 async function autoSmsToggle(){S.set.autoSms=!S.set.autoSms;save();render();
 if(window.Cloud){Cloud.autoSetEnabled(S.set.autoSms);if(S.set.autoSms)Cloud.autoStart()}
-toast(S.set.autoSms?'⚡ Auto-add on — tap Allow on Google\'s prompt when a bank SMS arrives':'Auto-add turned off');
+toast(S.set.autoSms?'Auto-add on — tap Allow on Google\'s prompt when a bank SMS arrives':'Auto-add turned off');
 if(S.set.autoSms)autoScan()}
 function autoAdd(m){const L=FL();if(!L)return 0;const p=L.parseSms(m.body,m.sender,m.date);if(!p)return 0;
 S.autoSeen=S.autoSeen||[];
@@ -1067,19 +1103,19 @@ if(S.autoSeen.includes(p.hash)||S.tx.some(t=>t.autoHash===p.hash||t.smsHash===p.
 S.autoSeen.push(p.hash);if(S.autoSeen.length>600)S.autoSeen=S.autoSeen.slice(-600);
 let ac=S.acc[0];
 if(p.acHint){const hit=S.acc.find(a=>a.n.includes(p.acHint));if(hit)ac=hit}
-let c=p.c;if(!S.cats[p.t].some(x=>x[1].toLowerCase()===c.toLowerCase()))S.cats[p.t].push(['🏷️',c]);
+let c=p.c;if(!S.cats[p.t].some(x=>x[1].toLowerCase()===c.toLowerCase()))S.cats[p.t].push(['',c]);
 c=S.cats[p.t].find(x=>x[1].toLowerCase()===c.toLowerCase())[1];
 S.tx.push({id:uid(),t:p.t,a:p.a,d:p.date,ac:ac.id,c,n:p.n,src:m.src||'auto',autoHash:p.hash});return 1}
 async function autoScan(){if(!window.Cloud)return;const msgs=await Cloud.autoDrain();let n=0;
-msgs.forEach(m=>{n+=autoAdd(m)});if(n){save();render();toast('⚡ '+n+' transaction'+(n>1?'s':'')+' added automatically')}else if(msgs.length)save()}
+msgs.forEach(m=>{n+=autoAdd(m)});if(n){save();render();toast(''+n+' transaction'+(n>1?'s':'')+' added automatically')}else if(msgs.length)save()}
 let autoReady=false;
 async function autoInit(){if(autoReady||!window.Cloud||!FL())return;autoReady=true;
-Cloud.autoListen(m=>{if(autoAdd(m)){save();render();toast('⚡ Transaction added automatically')}});
+Cloud.autoListen(m=>{if(autoAdd(m)){save();render();toast('Transaction added automatically')}});
 Cloud.autoSetEnabled(!!S.set.autoSms);
 if(S.set.autoSms)Cloud.autoStart();
 autoScan()}
 /* Paste a bank SMS / notification text and add it instantly */
-function pasteSheet(){$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">📋 Paste transaction message</b>
+function pasteSheet(){$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">Paste transaction message</b>
 <p class="mu" style="margin:6px 0 4px">Copy a bank/UPI SMS or notification, paste it here, and FinSab will add it automatically. You can also share any message to FinSab from your Messages app.</p>
 <div class="fld"><label>Message</label><textarea id="pst" class="in" rows="4" placeholder="e.g. Rs.500 debited from A/c XX1234 to SWIGGY via UPI"></textarea></div>
 <button class="bt" style="margin-top:14px" onclick="pasteGo()">Add transaction</button></div>`;
@@ -1087,7 +1123,7 @@ const sh=$('#sh');sh.classList.remove('out');sh.classList.add('ni');
 setTimeout(()=>{const e=$('#pst');e&&e.focus({preventScroll:true})},80)}
 function pasteGo(){const v=($('#pst')||{}).value||'';
 if(!v.trim())return toast('Paste a bank message first');
-if(autoAdd({body:v,sender:'Pasted message',date:Date.now(),src:'paste'})){save();cl();render();toast('⚡ Transaction added')}
+if(autoAdd({body:v,sender:'Pasted message',date:Date.now(),src:'paste'})){save();cl();render();toast('Transaction added')}
 else toast('Could not recognise a transaction in that message')}
 
 /* ---- Recurring ---- */
@@ -1096,7 +1132,7 @@ function postRecurring(){const L=FL();if(!L)return;let n=0;
 due.dates.forEach(d=>{const id='rec-'+r.id+'-'+d;
 if(!S.tx.some(t=>t.id===id)){S.tx.push({id,t:r.t,a:r.a,d,ac:r.ac,c:r.c,n:r.n||r.name,src:'recurring'});n++}});
 if(due.dates.length)r.next=due.next});
-if(n){save();toast('🔁 '+n+' recurring entr'+(n>1?'ies':'y')+' added')} }
+if(n){save();toast(''+n+' recurring entr'+(n>1?'ies':'y')+' added')} }
 function recSheet(id){const r=id?S.rec.find(x=>x.id===id):null;F={rec:id||null};
 const op=v=>S.acc.map(a=>`<option value="${a.id}" ${a&&a.id===v?'selected':''}>${esc(a.n)}</option>`).join('');
 $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">${r?'Edit':'New'} recurring</b>
@@ -1115,15 +1151,15 @@ const sh=$('#sh');sh.classList.remove('out');sh.classList.add('ni')}
 function recSave(){const name=$('#rcn').value.trim(),a=parseFloat($('#rca').value),t=$('#rct').value;
 if(!name)return toast('Give it a name');if(!(a>0))return toast('Enter an amount');
 let c=$('#rcc').value.trim()||'Other';
-if(!S.cats[t].some(x=>x[1].toLowerCase()===c.toLowerCase()))S.cats[t].push(['🔁',c]);
+if(!S.cats[t].some(x=>x[1].toLowerCase()===c.toLowerCase()))S.cats[t].push(['',c]);
 c=S.cats[t].find(x=>x[1].toLowerCase()===c.toLowerCase())[1];
 const data={name,a,t,c,ac:$('#rcac').value,freq:$('#rcf').value,next:$('#rcd').value||td(),end:$('#rce').value||'',n:name};
 if(F.rec){Object.assign(S.rec.find(x=>x.id===F.rec),data)}else S.rec.push({id:uid(),paused:false,...data});
-save();cl();postRecurring();render();scheduleNotifs();toast('Recurring saved 🔁')}
+save();cl();postRecurring();render();scheduleNotifs();toast('Recurring saved ')}
 function recPause(id){const r=S.rec.find(x=>x.id===id);r.paused=!r.paused;save();cl();render()}
 function recDel(id){S.rec=S.rec.filter(x=>x.id!==id);save();cl();render();toast('Recurring deleted')}
 const vRec=()=>`<h6 style="margin-left:0">RECURRING</h6><div class="card">`+
-((S.rec||[]).length?S.rec.map(r=>`<div class="r" onclick="recSheet('${r.id}')"><span class="ic">🔁</span><div class="rm"><b>${esc(r.name)}${r.paused?' <small class="mu">(paused)</small>':''}</b><small>${r.freq} · next ${r.next} · ${esc(an(r.ac))}</small></div><b class="${r.t==='i'?'gi':'ge'}">${r.t==='i'?'+':'−'}${R(r.a)}</b></div>`).join('')
+((S.rec||[]).length?S.rec.map(r=>`<div class="r" onclick="recSheet('${r.id}')"><span class="ic">${ic('repeat')}</span><div class="rm"><b>${esc(r.name)}${r.paused?' <small class="mu">(paused)</small>':''}</b><small>${r.freq} · next ${r.next} · ${esc(an(r.ac))}</small></div><b class="${r.t==='i'?'gi':'ge'}">${r.t==='i'?'+':'−'}${R(r.a)}</b></div>`).join('')
 :'<p class="em" style="padding:18px">No recurring entries yet. Rent, subscriptions and salary can add themselves.</p>')+
 `<div class="pd"><button class="bt" onclick="recSheet()">＋ Add recurring</button></div></div>`;
 
@@ -1134,25 +1170,25 @@ $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b styl
 <div class="fld"><label>Target amount</label><input id="gt" class="in" type="number" inputmode="decimal" value="${g?g.target:''}"></div>
 <div class="fld"><label>Already saved</label><input id="gs" class="in" type="number" inputmode="decimal" value="${g?g.saved:0}"></div>
 <div class="fld"><label>Deadline (optional)</label><input id="gd" class="in" type="date" value="${g&&g.deadline?g.deadline:''}"></div>
-<div class="fld"><label>Icon</label><select id="gi" class="in">${['🎯','📱','✈️','🏠','🚗','💻','🎓','💍','🛟','🎁'].map(e=>`<option ${g&&g.icon===e?'selected':''}>${e}</option>`).join('')}</select></div>
+
 <button class="bt" style="margin-top:16px" onclick="goalSave()">Save goal</button>
 ${g?`<button class="bt" style="margin-top:8px;background:var(--exp)" onclick="goalDel('${g.id}')">Delete goal</button>`:''}</div>`;
 const sh=$('#sh');sh.classList.remove('out');sh.classList.add('ni')}
 function goalSave(){const name=$('#gn').value.trim(),target=parseFloat($('#gt').value);
 if(!name)return toast('Give your goal a name');if(!(target>0))return toast('Enter a target amount');
-const data={name,target,saved:parseFloat($('#gs').value)||0,deadline:$('#gd').value||'',icon:$('#gi').value};
+const data={name,target,saved:parseFloat($('#gs').value)||0,deadline:$('#gd').value||'',icon:'target'};
 if(F.goal)Object.assign(S.goals.find(x=>x.id===F.goal),data);else S.goals.push({id:uid(),...data});
-save();cl();render();toast('Goal saved 🎯')}
+save();cl();render();toast('Goal saved ')}
 function goalDel(id){S.goals=S.goals.filter(x=>x.id!==id);save();cl();render()}
 function goalAdd(id){const g=S.goals.find(x=>x.id===id);if(!g)return;
-showModal(g.icon+' '+esc(g.name),'Saved '+R(g.saved)+' of '+R(g.target)+'.<br><input id="gadd" class="in" type="number" inputmode="decimal" placeholder="Amount to add" style="margin-top:12px;text-align:center">','Add money',"goalAddGo('"+id+"')")}
+showModal(esc(g.name),'Saved '+R(g.saved)+' of '+R(g.target)+'.<br><input id="gadd" class="in" type="number" inputmode="decimal" placeholder="Amount to add" style="margin-top:12px;text-align:center">','Add money',"goalAddGo('"+id+"')")}
 function goalAddGo(id){const v=parseFloat(($('#gadd')||{}).value);closeModal();if(!(v>0))return;
 const g=S.goals.find(x=>x.id===id);g.saved+=v;save();render();
-if(g.saved>=g.target)confetti(60);toast(g.saved>=g.target?'🎉 Goal reached: '+g.name:'Added '+R(v)+' to '+g.name)}
+if(g.saved>=g.target)confetti(60);toast(g.saved>=g.target?'Goal reached: '+g.name:'Added '+R(v)+' to '+g.name)}
 const vGoals=()=>`<h6 style="margin-left:0">SAVINGS GOALS</h6>`+
 ((S.goals||[]).length?S.goals.map(g=>{const pc=Math.min(100,Math.round(g.saved/g.target*100));
-return `<div class="card pd"><div class="gh" style="padding:0"><b style="color:var(--tx);font-size:16px">${g.icon||'🎯'} ${esc(g.name)}</b><span>${pc}%</span></div>
-${bar(pc,'var(--inc)')}<small class="mu">${R(g.saved)} of ${R(g.target)}${g.deadline?' · by '+g.deadline:''}${g.saved>=g.target?' · 🎉 Reached!':' · '+R(g.target-g.saved)+' to go'}</small>
+return `<div class="card pd"><div class="gh" style="padding:0"><b style="color:var(--tx);font-size:16px">${ic('target')} ${esc(g.name)}</b><span>${pc}%</span></div>
+${bar(pc,'var(--inc)')}<small class="mu">${R(g.saved)} of ${R(g.target)}${g.deadline?' · by '+g.deadline:''}${g.saved>=g.target?' · Reached!':' · '+R(g.target-g.saved)+' to go'}</small>
 <div style="display:flex;gap:8px;margin-top:10px"><button class="bt" style="flex:1" onclick="goalAdd('${g.id}')">＋ Add money</button><button class="bt" style="flex:1;background:var(--bg);color:var(--tx)" onclick="goalSheet('${g.id}')">Edit</button></div></div>`}).join('')
 :'<div class="card"><p class="em" style="padding:18px">No goals yet. Save for a phone, a trip, anything.</p></div>')+
 `<button class="bt" style="margin-bottom:14px" onclick="goalSheet()">＋ New goal</button>`;
@@ -1164,13 +1200,13 @@ Cloud.scheduleReminders(S.set.notif?S.set.reminder:null,S.set.notif?up:[])}
 async function notifToggle(){if(S.set.notif){S.set.notif=false;saveSet();render();toast('Notifications off');return}
 const ok=await Cloud.notifyPermission();
 S.set.notif=ok;saveSet();render();
-toast(ok?'Notifications on 🔔':'Notification permission denied — allow it in phone Settings')}
+toast(ok?'Notifications on ':'Notification permission denied — allow it in phone Settings')}
 function budgetAlerts(){if(!S.set.notif||!window.Cloud||!S.tb)return;
 const ex=sm(mt(),'e'),pc=ex/S.tb*100,key=ym();
 S.set.alerted=S.set.alerted||{};
 [80,100].forEach(th=>{const k=key+'-'+th;
 if(pc>=th&&!S.set.alerted[k]){S.set.alerted[k]=1;
-Cloud.notifyNow(2000+th,th>=100?'🚨 Budget exceeded':'⚠️ Budget almost used',
+Cloud.notifyNow(2000+th,th>=100?'Budget exceeded':'Budget almost used',
 'You have spent '+R(ex)+' of your '+R(S.tb)+' monthly budget.');
 try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}})}
 
@@ -1187,13 +1223,13 @@ img.onerror=rej;img.src=url});
 const text=await Cloud.ocrReceipt(b64);const p=FL().parseReceipt(text);
 nw('e');if(p.amount)F.a=String(p.amount);if(p.date)F.d=p.date;if(p.merchant)F.n=p.merchant;
 F.c=FL().categorize(p.merchant+' '+text,'e');sheet();
-toast(p.amount?'Receipt read ✅ Check and save':'Could not find the amount — please type it')}
+toast(p.amount?'Receipt read Check and save':'Could not find the amount — please type it')}
 catch(e){toast('Could not read that receipt — please add it manually')}}
 
 /* ---- Monthly report PDF ---- */
 async function reportPdf(){busyToast('Preparing your report…');
 try{const data=FL().reportData(S.tx,ym(),S.tb,accBal());
-await Cloud.reportPdf(data,{name:S.pf?S.pf.name:'',cur:CU()});toast('Report ready 📄')}
+await Cloud.reportPdf(data,{name:S.pf?S.pf.name:'',cur:CU()});toast('Report ready ')}
 catch(e){toast('Could not create the report')}}
 
 /* ---- Biometric / PIN lock ---- */
@@ -1207,12 +1243,12 @@ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('finsab:
 return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')===S.set.pinHash}
 async function bioToggle(){if(S.set.bio){S.set.bio=false;S.set.pinHash='';S.set.pinSalt='';save();render();toast('App lock off');return}
 const avail=await Cloud.biometricAvailable();
-showModal('🔒 App lock',(avail?'Unlock FinSab with fingerprint or face, with a PIN as backup.':'Set a 4-digit PIN to lock FinSab.')+
+showModal('App lock',(avail?'Unlock FinSab with fingerprint or face, with a PIN as backup.':'Set a 4-digit PIN to lock FinSab.')+
 '<input id="pinset" class="in" type="password" inputmode="numeric" maxlength="4" placeholder="Set a 4-digit PIN" style="margin-top:12px;text-align:center;letter-spacing:.4em">',
 'Turn on app lock','bioEnable()')}
 async function bioEnable(){const pin=($('#pinset')||{}).value||'';
 if(!/^\d{4}$/.test(pin))return toast('Enter a 4-digit PIN');
-S.set.pinSalt=newSalt();S.set.pinHash=await pinHash(pin,S.set.pinSalt);S.set.bio=true;closeModal();save();render();toast('App lock on 🔒 Your PIN is saved to your account')}
+S.set.pinSalt=newSalt();S.set.pinHash=await pinHash(pin,S.set.pinSalt);S.set.bio=true;closeModal();save();render();toast('App lock on Your PIN is saved to your account')}
 let lockShown=false,bgAt=0;
 function showLock(){if(lockShown||!S.set.bio||!S.user)return;lockShown=true;
 const d=document.createElement('div');d.className='lockov';d.id='lockov';
@@ -1236,50 +1272,51 @@ if(S.set.autoSms&&window.Cloud)Cloud.autoStart()}});
 
 /* ---- New-user guide tour (once per account, replayable) ---- */
 const GUIDE=[
-['👋','Welcome to FinSab','Your money, beautifully organised. This quick tour shows where everything lives — tap Next, or Skip anytime.','You are here'],
-['⚡','Expenses add themselves','No permission needed. When a bank/UPI transaction SMS arrives, Google shows a small prompt — tap Allow once and the expense is added automatically. Your personal messages are never read or uploaded. You can also share a bank message to FinSab, or paste it in Transactions.','Account → Settings'],
-['🧾','Scan a receipt','Tap Scan receipt and pick a photo of your bill — amount, date and shop are read for you. Photos open through your phone\'s picker, so FinSab never asks for photo permission.','Transactions tab'],
-['🏦','Wallets','Cash, Bank, Card, UPI — keep every account in one place and see your real net balance. Tap a wallet to rename it or set its opening balance.','Wallets tab'],
-['🎯','Budgets that warn you','Set a monthly budget and per-category limits. FinSab alerts you at 80% and 100%, and tells you how much you can spend per day.','Budget tab'],
-['🐷','Savings goals','Saving for a phone, a trip, an emergency fund? Create a goal, add money as you save, and watch the progress bar fill up.','Budget tab'],
-['🔁','Recurring entries','Rent, recharge, subscriptions, salary — set them once and they add themselves on the right day, every time.','Budget tab'],
-['✨','AI assistant — connected','Ask anything about your money and get real answers instantly, free, no API key needed. Only summary numbers are sent to the AI — never your name, email or personal details. Smart insights are computed on your device.','AI tab'],
-['🔒','App lock & PIN','Turn on fingerprint/face unlock with a 4-digit PIN backup. Your PIN is saved securely to your account, so signing in again never asks you to set a new one.','Account → Settings'],
-['👑','FinSab Premium','Premium themes, up to 10 GB FinSab Cloud Storage and priority AI. Monthly ₹299, Yearly ₹1,999, Lifetime ₹4,999 — see Account → FinSab Premium.','Account tab'],
-['📗','Excel, reports & widget','Export or import Excel, download a monthly PDF report, and add the FinSab widget to your home screen to see today\'s spend at a glance.','Account → Data']];
+['','Welcome to FinSab','Your money, beautifully organised. This quick tour shows where everything lives — tap Next, or Skip anytime.','You are here'],
+['','Expenses add themselves','No permission needed. When a bank/UPI transaction SMS arrives, Google shows a small prompt — tap Allow once and the expense is added automatically. Your personal messages are never read or uploaded. You can also share a bank message to FinSab, or paste it in Transactions.','Account → Settings'],
+['','Scan a receipt','Tap Scan receipt and pick a photo of your bill — amount, date and shop are read for you. Photos open through your phone\'s picker, so FinSab never asks for photo permission.','Transactions tab'],
+['','Wallets','Cash, Bank, Card, UPI — keep every account in one place and see your real net balance. Tap a wallet to rename it or set its opening balance.','Wallets tab'],
+['','Budgets that warn you','Set a monthly budget and per-category limits. FinSab alerts you at 80% and 100%, and tells you how much you can spend per day.','Budget tab'],
+['','Savings goals','Saving for a phone, a trip, an emergency fund? Create a goal, add money as you save, and watch the progress bar fill up.','Budget tab'],
+['','Recurring entries','Rent, recharge, subscriptions, salary — set them once and they add themselves on the right day, every time.','Budget tab'],
+['','AI assistant — connected','Ask anything about your money and get real answers instantly, free, no API key needed. Only summary numbers are sent to the AI — never your name, email or personal details. Smart insights are computed on your device.','AI tab'],
+['','App lock & PIN','Turn on fingerprint/face unlock with a 4-digit PIN backup. Your PIN is saved securely to your account, so signing in again never asks you to set a new one.','Account → Settings'],
+['','See previous months','Use the arrows beside the month name at the top to go back and view older months. The Calendar tab shows any day at a glance, and Search looks across all months. Your last 12 months are always free — history older than 1 year is part of FinSab Premium.','Header arrows · Calendar · Search'],
+['','FinSab Premium','Premium themes, up to 10 GB FinSab Cloud Storage and priority AI. Monthly ₹299, Yearly ₹1,999, Lifetime ₹4,999 — see Account → FinSab Premium.','Account tab'],
+['','Excel, reports & widget','Export or import Excel, download a monthly PDF report, and add the FinSab widget to your home screen to see today\'s spend at a glance.','Account → Data']];
 let gdStep=0,gdReplay=false;
 function showGuide(replay){gdStep=0;gdReplay=!!replay;const g=$('#guide');g.style.display='block';gdRender()}
 function gdRender(){const[ic,t,d,w]=GUIDE[gdStep],last=gdStep===GUIDE.length-1;
 $('#guide').innerHTML=`<div class="gdx"><div class="brand" style="margin-bottom:18px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div>
-<div class="gdcard" key="${gdStep}"><div class="gdic">${ic}</div><h2>${t}</h2><p>${d}</p><span class="gdwhere">📍 ${w}</span></div>
+<div class="gdcard" key="${gdStep}"><div class="gdic">${ic(['spark','bolt','scan','wallet','chart','target','repeat','spark','lock','chart','cloud'][gdStep]||'spark')}</div><h2>${t}</h2><p>${d}</p><span class="gdwhere">${w}</span></div>
 <div class="gddots">${GUIDE.map((_,i)=>`<i class="${i===gdStep?'on':''}"></i>`).join('')}</div>
-<div class="gdbot"><button class="bt" onclick="gdNext()">${last?'🎉 Start using FinSab':'Next →'}</button>
+<div class="gdbot"><button class="bt" onclick="gdNext()">${last?'Start using FinSab':'Next →'}</button>
 <button class="ghost" onclick="gdDone()">${last?'Close':'Skip guide'}</button></div></div>`;
 $('#guide').scrollTop=0}
 function gdNext(){if(gdStep<GUIDE.length-1){gdStep++;gdRender()}else{confetti(50);gdDone()}}
 function gdDone(){$('#guide').style.display='none';$('#guide').innerHTML='';
 if(!S.set.guideSeen){S.set.guideSeen=true;save()}
-if(gdReplay)toast('Guide finished 🧭 Replay it anytime from Account settings')}
+if(gdReplay)toast('Guide finished Replay it anytime from Account settings')}
 function maybeGuide(force){if(S.user&&S.pf&&(force||(S.set.isNewAccount&&!S.set.guideSeen)))setTimeout(()=>showGuide(false),700)}
 
 /* ---- Settings + AI insights UI ---- */
 const vSettings=()=>'<h6>SETTINGS</h6><div class="grp">'+
-toggleRow('⚡','Automatic expense tracking','No permission needed. When a bank/UPI transaction SMS arrives, tap Allow on Google\'s prompt and it adds itself. Personal messages are never read.','autoSms','autoSmsToggle()')+
-`<div class="lr"><span>📋 Paste transaction message<small class="mu" style="display:block">Paste a bank SMS or share one to FinSab to add it instantly</small></span><button class="bt" style="width:auto;padding:8px 16px" onclick="pasteSheet()">Paste</button></div>`+
-toggleRow('🔔','Notifications','Budget alerts and daily reminders','notif','notifToggle()')+
-`<div class="lr"><span>⏰ Daily reminder time</span><input type="time" class="in sm" style="width:120px" value="${S.set.reminder||'20:00'}" onchange="S.set.reminder=this.value;saveSet()"></div>`+
-toggleRow('🔒','App lock','Fingerprint / face with PIN backup. Your PIN is saved to your account, so it works after signing in again.','bio','bioToggle()')+
-`<div class="lr" onclick="showGuide(true)"><span>🧭 App guide<small class="mu" style="display:block">Replay the tour of goals, recurring, AI and more</small></span><i>›</i></div>`+
+toggleRow(ic('bolt'),'Automatic expense tracking','No permission needed. When a bank/UPI transaction SMS arrives, tap Allow on Google\'s prompt and it adds itself. Personal messages are never read.','autoSms','autoSmsToggle()')+
+`<div class="lr"><span>${ic('paste')}Paste transaction message<small class="mu" style="display:block">Paste a bank SMS or share one to FinSab to add it instantly</small></span><button class="bt" style="width:auto;padding:8px 16px" onclick="pasteSheet()">Paste</button></div>`+
+toggleRow(ic('bell'),'Notifications','Budget alerts and daily reminders','notif','notifToggle()')+
+`<div class="lr"><span>${ic('clock')}Daily reminder time</span><input type="time" class="in sm" style="width:120px" value="${S.set.reminder||'20:00'}" onchange="S.set.reminder=this.value;saveSet()"></div>`+
+toggleRow(ic('lock'),'App lock','Fingerprint / face with PIN backup. Your PIN is saved to your account, so it works after signing in again.','bio','bioToggle()')+
+`<div class="lr" onclick="showGuide(true)"><span>${ic('compass')}App guide<small class="mu" style="display:block">Replay the tour of goals, recurring, AI and more</small></span><i>›</i></div>`+
 '</div><h6>LEGAL</h6><div class="grp">'+
-`<div class="lr" onclick="policyDoc('privacy')"><span>🛡️ Privacy Policy<small class="mu" style="display:block">What we collect and how your data is protected</small></span><i>›</i></div>`+
-`<div class="lr" onclick="policyDoc('terms')"><span>📜 Terms of Service<small class="mu" style="display:block">The rules for using FinSab</small></span><i>›</i></div>`+
-`<div class="lr" onclick="policyDoc('agreement')"><span>🤝 User Agreement<small class="mu" style="display:block">Your agreement with The Artful Developers</small></span><i>›</i></div>`+
+`<div class="lr" onclick="policyDoc('privacy')"><span>${ic('shield')}Privacy Policy<small class="mu" style="display:block">What we collect and how your data is protected</small></span><i>›</i></div>`+
+`<div class="lr" onclick="policyDoc('terms')"><span>${ic('doc')}Terms of Service<small class="mu" style="display:block">The rules for using FinSab</small></span><i>›</i></div>`+
+`<div class="lr" onclick="policyDoc('agreement')"><span>${ic('users')}User Agreement<small class="mu" style="display:block">Your agreement with The Artful Developers</small></span><i>›</i></div>`+
 '</div>';
 const vInsights=()=>{const L=FL();if(!L)return ins();
 const list=L.insights(S.tx,ym(),S.tb,R);
 if(!list.length)return ins();
-return '<div class="card pd"><b>✨ Smart insights</b><small class="mu" style="display:block;margin:2px 0 10px">Computed from your real entries on this device.</small>'+
-list.map(x=>`<div class="insrow"><span>${x.icon}</span><div><b>${esc(x.title)}</b><small class="mu" style="display:block">${esc(x.text)}</small></div></div>`).join('')+'</div>'};
+return '<div class="card pd"><b>Smart insights</b><small class="mu" style="display:block;margin:2px 0 10px">Computed from your real entries on this device.</small>'+
+list.map(x=>`<div class="insrow"><span>${ic('spark')}</span><div><b>${esc(x.title)}</b><small class="mu" style="display:block">${esc(x.text)}</small></div></div>`).join('')+'</div>'};
 
 function applySettings(){scheduleNotifs();budgetAlerts();
 if(window.Cloud&&Cloud.widget){const today=sm(S.tx.filter(t=>t.d===td()),'e');
@@ -1300,7 +1337,7 @@ function quickAdd(){const cnt={};S.tx.filter(t=>t.t=='e').forEach(t=>{const k=t.
 const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5).filter(([,n])=>n>=2);
 if(!top.length)return '';
 return '<div class="qa" aria-label="Quick add">'+top.map(([k])=>{const[c,a,ac]=k.split('|');
-return `<button onclick="quickGoIdx(${top.indexOf(top.find(x=>x[0]===k))})">⚡ ${em('e',c)} ${esc(c)} ${R(+a)}</button>`}).join('')+'</div>'}
+return `<button onclick="quickGoIdx(${top.indexOf(top.find(x=>x[0]===k))})">${em('e',c)} ${esc(c)} ${R(+a)}</button>`}).join('')+'</div>'}
 function quickGoIdx(i){const cnt={};S.tx.filter(t=>t.t=='e').forEach(t=>{const k=t.c+'|'+t.a+'|'+t.ac;cnt[k]=(cnt[k]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5).filter(([,n])=>n>=2);if(!top[i])return;const[c,a,ac]=top[i][0].split('|');quickGo(c,+a,ac)}
 function quickGo(c,a,ac){const o={id:uid(),t:'e',a:+a,d:td(),ac,c,n:''};S.tx.push(o);del=null;
 save();render();window.Cloud&&Cloud.hap&&Cloud.hap();
@@ -1313,65 +1350,64 @@ const bal=S.acc.reduce((s,a)=>s+a.b,0)+S.tx.filter(t=>t.d.slice(0,7)<=key&&t.t!=
 months.push({lb:d.toLocaleString('en-IN',{month:'short'}),bal})}
 if(S.tx.length<2)return '';
 const mx=Math.max(...months.map(m=>Math.abs(m.bal)),1);
-return `<div class="card pd"><b>📈 Balance trend</b><small class="mu" style="display:block">Net balance at each month end · now ${R(months[5].bal)}</small>
+return `<div class="card pd"><b>Balance trend</b><small class="mu" style="display:block">Net balance at each month end · now ${R(months[5].bal)}</small>
 <div class="trend">${months.map((m,i)=>`<div><small>${K(m.bal)}</small><i class="${m.bal<0?'neg':''}" style="height:${Math.max(4,Math.abs(m.bal)/mx*72)}px;animation-delay:${i*70}ms"></i><small>${m.lb}</small></div>`).join('')}</div></div>`}
 const splits=()=>{S.set=S.set||{};return S.set.splits=S.set.splits||[]};
 function vSplit(){const L=splits();
-return `<div class="card pd"><b>👥 Split an expense</b><small class="mu" style="display:block;margin:2px 0 8px">Divide a bill and track who owes you.</small>
+return `<div class="card pd"><b>Split an expense</b><small class="mu" style="display:block;margin:2px 0 8px">Divide a bill and track who owes you.</small>
 <input id="spa" class="in" type="number" inputmode="decimal" placeholder="Total amount (e.g. 1200)">
 <input id="spn" class="in" placeholder="People, comma separated (e.g. Rohit, Priya)">
 <input id="spw" class="in" placeholder="What for? (e.g. Dinner)">
 <button class="bt" onclick="splitGo()">Split it</button>
 ${L.map(x=>`<div class="splitrow"><div><b>${esc(x.what||'Split')}</b> · ${R(x.amt)}<br><small class="mu">${x.people.map(esc).join(', ')} owe ${R(x.per)} each</small></div>
-<button class="ch ${x.done?'on':''}" onclick="splitDone('${x.id}')">${x.done?'✅ Settled':'Mark settled'}</button></div>`).join('')}</div>`}
+<button class="ch ${x.done?'on':''}" onclick="splitDone('${x.id}')">${x.done?'Settled':'Mark settled'}</button></div>`).join('')}</div>`}
 function splitGo(){const amt=parseFloat($('#spa').value),people=$('#spn').value.split(',').map(x=>x.trim()).filter(Boolean),what=$('#spw').value.trim();
 if(!(amt>0))return toast('Enter the total amount');if(!people.length)return toast('Add at least one person');
 const per=Math.round(amt/(people.length+1)*100)/100;
 splits().unshift({id:uid(),amt,people,what,per,done:false,d:td()});save();render();confetti(14);
-toast('Split done — each person owes '+R(per)+' 👥')}
+toast('Split done — each person owes '+R(per)+' ')}
 function splitDone(id){const x=splits().find(v=>v.id==id);if(x){x.done=!x.done;save();render()}}
-async function backupJson(){toast('💾 Keep this backup file private — it contains your money data');const data={app:'FinSab',version:1,exportedAt:new Date().toISOString(),
+async function backupJson(){toast('Keep this backup file private — it contains your money data');const data={app:'FinSab',version:1,exportedAt:new Date().toISOString(),
 tx:S.tx,acc:S.acc,cats:S.cats,bud:S.bud,tb:S.tb,goals:S.goals||[],recurring:S.rec||[]};
 const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
 try{const f=new File([blob],'finsab-backup.json',{type:'application/json'});
 if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'FinSab backup'});return}}catch(e){}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='finsab-backup.json';a.click();
-setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup downloaded 💾')}
+setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup downloaded ')}
 function restoreJson(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
 r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tx))throw 0;
-showModal('♻️ Restore backup?','This backup has '+d.tx.length+' entries. Restoring replaces your current entries, wallets and budgets on this device.','Restore','closeModal();restoreGo()',1);
+showModal('Restore backup?','This backup has '+d.tx.length+' entries. Restoring replaces your current entries, wallets and budgets on this device.','Restore','closeModal();restoreGo()',1);
 window._bk=d}catch(e){toast('That file is not a FinSab backup')}};r.readAsText(f);inp.value=''}
 function restoreGo(){const d=window._bk;if(!d)return;window._bk=null;
 S.tx=d.tx;if(Array.isArray(d.acc)&&d.acc.length)S.acc=d.acc;if(d.cats)S.cats=d.cats;
 S.bud=d.bud||{};S.tb=d.tb||0;if(d.goals)S.goals=d.goals;if(d.recurring)S.rec=d.recurring;
-save();render();confetti(24);toast('Backup restored ✅ '+d.tx.length+' entries')}
+save();render();confetti(24);toast('Backup restored '+d.tx.length+' entries')}
 
 
 function vPremiumRows(){const cur=premPlan();
 return '<h6>FINSAB PREMIUM</h6><div class="grp">'+
-'<div class="lr" onclick="premiumSheet()"><span>👑 FinSab Premium<small class="mu" style="display:block">'+
+'<div class="lr" onclick="premiumSheet()"><span>'+ic('crown')+'FinSab Premium<small class="mu" style="display:block">'+
 (isPremium()?cur.name+' plan · '+cur.gb+' GB cloud storage'+(cur.id=='lifetime'?' · forever':' · expires '+new Date(prem().expiry).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))
 :'Coming Soon · Themes, up to 10 GB cloud storage, priority AI — from ₹299/month')+'</small></span><i>›</i></div></div>'+
-'<h6>APP THEME</h6><div class="card pd"><div class="themegrid">'+
-THEMES.map(t=>`<button class="themecard ${(S.set.theme||'default')==t.id?'on':''}" onclick="pickTheme('${t.id}')">${!t.free&&!isPremium()?'<span class="lock">👑</span>':''}<span class="sw" style="display:block;background:${t.sw}"></span>${t.name}${t.free?'<br><small class="mu">Free</small>':''}</button>`).join('')+
-'</div><small class="mu" style="display:block;margin-top:8px">Premium themes unlock with any Premium plan.</small></div>'}
+'<h6>APP THEME</h6><div class="grp"><div class="lr" onclick="themeSheet()"><span>'+ic('palette')+'App theme<small class="mu" style="display:block">Personalise how FinSab looks</small></span><span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:8px;background:'+(THEMES.find(t=>t.id==(S.set.theme||'default'))||THEMES[0]).sw+';box-shadow:inset 0 1px 0 rgba(255,255,255,.6)"></span><b>'+(THEMES.find(t=>t.id==(S.set.theme||'default'))||THEMES[0]).name+'</b><i>›</i></span></div></div>'}
+function themeSheet(){$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><h3 style="margin:4px 0 2px">App theme</h3><p class="mu" style="margin:0 0 6px">Premium themes unlock with any Premium plan.</p><div class="themegrid">${THEMES.map(t=>`<button class="themecard ${(S.set.theme||'default')==t.id?'on':''}" onclick="pickTheme('${t.id}')">${!t.free&&!isPremium()?'<span class="lock">'+ic('crown')+'</span>':''}<span class="sw" style="display:block;background:${t.sw}"></span>${t.name}${t.free?'<br><small class="mu">Free</small>':''}</button>`).join('')}</div><button class="ghost" style="margin-top:14px" onclick="cl()">Close</button></div>`;$('#sh').style.display='block'}
 function vSecurity(at,left){const cu=window.Cloud&&Cloud.currentUser?Cloud.currentUser():null;
 const ph=linkedPhone(),em=(cu&&cu.email)||(S.user&&S.user.email)||'';
 const emv=cu?cu.emailVerified:(S.user&&S.user.emailVerified);
 const row=(icon,label,sub,right)=>'<div class="lr"><span>'+icon+' '+label+'<small class="mu" style="display:block">'+sub+'</small></span>'+right+'</div>';
 return '<h6>SECURITY</h6><div class="grp">'+
-row('🔒','App lock',S.set.bio?'On — fingerprint / face + PIN':'Off — anyone with your phone can open FinSab',
+row('','App lock',S.set.bio?'On — fingerprint / face + PIN':'Off — anyone with your phone can open FinSab',
 '<button class="tgl '+(S.set.bio?'on':'')+'" role="switch" aria-checked="'+!!S.set.bio+'" aria-label="App lock" onclick="bioToggle()"></button>')+
-row('🔢','PIN',S.set.pinHash?'<span class="secok">Set</span> — saved securely (salted hash) to your account':'Not set — turn on App lock to set one','')+
-(ph?row('📱','Mobile number','<span class="secok">Verified</span> · '+esc(maskPhone(ph)),'<span class="secok">✅</span>')
-:row('📱','Mobile number','Not connected — connect for secure sign-in','<button class="bt" style="width:auto;padding:8px 16px" onclick="connectMobileSheet()">Connect</button>'))+
-(em?row('✉️','Email',esc(maskEmail(em))+(emv?' · <span class="secok">Verified</span>':' · <span class="secwarn">Not verified</span>'),
-emv?'<span class="secok">✅</span>':'<button class="bt" style="width:auto;padding:8px 16px" onclick="resendVerifyEmail()">Verify</button>'):'')+
-row('🛡️','Screenshot protection','Blocks screenshots and screen recording inside FinSab',
+row('','PIN',S.set.pinHash?'<span class="secok">Set</span> — saved securely (salted hash) to your account':'Not set — turn on App lock to set one','')+
+(ph?row('','Mobile number','<span class="secok">Verified</span> · '+esc(maskPhone(ph)),'<span class="secok"></span>')
+:row('','Mobile number','Not connected — connect for secure sign-in','<button class="bt" style="width:auto;padding:8px 16px" onclick="connectMobileSheet()">Connect</button>'))+
+(em?row('','Email',esc(maskEmail(em))+(emv?' · <span class="secok">Verified</span>':' · <span class="secwarn">Not verified</span>'),
+emv?'<span class="secok"></span>':'<button class="bt" style="width:auto;padding:8px 16px" onclick="resendVerifyEmail()">Verify</button>'):'')+
+row('','Screenshot protection','Blocks screenshots and screen recording inside FinSab',
 '<button class="tgl '+(S.set.secureScreen?'on':'')+'" role="switch" aria-checked="'+!!S.set.secureScreen+'" aria-label="Screenshot protection" onclick="secureToggle()"></button>')+
-row('✨','AI key (optional)','Your own free Gemini key for priority AI answers, stored only on this phone',
+row('','AI key (optional)','Your own free Gemini key for priority AI answers, stored only on this phone',
 '<button class="bt" style="width:auto;padding:8px 16px" onclick="geminiKeySheet()">Set</button>')+
-'<div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'⏳ Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div>'}
+'<div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div>'}
 
 /* ================= FinSab Premium + Security =================
    PAYMENT CONFIG — Ani, to accept real money fill ONE of these:
@@ -1405,20 +1441,20 @@ const th=THEMES.find(x=>x.id==t);
 if(t=='default'||!th||!isPremium())delete document.documentElement.dataset.uitheme;
 else document.documentElement.dataset.uitheme=t}
 function pickTheme(id){const th=THEMES.find(x=>x.id==id);if(!th)return;
-if(!th.free&&!isPremium()){toast('👑 '+th.name+' is a Premium theme');premiumSheet();return}
-S.set.theme=id;save();applyUiTheme();render();toast('Theme applied: '+th.name+' 🎨')}
+if(!th.free&&!isPremium()){toast(''+th.name+' is a Premium theme');premiumSheet();return}
+S.set.theme=id;save();applyUiTheme();render();if($('#sh').style.display=='block')themeSheet();toast('Theme applied: '+th.name)}
 function premiumSheet(){const p=prem(),cur=premPlan(),used=storageUsed();
 const quotaGb=cur?cur.gb:0,quota=quotaGb*1073741824;
 const pct=quota?Math.min(100,used/quota*100):0;
 $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp">
-<div class="premhero"><span class="crown">👑</span><b style="font-size:26px">FinSab Premium</b>
+<div class="premhero"><span class="crown">${ic('crown')}</span><b style="font-size:26px">FinSab Premium</b>
 <div style="opacity:.92;margin-top:4px">${isPremium()?'You are Premium — '+cur.name+(p.plan=='lifetime'?' · forever':' · renews/expires '+new Date(p.expiry).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})):'Premium themes, big cloud storage, priority AI — <b>Coming Soon</b>'}</div></div>
 ${PLANS.map((pl,i)=>`<div class="plancard ${pl.id=='yearly'?'best':''}" style="animation-delay:${i*90}ms">${pl.tag?`<span class="tag">${pl.tag}</span>`:''}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:18px">${pl.name}</b>
-<div class="mu">☁️ ${pl.gb} GB Cloud Storage · 🎨 Premium themes · ✨ Priority AI · 🕰️ Full history · 🚀 Early access</div></div>
+<div class="mu">${pl.gb} GB Cloud Storage · Premium themes · Priority AI · Full history · Early access</div></div>
 <div style="text-align:right"><span class="price">₹${pl.price.toLocaleString('en-IN')}</span><div class="mu">${pl.per}</div></div></div>
-<button class="bt" style="margin-top:12px" onclick="subscribe('${pl.id}')">${isPremium()&&p.plan==pl.id?'✅ Current plan':'🔜 Coming Soon · ₹'+pl.price.toLocaleString('en-IN')}</button></div>`).join('')}
-<div class="card pd"><b>☁️ FinSab Cloud Storage</b>
+<button class="bt" style="margin-top:12px" onclick="subscribe('${pl.id}')">${isPremium()&&p.plan==pl.id?'Current plan':'Coming Soon · ₹'+pl.price.toLocaleString('en-IN')}</button></div>`).join('')}
+<div class="card pd"><b>FinSab Cloud Storage</b>
 ${quota?`<div class="bar"><i style="width:${Math.max(pct,.4)}%;background:linear-gradient(90deg,#d4a017,#ffb830)"></i></div>
 <small class="mu">${fmtBytes(used)} of ${quotaGb} GB used (${pct<.1?'<0.1':pct.toFixed(1)}%) — entries, wallets, goals, profile and backups.</small>`
 :`<small class="mu" style="display:block;margin-top:4px">You are using ${fmtBytes(used)} on the free plan. Premium gives you 1 GB (Monthly), 5 GB (Yearly) or 10 GB (Lifetime) of FinSab Cloud Storage for entries, receipts and backups.</small>`}
@@ -1426,44 +1462,44 @@ ${quota?`<div class="bar"><i style="width:${Math.max(pct,.4)}%;background:linear
 <div class="card pd"><b>Compare plans</b><table class="cmp">
 <tr><th></th><th>Free</th><th>Monthly</th><th>Yearly</th><th>Lifetime</th></tr>
 <tr><td>Cloud storage</td><td>Basic sync</td><td>1 GB</td><td>5 GB</td><td>10 GB</td></tr>
-<tr><td>Premium themes</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
-<tr><td>AI assistant</td><td>✅</td><td>Priority</td><td>Priority</td><td>Priority</td></tr>
-<tr><td>History older than 1 year</td><td>🔒</td><td>✅</td><td>✅</td><td>✅</td></tr>
-<tr><td>Advanced AI deep reports</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
-<tr><td>Premium widget styles</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
-<tr><td>Priority support</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
-<tr><td>Early access to new features</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
-<tr><td>Advanced reports</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Premium themes</td><td>—</td><td></td><td></td><td></td></tr>
+<tr><td>AI assistant</td><td></td><td>Priority</td><td>Priority</td><td>Priority</td></tr>
+<tr><td>History older than 1 year</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Advanced AI deep reports</td><td>—</td><td></td><td></td><td></td></tr>
+<tr><td>Premium widget styles</td><td>—</td><td></td><td></td><td></td></tr>
+<tr><td>Priority support</td><td>—</td><td></td><td></td><td></td></tr>
+<tr><td>Early access to new features</td><td>—</td><td></td><td></td><td></td></tr>
+<tr><td>Advanced reports</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>Price</td><td>₹0</td><td>₹299/mo</td><td>₹1,999/yr</td><td>₹4,999 once</td></tr></table>
 <small class="mu" style="display:block;margin-top:8px">Everything you already use stays free. Premium adds themes, storage and priority AI.</small></div>
 <button class="ghost" onclick="cl()">Close</button></div>`;
 $('#sh').className='ni'}
 function subscribe(id){const pl=PLANS.find(x=>x.id==id);if(!pl)return;
-if(isPremium()&&prem().plan==id)return toast('✅ This is already your current plan');
+if(isPremium()&&prem().plan==id)return toast('This is already your current plan');
 if(!PAYCFG.upiId&&!PAYCFG.razorpayKey){
-showModal('👑 Coming Soon','FinSab Premium ('+pl.name+' · ₹'+pl.price.toLocaleString('en-IN')+') is coming soon. Payments are not open yet — no money will be taken until launch. Your free features keep working as always.','Got it','closeModal()');return}
+showModal('Coming Soon','FinSab Premium ('+pl.name+' · ₹'+pl.price.toLocaleString('en-IN')+') is coming soon. Payments are not open yet — no money will be taken until launch. Your free features keep working as always.','Got it','closeModal()');return}
 if(PAYCFG.razorpayKey){const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';
 sc.onload=()=>{const rz=new Razorpay({key:PAYCFG.razorpayKey,amount:pl.price*100,currency:'INR',
 name:'FinSab Premium',description:pl.name+' plan',
-handler:function(){showModal('⏳ Payment received','We are verifying your payment. Premium activates as soon as verification completes.','OK','closeModal()')}});rz.open()};
+handler:function(){showModal('Payment received','We are verifying your payment. Premium activates as soon as verification completes.','OK','closeModal()')}});rz.open()};
 sc.onerror=()=>toast('Could not open checkout — check your internet');document.head.appendChild(sc);return}
 const url='upi://pay?pa='+encodeURIComponent(PAYCFG.upiId)+'&pn='+encodeURIComponent(PAYCFG.payeeName)+
 '&am='+pl.price+'&cu=INR&tn='+encodeURIComponent('FinSab Premium '+pl.name);
-showModal('💳 Pay with UPI','Pay <b>₹'+pl.price.toLocaleString('en-IN')+'</b> for FinSab Premium '+pl.name+' using any UPI app. Premium activates after payment verification.','Open UPI app','closeModal();location.href=\''+url+'\'')}
+showModal('Pay with UPI','Pay <b>₹'+pl.price.toLocaleString('en-IN')+'</b> for FinSab Premium '+pl.name+' using any UPI app. Premium activates after payment verification.','Open UPI app','closeModal();location.href=\''+url+'\'')}
 
 /* ---- History gate: viewing data older than 1 year is Premium.
    Data is NEVER deleted — only the view is locked for free users. ---- */
 const monthDiff=()=>{const n=new Date();return (n.getFullYear()-Y)*12+(n.getMonth()-M)};
 const historyLocked=()=>monthDiff()>12&&!isPremium();
-function historyLock(){showModal('👑 Premium history','Entries older than 1 year are part of <b>FinSab Premium</b> (Coming Soon).<br><br>Your old data is completely safe — nothing is deleted. It unlocks with Premium, and your last 12 months are always free.','See Premium','closeModal();premiumSheet()')}
-function deepReport(){if(!isPremium()){toast('👑 AI Deep Report is a Premium feature — Coming Soon');premiumSheet();return}
-ask('Write a deep financial report: income vs expense trend, top categories with percentages, budget health, savings rate, unusual spending, and a concrete 30-day saving plan with exact amounts.','👑 AI Deep Report')}
+function historyLock(){showModal('Premium history','Entries older than 1 year are part of <b>FinSab Premium</b> (Coming Soon).<br><br>Your old data is completely safe — nothing is deleted. It unlocks with Premium, and your last 12 months are always free.','See Premium','closeModal();premiumSheet()')}
+function deepReport(){if(!isPremium()){toast('AI Deep Report is a Premium feature — Coming Soon');premiumSheet();return}
+ask('Write a deep financial report: income vs expense trend, top categories with percentages, budget health, savings rate, unusual spending, and a concrete 30-day saving plan with exact amounts.','AI Deep Report')}
 /* ---- Connect mobile number (email accounts) ---- */
 function linkedPhone(){const cu=window.Cloud&&Cloud.currentUser?Cloud.currentUser():null;
 return (cu&&cu.phone)||(S.user&&S.user.phone)||''}
 const maskPhone=ph=>{const d=String(ph||'');return d.length>6?d.slice(0,d.length-6)+'•••'+d.slice(-3):d};
-function connectMobileSheet(){if(linkedPhone())return toast('✅ Mobile number already verified');
-$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">📱 Connect mobile number</b>
+function connectMobileSheet(){if(linkedPhone())return toast('Mobile number already verified');
+$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">Connect mobile number</b>
 <p class="mu" style="margin:6px 0 4px">Link your mobile number to this account. We'll send a 6-digit OTP to verify it is yours.</p>
 <div class="fld"><label for="cmpn">Mobile number</label><div class="grp ph"><select id="cmcc" aria-label="Country dial code">${CC.map(c=>`<option ${c=='+91'?'selected':''}>${c}</option>`).join('')}</select><input id="cmpn" class="in" type="tel" inputmode="tel" placeholder="Mobile number"></div></div>
 <button class="bt" id="cmbtn" style="margin-top:14px" onclick="connectSend()">Send OTP</button>
@@ -1485,21 +1521,21 @@ async function connectVerify(code){const cm=window._cm||{};const btn=$('#cmvbtn'
 if(btn)setBusy(btn,'Verifying…');
 try{const r=await Cloud.verify(code||'',(cm.c||'')+' '+(cm.n||''));
 S.user={...(S.user||{}),phone:r.ph||((cm.c||'')+(cm.n||''))};save();cl();render();confetti(36);
-showModal('✅ Verified!','Your mobile number is connected. You can simply use your account with no worries.','Great','closeModal()')}
+showModal('Verified!','Your mobile number is connected. You can simply use your account with no worries.','Great','closeModal()')}
 catch(e){if(btn)clearBusy(btn,'Verify and connect');toast(erm(e))}}
 async function resendVerifyEmail(){try{const r=await Cloud.resendVerification();
-toast(r&&r.already?'✅ Email already verified':'📧 Verification email sent — check inbox and Spam/Junk')}
+toast(r&&r.already?'Email already verified':'Verification email sent — check inbox and Spam/Junk')}
 catch(e){toast(erm(e))}}
 function secureToggle(){S.set.secureScreen=!S.set.secureScreen;save();render();
 if(window.Cloud&&Cloud.secureScreen)Cloud.secureScreen(S.set.secureScreen);
-toast(S.set.secureScreen?'🛡️ Screenshot protection on':'Screenshot protection off')}
+toast(S.set.secureScreen?'Screenshot protection on':'Screenshot protection off')}
 function geminiKeySheet(){let cur='';try{cur=localStorage.getItem('finsabGeminiKey')||''}catch(e){}
-showModal('✨ AI key (optional)','FinSab AI works free without a key. If free AI is busy on your network, you can add your own free Google Gemini API key for priority answers. It is stored only on this phone, never synced.'+
+showModal('AI key (optional)','FinSab AI works free without a key. If free AI is busy on your network, you can add your own free Google Gemini API key for priority answers. It is stored only on this phone, never synced.'+
 '<input id="gkey" class="in" type="password" placeholder="Gemini API key (optional)" value="'+esc(cur)+'" style="margin-top:12px">',
 'Save key','saveGeminiKey()')}
 function saveGeminiKey(){const v=($('#gkey')||{}).value.trim();
 try{if(v)localStorage.setItem('finsabGeminiKey',v);else localStorage.removeItem('finsabGeminiKey')}catch(e){}
-closeModal();toast(v?'✨ AI key saved on this phone':'AI key removed')}
+closeModal();toast(v?'AI key saved on this phone':'AI key removed')}
 
 applyUiTheme();
 render();initUI();initFeatures();if(!S.pf||!S.user)ob();
