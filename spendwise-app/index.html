@@ -218,6 +218,19 @@ button:disabled{pointer-events:none}
 .wl .orbit i{animation-name:orb1b}.wl .orbit u{animation-name:orb2b}
 @keyframes orb1b{from{transform:rotate(0) translateX(57px)}to{transform:rotate(360deg) translateX(57px)}}
 @keyframes orb2b{from{transform:rotate(140deg) translateX(65px)}to{transform:rotate(500deg) translateX(65px)}}
+.spin{display:inline-block;width:17px;height:17px;margin-right:9px;vertical-align:-3px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+#ts .spin{width:14px;height:14px;border-width:2px}
+.bt.loading{position:relative;overflow:hidden;opacity:.92}
+.bt.loading::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);animation:shimmer 1.15s linear infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+body.busy .orbit::before{animation-duration:1.1s;border-color:rgba(125,122,255,.95)}
+body.busy .orbit::after{animation-duration:1.7s;border-color:rgba(255,184,48,.9)}
+body.busy .orbit i{animation-duration:.9s}
+body.busy .orbit u{animation-duration:1.3s}
+body.busy .orbit img{animation:floaty 1s ease-in-out infinite}
+body.busy #ob .fld,body.busy #ob .autonote,body.busy #ob .fpnote{opacity:.5;pointer-events:none;transition:opacity .25s}
+#ob{transition:opacity .32s ease,transform .32s ease}
+#ob.out{opacity:0;transform:scale(1.03);pointer-events:none}
 .scanic{display:inline-block;vertical-align:-4px;margin-right:7px}
 #guide{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
 .gdx{max-width:460px;margin:auto;min-height:calc(100dvh - 90px);display:flex;flex-direction:column}
@@ -372,6 +385,9 @@ const sz=6+Math.random()*7;d.style.cssText='left:'+(Math.random()*100)+'vw;width
 ';--cx:'+((Math.random()-.5)*180)+'px;--cr:'+((Math.random()*720-360))+'deg;animation-duration:'+(1.5+Math.random()*1.3)+'s;animation-delay:'+(Math.random()*.25)+'s';
 document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
 function toast(m,u){const e=$('#ts');e.textContent=m;e.classList.add('show');e.style.pointerEvents=u?'auto':'none';e.onclick=u?()=>{if(del){S.tx.push(del);del=null;save();render()}e.classList.remove('show')}:null;clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),u?4500:Math.min(4200,1800+String(m).length*45))}
+function setBusy(btn,label){document.body.classList.add('busy');if(btn){btn.disabled=true;btn.classList.add('loading');btn.innerHTML='<span class="spin"></span>'+esc(label)}}
+function clearBusy(btn,label){document.body.classList.remove('busy');if(btn){btn.disabled=false;btn.classList.remove('loading');if(label)btn.textContent=label}}
+function busyToast(m){const e=$('#ts');e.innerHTML='<span class="spin"></span>'+esc(m);e.classList.add('show');e.style.pointerEvents='none';clearTimeout(tt)}
 function rmTx(id){del=S.tx.find(x=>x.id==id);S.tx=S.tx.filter(x=>x.id!=id);save();render();toast('Entry deleted · Tap to undo',1)}
 function cnt(e,v){if(e._c!==undefined&&Math.round(e._c)!=Math.round(v)&&e.id=='sb'){e.classList.add('tick');clearTimeout(e._tt);e._tt=setTimeout(()=>e.classList.remove('tick'),320)}if(e._c!==undefined&&Math.round(e._c)==Math.round(v)){e.textContent=R(v);return}cancelAnimationFrame(e._f);const a=e._c||0,t0=performance.now();if(a==v){e._c=v;return void(e.textContent=R(v))}(function f(t){const k=Math.min(1,(t-t0)/600),c=a+(v-a)*(1-Math.pow(1-k,3));e._c=c;e.textContent=R(c);if(k<1)e._f=requestAnimationFrame(f)})(t0)}
 function pg(){const v=$('#v');v.classList.remove('an');void v.offsetWidth;v.classList.add('an');clearTimeout(v._t);v._t=setTimeout(()=>v.classList.remove('an'),950)}
@@ -430,8 +446,8 @@ function saveAc(id){const a=S.acc.find(x=>x.id==id),n=$('#wan').value.trim();if(
 a.n=n;a.b=parseFloat($('#wab').value)||0;save();cl();render();toast('Wallet updated ✅')}
 function askDelAc(id){const a=S.acc.find(x=>x.id==id);
 showModal('Delete wallet?','“'+esc(a?a.n:'')+'” will be removed from your wallets.','Delete wallet',"cl();delAc('"+id+"')",1)}
-async function ex(){toast('Preparing your Excel file…');const rows=S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).map(t=>({Date:t.d,Type:t.t=='i'?'Income':t.t=='e'?'Expense':'Transfer',Category:t.c||'',Amount:t.a,Account:an(t.ac),Note:t.n||''}));
-try{await Cloud.exportExcel(rows)}catch(e){toast('Export failed — please try again')}}
+async function ex(){busyToast('Preparing your Excel file…');const rows=S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).map(t=>({Date:t.d,Type:t.t=='i'?'Income':t.t=='e'?'Expense':'Transfer',Category:t.c||'',Amount:t.a,Account:an(t.ac),Note:t.n||''}));
+try{await Cloud.exportExcel(rows);toast('Excel file ready 📗')}catch(e){toast('Export failed — please try again')}}
 /* ---- Excel/CSV import with smart column mapping ---- */
 const HDR={date:['date','day','time','datetime','txn date','transaction date','value date'],
 amount:['amount','amt','value','sum','total','price','money','debit','credit','expense','income'],
@@ -471,7 +487,7 @@ if(!t){/* category hints when the file has no Type column */
   t=/salary|bonus|interest|dividend|refund|cashback|stipend|freelance|business income|rent received|gift received/i.test(cat+' '+note)?'i':'e'}
 return{d,a,t,c:cat,n:note,acc}}
 let impRows=null;
-async function impFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;toast('Reading your file…');
+async function impFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;busyToast('Reading your file…');
 try{const buf=await f.arrayBuffer();const raw=await Cloud.parseSheet(buf);
 const rows=raw.map(mapRow).filter(Boolean);
 if(!rows.length)return toast('No readable data found in this file');
@@ -509,7 +525,7 @@ ${f.t!='t'?`<div class="chips">${S.cats[f.t].map(([e,n],i)=>`<button class="ch $
 
 const REG=[['India','₹','en-IN','INR','+91'],['United States','$','en-US','USD','+1'],['United Kingdom','£','en-GB','GBP','+44'],['Eurozone','€','de-DE','EUR','+49'],['UAE','AED ','en-AE','AED','+971'],['Canada','C$','en-CA','CAD','+1'],['Australia','A$','en-AU','AUD','+61'],['Singapore','S$','en-SG','SGD','+65'],['Japan','¥','ja-JP','JPY','+81'],['Pakistan','Rs ','en-PK','PKR','+92'],['Bangladesh','৳','bn-BD','BDT','+880'],['Nepal','Rs ','ne-NP','NPR','+977'],['Sri Lanka','Rs ','en-LK','LKR','+94'],['Saudi Arabia','SAR ','ar-SA','SAR','+966'],['Qatar','QAR ','ar-QA','QAR','+974'],['Kuwait','KWD ','ar-KW','KWD','+965'],['Malaysia','RM','ms-MY','MYR','+60'],['Indonesia','Rp','id-ID','IDR','+62'],['Philippines','₱','en-PH','PHP','+63'],['South Africa','R','en-ZA','ZAR','+27'],['Nigeria','₦','en-NG','NGN','+234'],['Brazil','R$','pt-BR','BRL','+55'],['Mexico','$','es-MX','MXN','+52'],['China','¥','zh-CN','CNY','+86'],['South Korea','₩','ko-KR','KRW','+82'],['Switzerland','CHF ','de-CH','CHF','+41'],['New Zealand','NZ$','en-NZ','NZD','+64']],LANG=['English','Hindi','Spanish','French','German','Portuguese','Arabic','Bengali','Tamil'];
 let OB=null;
-const obx=()=>{OB=null;$('#ob').style.display='none'};
+const obx=()=>{OB=null;clearBusy();const o=$('#ob');o.classList.add('out');setTimeout(()=>{if(!OB){o.style.display='none';o.classList.remove('out')}},330)};
 function obd(){const n=OB.n.trim(),r=REG[OB.r];if(!n)return toast('Please enter your name');S.pf={...(S.pf||{}),name:n,r:OB.r,country:r[0],cur:r[1],loc:r[2],code:r[3],lang:OB.l};save();if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);obx();render()}
 function ins(){const m=mt(),ex=m.filter(t=>t.t=='e'),I=sm(m,'i'),E=sm(ex,'e');if(!ex.length)return '';const by={};ex.forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
 const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0],big=ex.reduce((a,b)=>b.a>a.a?b:a),n=new Date(Y,M+1,0).getDate(),dy=ym()==tm()?D.getDate():n,c=[];
@@ -586,7 +602,7 @@ ${OB.fpSent?`<div class="autonote"><span style="font-size:20px">📧</span><div>
 function ob(){const P=S.pf;if(!OB){const dial=P&&REG[P.r]?REG[P.r][4]:'+91';let pn=P?String(P.phone||''):'';
 if(pn.startsWith(dial))pn=pn.slice(dial.length);
 OB={n:P?P.name:'',r:P?P.r:0,l:P?P.lang:'English',s:P?(S.user?5:2):0,c:dial,pn,em:(S.user&&S.user.email)||'',pw:'',cur:P?P.code:'',photo:P?P.photo||'':''}}
-const o=$('#ob');o.innerHTML=obs[OB.s]();o.scrollTop=0;o.style.display='block'}
+const o=$('#ob');o.classList.remove('out');o.innerHTML=obs[OB.s]();o.scrollTop=0;o.style.display='block'}
 const erm=e=>{if(window.Cloud&&typeof Cloud.err==='function')return Cloud.err(e);const m=(e&&(e.code||e.message)||'')+'';if(/cancel|closed/i.test(m))return'Sign-in cancelled';if(/invalid-email/i.test(m))return'Enter a valid email address';if(/wrong-password|invalid-credential|user-not-found/i.test(m))return'Wrong email or password';if(/email-already-in-use/i.test(m))return'This email is already registered – try Sign in';if(/weak-password/i.test(m))return'Password must be at least 6 characters';if(/too-many-requests/i.test(m))return'Too many attempts. Please wait a moment';if(/network|unavailable/i.test(m))return'Network error. Check your connection';return'Sign-in failed. Check internet and try again.'};
 function ferr(id,msg){const e=document.getElementById('e-'+id);if(e){e.textContent=msg||'';e.style.display=msg?'block':'none'}return !msg}
 function keepEdit(){const g=id=>{const e=document.getElementById(id);return e?e.value:''};
@@ -633,7 +649,7 @@ if(v.length<4)return toast('Enter your 4-digit PIN');
 if(await verifyPin(v)){closeModal();const d=window._pwPending;window._pwPending=null;if(d)doSaveProfile(d)}
 else{const e=$('#pwcpinerr');if(e)e.style.display='block';const i=$('#pwcpin');if(i)i.value=''}}
 async function doSaveProfile(d){if(OB.b)return;OB.b=1;
-const btn=$('#epbtn');if(btn){btn.disabled=true;btn.textContent='Saving…'}
+const btn=$('#epbtn');setBusy(btn,'Saving…')
 const curReg=REG.find(x=>x[3]==d.cur)||d.r;
 S.pf={...(S.pf||{}),name:d.n,r:OB.r,country:d.r[0],phone:d.ph?d.dial+d.ph:(S.pf&&S.pf.phone)||'',
 cur:curReg[1],loc:curReg[2],code:d.cur,lang:OB.l||'English',photo:OB.photo||''};
@@ -643,7 +659,7 @@ if(d.pwChange&&window.Cloud&&Cloud.changePassword){
   try{await Cloud.changePassword(d.opw,d.pw);pwMsg=' Password updated ✅'}
   catch(e){pwMsg=' Password not changed: '+erm(e)}}
 if(window.Cloud&&Cloud.saveProfile){try{await Cloud.saveProfile(S.pf)}catch(e){}}
-OB.b=0;pfStore(S.user&&S.user.uid);obx();render();toast('Profile saved ✅'+pwMsg)}
+OB.b=0;clearBusy();pfStore(S.user&&S.user.uid);obx();render();toast('Profile saved ✅'+pwMsg)}
 async function createAccount(){if(OB.b)return;
 const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),em=$('#cem').value.trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
 let ok=true;
@@ -653,7 +669,7 @@ ok=ferr('cem',!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Enter a valid email addres
 ok=ferr('cpw',pw.length<6?'Password must be at least 6 characters':'')&&ok;
 if(!ok)return toast('Please fix the highlighted fields');
 OB.n=n;OB.c=dial;OB.pn=ph;OB.em=em;OB.pw=pw;OB.b=1;
-const btn=$('#cabtn');if(btn){btn.disabled=true;btn.textContent='Creating your account…'}
+const btn=$('#cabtn');setBusy(btn,'Creating your account…')
 const curReg=REG.find(x=>x[3]==cur)||r;
 S.pf={name:n,r:OB.r,country:r[0],phone:dial+ph,cur:curReg[1],loc:curReg[2],code:cur,lang:'English'};
 S.set.autoSms=!!($('#csms')&&$('#csms').checked);
@@ -662,31 +678,31 @@ if(window.Cloud&&Cloud.saveProfile)await Cloud.saveProfile(S.pf);
 OB.b=0;obx();render();confetti(50);toast('Welcome to FinSab, '+n.split(' ')[0]+' 🎉');maybeGuide();
 if(S.set.autoSms){Cloud.autoSetEnabled(true);const r=await Cloud.autoStart();if(r.native)setTimeout(()=>toast('⚡ Auto-add is on — when a bank SMS comes, tap Allow on Google\'s prompt and the expense adds itself'),600)}
 Cloud.notifyPermission().then(ok=>{S.set.notif=ok;saveSet()})}
-catch(e){OB.b=0;if(btn){btn.disabled=false;btn.textContent='Create account'}toast(erm(e))}}
+catch(e){OB.b=0;clearBusy(btn,'Create account');toast(erm(e))}}
 async function emailAuth(register){const em=(($('#em')||{}).value||'').trim(),pw=($('#pw')||{}).value||'';if(!em||!em.includes('@'))return toast('Enter a valid email address');if(!pw||pw.length<6)return toast('Password must be at least 6 characters');if(OB.b)return;OB.b=1;OB.em=em;OB.pw=pw;
 const btns=document.querySelectorAll('#ob .bt,#ob .ghost');btns.forEach(b=>b.disabled=true);
-const main=document.querySelector('#ob .bt');if(main)main.textContent=register?'Creating your account…':'Signing in…';
+const main=document.querySelector('#ob .bt');setBusy(main,register?'Creating your account…':'Signing in…');
 try{const u=register?await Cloud.emailRegister(em,pw):await Cloud.emailSignIn(em,pw);await fin(u)}
-catch(e){toast(erm(e));btns.forEach(b=>b.disabled=false);if(main)main.textContent='Sign in'}
+catch(e){toast(erm(e));btns.forEach(b=>b.disabled=false);clearBusy(main,'Sign in')}
 if(OB)OB.b=0}
 function forgotPw(){const em=(($('#em')||{}).value||'').trim();if(em)OB.em=em;OB.fpSent=false;OB.s=6;ob();
 setTimeout(()=>{const e=$('#fpem');e&&e.focus({preventScroll:true})},80)}
 async function sendReset(resend){if(OB.b)return;
 const em=(resend?OB.em:($('#fpem')||{}).value||'').trim().toLowerCase();
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ferr('fpem','Enter a valid email address');return toast('Enter a valid email address')}
-OB.em=em;OB.b=1;const btn=$('#fpbtn');if(btn){btn.disabled=true;btn.textContent='Sending…'}
-try{await Cloud.emailReset(em);OB.b=0;OB.fpSent=true;ob();toast('📧 Reset link sent — check your inbox (and Spam/Junk)')}
-catch(e){OB.b=0;if(btn){btn.disabled=false;btn.textContent='Send reset link'}toast(erm(e))}}
+OB.em=em;OB.b=1;const btn=$('#fpbtn')||document.querySelector('#ob .bt');setBusy(btn,'Sending…')
+try{await Cloud.emailReset(em);OB.b=0;clearBusy();OB.fpSent=true;ob();toast('📧 Reset link sent — check your inbox (and Spam/Junk)')}
+catch(e){OB.b=0;clearBusy(btn,resend?'Resend email':'Send reset link');toast(erm(e))}}
 
 async function au(m){toast('Use Phone or Email to sign in')}
-function sendOtp(){const c=$('#cc').value,n=$('#pn').value.replace(/\D/g,'');if(n.length<7||n.length>12)return toast('Enter a valid phone number');if(OB.b)return;OB.b=1;OB.c=c;OB.pn=n;toast('Sending your code…');
-Cloud.sendCode(c+n).then(async r=>{OB.b=0;
+function sendOtp(){const c=$('#cc').value,n=$('#pn').value.replace(/\D/g,'');if(n.length<7||n.length>12)return toast('Enter a valid phone number');if(OB.b)return;OB.b=1;OB.c=c;OB.pn=n;setBusy(document.querySelector('#ob .bt'),'Sending your code…');
+Cloud.sendCode(c+n).then(async r=>{OB.b=0;clearBusy();
 if(r&&r.auto){try{await fin(await Cloud.verify('',c+' '+n))}catch(e){toast(erm(e))}return}
-OB.s=4;ob();setTimeout(()=>{const e=$('#otp');e&&e.focus({preventScroll:true})},80)}).catch(e=>{OB.b=0;toast(erm(e))})}
-function resendOtp(){if(OB.b)return;OB.b=1;toast('Resending your code…');
+OB.s=4;ob();setTimeout(()=>{const e=$('#otp');e&&e.focus({preventScroll:true})},80)}).catch(e=>{OB.b=0;clearBusy(document.querySelector('#ob .bt'),'Send code');toast(erm(e))})}
+function resendOtp(){if(OB.b)return;OB.b=1;busyToast('Resending your code…');
 Cloud.sendCode(OB.c+OB.pn).then(async r=>{OB.b=0;toast('A new code has been sent');
 if(r&&r.auto){try{await fin(await Cloud.verify('',OB.c+' '+OB.pn))}catch(e){toast(erm(e))}}}).catch(e=>{OB.b=0;toast(erm(e))})}
-function vf(){const v=$('#otp').value;if(v.length<6)return toast('Enter the 6-digit code');if(OB.b)return;OB.b=1;Cloud.verify(v,OB.c+' '+OB.pn).then(fin).catch(e=>{if(OB)OB.b=0;toast(erm(e))})}
+function vf(){const v=$('#otp').value;if(v.length<6)return toast('Enter the 6-digit code');if(OB.b)return;OB.b=1;setBusy(document.querySelector('#ob .bt'),'Verifying…');Cloud.verify(v,OB.c+' '+OB.pn).then(fin).catch(e=>{if(OB)OB.b=0;clearBusy(document.querySelector('#ob .bt'),'Verify and sign in');toast(erm(e))})}
 const PFKEY=KEY+'profiles';
 function pfStore(uid){try{const m=JSON.parse(localStorage.getItem(PFKEY)||'{}');if(uid&&S.pf){m[uid]=S.pf;localStorage.setItem(PFKEY,JSON.stringify(m))}return m}catch(e){return{}}}
 async function fin(u){S.user=u;save();await Cloud.start();
@@ -946,7 +962,7 @@ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}})}
 /* ---- Receipt scan ---- */
 async function scanReceipt(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
 if(!window.Cloud||!Cloud.isNative())return toast('Receipt scan needs the Android app');
-toast('Reading your receipt…');
+busyToast('Reading your receipt…');
 try{const b64=await new Promise((res,rej)=>{const url=URL.createObjectURL(f),img=new Image();
 img.onload=()=>{const max=1600,sc=Math.min(1,max/Math.max(img.width,img.height));
 const cv=document.createElement('canvas');cv.width=img.width*sc;cv.height=img.height*sc;
@@ -960,7 +976,7 @@ toast(p.amount?'Receipt read ✅ Check and save':'Could not find the amount — 
 catch(e){toast('Could not read that receipt — please add it manually')}}
 
 /* ---- Monthly report PDF ---- */
-async function reportPdf(){toast('Preparing your report…');
+async function reportPdf(){busyToast('Preparing your report…');
 try{const data=FL().reportData(S.tx,ym(),S.tb,accBal());
 await Cloud.reportPdf(data,{name:S.pf?S.pf.name:'',cur:CU()});toast('Report ready 📄')}
 catch(e){toast('Could not create the report')}}
@@ -1070,7 +1086,7 @@ window.cl = typeof cl === 'function' ? cl : window.cl;
 window.go = typeof go === 'function' ? go : window.go;
 window.render = typeof render === 'function' ? render : window.render;
 window._syncUi=function(st){const t=document.getElementById('sytx'),d=document.getElementById('sy2');if(!t)return;
-t.textContent={synced:'Synced to your cloud account',syncing:'Syncing…',pending:'Sync pending — will retry automatically',error:'Offline — changes will sync when you reconnect',local:'On this device only — sign in to sync'}[st]||'Cloud sync';
+if(st=='syncing'){t.innerHTML='<span class="spin" style="width:12px;height:12px;border-color:rgba(90,200,250,.35);border-top-color:#5ac8fa"></span>Syncing…'}else t.textContent={synced:'Synced to your cloud account',syncing:'Syncing…',pending:'Sync pending — will retry automatically',error:'Offline — changes will sync when you reconnect',local:'On this device only — sign in to sync'}[st]||'Cloud sync';
 if(d)d.className='sy '+(st=='syncing'?'sync':st=='synced'?'':'off')};
 Object.defineProperty(window, 'OB', { get(){ return OB; }, set(v){ OB = v; }, configurable: true });
 Object.defineProperty(window, 'F', { get(){ return F; }, set(v){ F = v; }, configurable: true });
