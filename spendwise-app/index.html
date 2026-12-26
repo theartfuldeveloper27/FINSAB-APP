@@ -150,9 +150,20 @@ nav.dragging{transition:none;box-shadow:0 22px 50px rgba(30,25,90,.4),inset 0 1p
 nav.sliding .gl{transition:none}
 nav button span{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .syncrow{display:flex;align-items:center;gap:8px}
+
+/* --- Account header hide + profile photo --- */
+header{transition:max-height .55s cubic-bezier(.32,.72,0,1),opacity .4s ease,transform .55s cubic-bezier(.32,.72,0,1),padding .55s cubic-bezier(.32,.72,0,1),border-radius .55s;max-height:260px;overflow:hidden}
+body.acct header{max-height:0;padding-top:0;padding-bottom:0;opacity:0;transform:translateY(-14px);border-radius:0;pointer-events:none}
+body::before{transition:background .4s}body.acct::before{background:var(--bg)}
+.av img,.hav img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.av{overflow:hidden;position:relative}
+.avwrap{text-align:center;margin:6px 0 2px}
+.avwrap .av{margin:10px auto 8px;cursor:pointer}
+.avbadge{position:absolute;right:2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;display:grid;place-items:center;font-size:15px;border:3px solid var(--bg)}
+.hav{width:34px;height:34px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;background:rgba(255,255,255,.25);color:#fff;font-weight:700;font-size:13px;vertical-align:middle;margin-right:8px;cursor:pointer}
 </style></head><body>
 <header>
- <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span><i id="sy" class="sy" title="Sync status"></i><button onclick="th()" aria-label="Theme">🌓</button></span></div>
+ <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i><button onclick="th()" aria-label="Theme">🌓</button></span></div>
  <div class="mnr"><button onclick="mv(-1)">‹</button><b id="mn"></b><button onclick="mv(1)">›</button></div>
  <div class="hero"><small>Balance this month</small><b id="sb"></b></div><div class="pills"><div>↓ Income<b id="si"></b></div><div>↑ Expense<b id="se"></b></div></div>
 </header>
@@ -225,11 +236,22 @@ return `<div class="card pd"><b>🎯 Monthly budget</b><input class="in" type="n
 S.cats.e.map(([e,c],i)=>{const b=S.bud[c]||0,s=by[c]||0;return `<div class="card pd"><div class="gh" style="padding:0"><b style="color:var(--tx)">${e} ${esc(c)}</b><input class="in sm" type="number" inputmode="decimal" placeholder="Budget" value="${b||''}" onchange="S.bud[S.cats.e[${i}][1]]=+this.value||0;save();render()"></div>${b?bar(s/b*100)+`<small class="mu">${R(s)} / ${R(b)} · ${s<=b?R(b-s)+' left':R(s-b)+' over!'}</small>`:s?`<small class="mu">Spent ${R(s)}</small>`:''}</div>`}).join('')}
 
 function vAc(){const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0);
-return `<div class="card pd"><small class="mu">Net balance</small><b style="font-size:24px">${R(tot)}</b></div>`+a.map(x=>`<div class="card"><div class="r" style="cursor:default"><span class="ic">🏦</span><div class="rm"><b>${esc(x.n)}</b></div><b class="${x.bal<0?'ge':''}">${R(x.bal)}</b><button class="ch" onclick="delAc('${x.id}')">✕</button></div></div>`).join('')+
+return `<div class="card pd"><small class="mu">Net balance</small><b style="font-size:24px">${R(tot)}</b></div>`+a.map(x=>`<div class="card"><div class="r" onclick="edAc('${x.id}')"><span class="ic">🏦</span><div class="rm"><b>${esc(x.n)}</b><small>Tap to manage</small></div><b class="${x.bal<0?'ge':''}">${R(x.bal)}</b><i style="color:var(--mu);font-style:normal">›</i></div></div>`).join('')+
 `<div class="card pd"><b>➕ New account</b><input id="an" class="in" placeholder="Name (Bank, UPI, Wallet...)"><input id="ab" class="in" type="number" inputmode="decimal" placeholder="Opening balance"><button class="bt" onclick="addAc()">Add account</button></div>`+
 ''}
 function addAc(){const n=$('#an').value.trim(),b=parseFloat($('#ab').value)||0;if(!n)return toast('Enter a name');S.acc.push({id:uid(),n,b});save();render()}
 function delAc(id){if(S.tx.some(t=>t.ac==id||t.to==id))return toast('This account has entries');if(S.acc.length<2)return toast('Keep at least one account');S.acc=S.acc.filter(a=>a.id!=id);save();render()}
+function edAc(id){const a=S.acc.find(x=>x.id==id);if(!a)return;F={wallet:id};
+$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">Manage wallet</b>
+<div class="fld"><label for="wan">Wallet name</label><input id="wan" class="in" value="${esc(a.n)}"></div>
+<div class="fld"><label for="wab">Opening balance</label><input id="wab" class="in" type="number" inputmode="decimal" value="${a.b}"></div>
+<button class="bt" style="margin-top:16px" onclick="saveAc('${id}')">Save changes</button>
+<button class="bt" style="margin-top:8px;background:var(--exp)" onclick="askDelAc('${id}')">Delete wallet</button></div>`;
+const sh=$('#sh');sh.classList.remove('out');sh.classList.add('ni')}
+function saveAc(id){const a=S.acc.find(x=>x.id==id),n=$('#wan').value.trim();if(!n)return toast('Enter a wallet name');
+a.n=n;a.b=parseFloat($('#wab').value)||0;save();cl();render();toast('Wallet updated ✅')}
+function askDelAc(id){const a=S.acc.find(x=>x.id==id);
+showModal('Delete wallet?','“'+esc(a?a.n:'')+'” will be removed from your wallets.','Delete wallet',"cl();delAc('"+id+"')",1)}
 async function ex(){toast('Preparing your Excel file…');const rows=S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).map(t=>({Date:t.d,Type:t.t=='i'?'Income':t.t=='e'?'Expense':'Transfer',Category:t.c||'',Amount:t.a,Account:an(t.ac),Note:t.n||''}));
 try{await Cloud.exportExcel(rows)}catch(e){toast('Export failed — please try again')}}
 /* ---- Excel/CSV import with smart column mapping ---- */
@@ -351,12 +373,68 @@ const obs=[
 ()=>`<div class="obx au"><h1>Your phone number</h1><p class="mu">We'll text you a 6-digit verification code.</p><div class="grp ph" style="margin-top:22px"><select id="cc" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="pn" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}" onkeydown="if(event.key=='Enter')sendOtp()"></div><div class="bot"><button class="bt" onclick="sendOtp()">Send code</button><button class="ghost" onclick="OB.s=2;ob()">Back to sign in</button></div></div>`,
 ()=>`<div class="obx au"><h1>Enter the code</h1><p class="mu">Sent to ${esc(OB.c+' '+OB.pn)}</p><div class="grp" style="margin-top:22px"><input id="otp" class="in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==6)vf()"></div><div class="bot"><button class="bt" onclick="vf()">Verify and sign in</button><button class="ghost" onclick="OB.s=3;ob()">Change number</button>
 <button class="ghost" onclick="resendOtp()">Didn't get the code? Resend</button></div></div>`,
-()=>{const E=S.pf&&S.user;return `<div class="obx"><h1>${E?'Edit Profile':'Set up your profile'}</h1><div class="av" id="av">${ini(OB.n)}</div><div class="grp"><input class="in" placeholder="Your name" autocomplete="name" value="${esc(OB.n)}" oninput="OB.n=this.value;$('#av').textContent=ini(this.value)"></div><h6>REGION & CURRENCY</h6><div class="grp">${REG.map((r,i)=>`<div class="lr" onclick="sel('r',${i},this)"><span>${r[0]}</span><small class="mu">${r[1].trim()}${(1234567).toLocaleString(r[2])}</small>${OB.r==i?'<i>✓</i>':''}</div>`).join('')}</div><h6>AI REPLY LANGUAGE</h6><div class="grp">${LANG.map(l=>`<div class="lr" onclick="sel('l','${l}',this)"><span>${l}</span>${OB.l==l?'<i>✓</i>':''}</div>`).join('')}</div><div class="bot"><button class="bt" onclick="obd()">${E?'Save':'Get started'}</button>${E?'<button class="ghost" onclick="obx()">Cancel</button>':''}</div></div>`}];
+()=>{const E=!!(S.pf&&S.user),r=REG[OB.r]||REG[0],em=(S.user&&S.user.email)||OB.em||'';
+return `<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div>
+<h1>${E?'Edit profile':'Set up your profile'}</h1><p class="mu">${E?'Update your details below. Changes save to your account and sync to the cloud.':'Tell us a little about yourself to finish setting up FinSab.'}</p>
+<div class="stepbar"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+<div class="avwrap"><div class="av" id="av" onclick="document.getElementById('pfphoto').click()" title="Change profile photo">${OB.photo?`<img src="${OB.photo}" alt="Profile photo">`:ini(OB.n||'F')}<span class="avbadge">📷</span></div>
+<input id="pfphoto" type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)">
+<button class="ghost" style="width:auto;padding:4px 10px" onclick="document.getElementById('pfphoto').click()">${OB.photo?'Change photo':'Add profile photo'}</button>${OB.photo?'<button class="ghost" style="width:auto;padding:4px 10px;color:var(--exp)" onclick="OB.photo=\'\';ob()">Remove photo</button>':''}</div>
+<h6 style="margin-left:0">YOUR DETAILS</h6>
+<div class="fld"><label for="cn">Full name</label><input id="cn" class="in" autocomplete="name" placeholder="e.g. Aniruddh Saxena" value="${esc(OB.n||'')}"><p class="err" id="e-cn"></p></div>
+<div class="fld"><label for="ccountry">Country</label><select id="ccountry" class="in" onchange="OB.r=+this.value;OB.c=REG[OB.r][4];OB.cur=REG[OB.r][3];keepEdit();ob()">${REG.map((x,i)=>`<option value="${i}" ${OB.r==i?'selected':''}>${x[0]} (${x[4]})</option>`).join('')}</select></div>
+<div class="fld"><label for="cphone">Phone number</label><div class="grp ph"><select id="cdial" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="cphone" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}"></div><p class="err" id="e-cphone"></p></div>
+<h6 style="margin-left:0">SIGN-IN DETAILS</h6>
+<div class="fld"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(em)}" ${em?'disabled':''}>${em?'<small class="mu" style="margin:5px 2px 0">This is the email you sign in with.</small>':''}<p class="err" id="e-cem"></p></div>
+<div class="fld"><label for="cpw">${E?'New password (optional)':'Password'}</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="${E?'Leave blank to keep current password':'At least 6 characters'}"><p class="err" id="e-cpw"></p></div>
+<h6 style="margin-left:0">MONEY PREFERENCES</h6>
+<div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
+<div class="fld"><label for="clang">AI reply language</label><select id="clang" class="in" onchange="OB.l=this.value">${LANG.map(l=>`<option ${OB.l==l?'selected':''}>${l}</option>`).join('')}</select></div>
+<div class="bot"><button class="bt" id="epbtn" onclick="saveProfileEdit()">${E?'Save changes':'Get started'}</button>${E?'<button class="ghost" onclick="obx();render()">Cancel</button>':''}</div></div>`}];
 
 
-function ob(){const P=S.pf;if(!OB)OB={n:P?P.name:'',r:P?P.r:0,l:P?P.lang:'English',s:P?(S.user?5:2):0,c:P&&REG[P.r]?REG[P.r][4]:'+91',pn:P?P.phone||'':'',em:'',pw:'',cur:P?P.code:''};const o=$('#ob');o.innerHTML=obs[OB.s]();o.scrollTop=0;o.style.display='block'}
+function ob(){const P=S.pf;if(!OB){const dial=P&&REG[P.r]?REG[P.r][4]:'+91';let pn=P?String(P.phone||''):'';
+if(pn.startsWith(dial))pn=pn.slice(dial.length);
+OB={n:P?P.name:'',r:P?P.r:0,l:P?P.lang:'English',s:P?(S.user?5:2):0,c:dial,pn,em:(S.user&&S.user.email)||'',pw:'',cur:P?P.code:'',photo:P?P.photo||'':''}}
+const o=$('#ob');o.innerHTML=obs[OB.s]();o.scrollTop=0;o.style.display='block'}
 const erm=e=>{if(window.Cloud&&typeof Cloud.err==='function')return Cloud.err(e);const m=(e&&(e.code||e.message)||'')+'';if(/cancel|closed/i.test(m))return'Sign-in cancelled';if(/invalid-email/i.test(m))return'Enter a valid email address';if(/wrong-password|invalid-credential|user-not-found/i.test(m))return'Wrong email or password';if(/email-already-in-use/i.test(m))return'This email is already registered – try Sign in';if(/weak-password/i.test(m))return'Password must be at least 6 characters';if(/too-many-requests/i.test(m))return'Too many attempts. Please wait a moment';if(/network|unavailable/i.test(m))return'Network error. Check your connection';return'Sign-in failed. Check internet and try again.'};
 function ferr(id,msg){const e=document.getElementById('e-'+id);if(e){e.textContent=msg||'';e.style.display=msg?'block':'none'}return !msg}
+function keepEdit(){const g=id=>{const e=document.getElementById(id);return e?e.value:''};
+OB.n=g('cn')||OB.n;OB.c=g('cdial')||OB.c;OB.pn=g('cphone').replace(/\D/g,'')||OB.pn;OB.em=g('cem')||OB.em}
+function processPhoto(file,cb){if(!file)return;const url=URL.createObjectURL(file),img=new Image();
+img.onload=()=>{try{const sz=256,cv=document.createElement('canvas');cv.width=sz;cv.height=sz;
+const cx=cv.getContext('2d'),m=Math.min(img.width,img.height);
+cx.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,sz,sz);
+cb(cv.toDataURL('image/jpeg',.82))}catch(e){toast('Could not use that photo — please try another')}
+URL.revokeObjectURL(url)};
+img.onerror=()=>{URL.revokeObjectURL(url);toast('Could not open that photo — please try another')};
+img.src=url}
+function pickPhoto(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;keepEdit();
+processPhoto(f,d=>{OB.photo=d;ob();toast('Photo ready — tap Save changes to keep it')})}
+function setPhotoDirect(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+processPhoto(f,d=>{S.pf={...(S.pf||{}),photo:d};save();
+if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);render();toast('Profile photo updated ✅')})}
+async function saveProfileEdit(){if(OB.b)return;
+const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),
+em=($('#cem').value||'').trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
+let ok=true;
+ok=ferr('cn',n.length<2?'Please enter your full name':'')&&ok;
+ok=ferr('cphone',ph&&ph.length<7?'Enter a valid phone number':'')&&ok;
+ok=ferr('cem',em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Enter a valid email address':'')&&ok;
+ok=ferr('cpw',pw&&pw.length<6?'Password must be at least 6 characters':'')&&ok;
+if(!ok)return toast('Please fix the highlighted fields');
+OB.n=n;OB.c=dial;OB.pn=ph;OB.b=1;
+const btn=$('#epbtn');if(btn){btn.disabled=true;btn.textContent='Saving…'}
+const curReg=REG.find(x=>x[3]==cur)||r;
+S.pf={...(S.pf||{}),name:n,r:OB.r,country:r[0],phone:ph?dial+ph:(S.pf&&S.pf.phone)||'',
+cur:curReg[1],loc:curReg[2],code:cur,lang:OB.l||'English',photo:OB.photo||''};
+save();
+let pwMsg='';
+if(pw&&window.Cloud&&Cloud.changePassword){
+  try{await Cloud.changePassword(pw);pwMsg=' Password updated.'}
+  catch(e){pwMsg=' Password not changed — sign in again and retry.'}}
+if(window.Cloud&&Cloud.saveProfile){try{await Cloud.saveProfile(S.pf)}catch(e){}}
+OB.b=0;obx();render();toast('Profile saved ✅'+pwMsg)}
 async function createAccount(){if(OB.b)return;
 const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),em=$('#cem').value.trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
 let ok=true;
@@ -400,13 +478,14 @@ function closeModal(){const d=$('#mdl');if(d)d.remove()}
 const LOKEY=KEY+'logoutAt';
 function lo(){const at=+localStorage.getItem(LOKEY)||0;
 if(at&&at>Date.now())return toast('Logout is already scheduled');
-showModal('⚠️ Log out?','For your security, you will be logged out <b>in 1 hour</b>. Until then you can keep using FinSab, and you can cancel anytime from the Account screen.<br><br>Your entries stay safe on this device and in your cloud account.','Log out in 1 hour','confirmLogout()',1)}
-function confirmLogout(){closeModal();localStorage.setItem(LOKEY,String(Date.now()+3600000));render();
-toast('⏳ Logout scheduled in 1 hour — cancel anytime from Account')}
+showModal('⚠️ Log out?','For your security, you will be logged out <b>in 15 minutes</b>. Until then you can keep using FinSab, and you can cancel anytime from the Account screen.<br><br>Your entries stay safe on this device and in your cloud account.','Log out in 15 minutes','confirmLogout()',1)}
+function confirmLogout(){closeModal();localStorage.setItem(LOKEY,String(Date.now()+900000));render();
+toast('⏳ Logout scheduled in 15 minutes — cancel anytime from Account')}
 function cancelLogout(){localStorage.removeItem(LOKEY);render();toast('Logout cancelled ✅')}
 async function doLogout(){localStorage.removeItem(LOKEY);toast('Logging out…');
 try{await Cloud.out()}catch(e){}S.user=null;save();location.reload()}
-function checkLogout(){const at=+localStorage.getItem(LOKEY)||0;
+function checkLogout(){let at=+localStorage.getItem(LOKEY)||0;
+if(at&&at>Date.now()+900000){at=Date.now()+900000;localStorage.setItem(LOKEY,String(at))}
 if(at&&Date.now()>=at)doLogout()}
 setInterval(checkLogout,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLogout()});
@@ -415,10 +494,10 @@ function vMe(){const P=S.pf||{name:'',r:0,lang:''},u=S.user||{},g=REG[P.r]||REG[
 const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0),at=+localStorage.getItem(LOKEY)||0;
 const left=at?Math.max(0,Math.ceil((at-Date.now())/60000)):0;
 return (at&&left?'<div class="lobanner">⏳ <b>Logout scheduled</b> — you will be logged out in about '+left+' minutes.<button onclick="cancelLogout()">Cancel logout</button></div>':'')+
-'<div class="mehero"><div class="av">'+ini(P.name)+'</div><b style="font-size:22px">'+esc(P.name)+'</b><br><small>'+
+'<div class="mehero"><div class="av" onclick="document.getElementById(\'mephoto\').click()" title="Change profile photo" style="cursor:pointer">'+(P.photo?'<img src="'+P.photo+'" alt="Profile photo">':ini(P.name))+'<span class="avbadge">📷</span></div><input id="mephoto" type="file" accept="image/*" style="display:none" onchange="setPhotoDirect(this)"><b style="font-size:22px">'+esc(P.name)+'</b><br><small>'+
 (u.m=='Phone'?'📱 '+esc(u.ph):u.m=='Email'?'✉️ '+esc(u.email||'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
-'<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>✏️ Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.lang)+'</small><i>›</i></div></div>'+
+'<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>✏️ Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
 '<h6>DATA</h6><div class="grp">'+
 '<div class="lr" onclick="ex()"><span>📗 Export data (Excel)</span><i>›</i></div>'+
 '<div class="lr" onclick="document.getElementById(\'impf\').click()"><span>📥 Import data (Excel / CSV)</span><i>›</i></div>'+
@@ -476,8 +555,10 @@ const pr=`You are the AI assistant inside a money-manager app. Use ONLY the DATA
 try{await sp(pr,{cache:false,onText:r=>{a.x=r.text;upd(a)}})}catch(e){a.x=e.code=='not_granted'?'AI permission was not granted.':e.code=='rate_limited'?'Too many requests, please wait a moment.':(e.text||'Something went wrong. Please try again.')}
 busy=false;render();scrollTo(0,document.body.scrollHeight)}
 
-function render(f){const m=mt();$('#mn').textContent=new Date(Y,M).toLocaleString('en-IN',{month:'long',year:'numeric'});
+function render(f){document.body.classList.toggle('acct',tab=='me');const m=mt();$('#mn').textContent=new Date(Y,M).toLocaleString('en-IN',{month:'long',year:'numeric'});
 $('#hitx').textContent=S.pf?(D.getHours()<12?'Good morning':D.getHours()<18?'Good afternoon':'Good evening')+', '+S.pf.name.split(' ')[0] :'FinSab';cnt($('#si'),sm(m,'i'));cnt($('#se'),sm(m,'e'));cnt($('#sb'),sm(m,'i')-sm(m,'e'));
+const hav=$('#hav');if(hav){if(S.pf&&S.pf.photo){hav.innerHTML='<img src="'+S.pf.photo+'" alt="Profile photo">';hav.style.display='inline-grid'}
+else if(S.pf&&S.pf.name){hav.textContent=ini(S.pf.name);hav.style.display='inline-grid'}else hav.style.display='none'}
 $('#v').innerHTML={tx:vTx,cal:vCal,st:vSt,bd:vBd,ac:vAc,ai:vAi,me:vMe}[tab]();
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));if(window._navGl)requestAnimationFrame(window._navGl);$('.fab').classList.toggle('hid',tab=='ai'||tab=='me');
 if(f){const e=$('.sr');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}

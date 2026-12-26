@@ -32,7 +32,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import cfg from './firebase-config.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
-import { updateProfile } from 'firebase/auth';
+import { updateProfile, updatePassword } from 'firebase/auth';
 
 const isPlaceholder =
   !cfg ||
@@ -101,6 +101,7 @@ function mapAuthError(e) {
     return 'Wrong email or password';
   if (/email-already-in-use/i.test(s)) return 'This email is already registered – try Sign in';
   if (/weak-password/i.test(s)) return 'Password must be at least 6 characters';
+  if (/requires-recent-login/i.test(s)) return 'Sign in again to change your password';
   if (/too-many-requests/i.test(s)) return 'Too many attempts. Please wait a moment';
   if (/network|unavailable|offline/i.test(s)) return 'Network error. Check your connection';
   if (/invalid-phone|missing-phone/i.test(s)) return 'Enter a valid phone number with country code';
@@ -323,6 +324,12 @@ const Cloud = {
     requireAuth();
     const cred = await createUserWithEmailAndPassword(auth, String(email).trim().toLowerCase(), password);
     return { m: 'Email', email: cred.user.email };
+  },
+
+  async changePassword(password) {
+    requireAuth();
+    if (!auth.currentUser) throw new Error('Sign in again to change your password');
+    await updatePassword(auth.currentUser, password);
   },
 
   async emailReset(email) {
