@@ -1022,11 +1022,12 @@ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),30000);
 try{const r=await fetch(url,{method:(opt&&opt.method)||'GET',headers:(opt&&opt.headers)||{},body:opt&&opt.body,signal:ctl.signal});
 return{status:r.status,text:await r.text()}}finally{clearTimeout(to)}}
 const aiBad=t=>!t||t.length<2||/free limit reached|quota|rate limit|<!doctype|<html/i.test(t.slice(0,200));
+const AIKEY=''; /* <-- Ani's Gemini API key goes here (empty for now; free AI chain works without it) */
 async function aiRemote(messages){
 const sys=(messages.find(m=>m.role=='system')||{}).content||'';
 const last=messages[messages.length-1].content;
 const errs=[];
-const geminiKey=(function(){try{return localStorage.getItem('finsabGeminiKey')||''}catch(e){return ''}})();
+const geminiKey=AIKEY; /* Ani: paste your Gemini API key in AIKEY above */
 if(geminiKey){try{
 const r=await aiHttp('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(geminiKey),
 {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},
@@ -1405,8 +1406,6 @@ row('','PIN',S.set.pinHash?'<span class="secok">Set</span> — saved securely (s
 emv?'<span class="secok"></span>':'<button class="bt" style="width:auto;padding:8px 16px" onclick="resendVerifyEmail()">Verify</button>'):'')+
 row('','Screenshot protection','Blocks screenshots and screen recording inside FinSab',
 '<button class="tgl '+(S.set.secureScreen?'on':'')+'" role="switch" aria-checked="'+!!S.set.secureScreen+'" aria-label="Screenshot protection" onclick="secureToggle()"></button>')+
-row('','AI key (optional)','Your own free Gemini key for priority AI answers, stored only on this phone',
-'<button class="bt" style="width:auto;padding:8px 16px" onclick="geminiKeySheet()">Set</button>')+
 '<div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div>'}
 
 /* ================= FinSab Premium + Security =================
@@ -1529,13 +1528,6 @@ catch(e){toast(erm(e))}}
 function secureToggle(){S.set.secureScreen=!S.set.secureScreen;save();render();
 if(window.Cloud&&Cloud.secureScreen)Cloud.secureScreen(S.set.secureScreen);
 toast(S.set.secureScreen?'Screenshot protection on':'Screenshot protection off')}
-function geminiKeySheet(){let cur='';try{cur=localStorage.getItem('finsabGeminiKey')||''}catch(e){}
-showModal('AI key (optional)','FinSab AI works free without a key. If free AI is busy on your network, you can add your own free Google Gemini API key for priority answers. It is stored only on this phone, never synced.'+
-'<input id="gkey" class="in" type="password" placeholder="Gemini API key (optional)" value="'+esc(cur)+'" style="margin-top:12px">',
-'Save key','saveGeminiKey()')}
-function saveGeminiKey(){const v=($('#gkey')||{}).value.trim();
-try{if(v)localStorage.setItem('finsabGeminiKey',v);else localStorage.removeItem('finsabGeminiKey')}catch(e){}
-closeModal();toast(v?'AI key saved on this phone':'AI key removed')}
 
 applyUiTheme();
 render();initUI();initFeatures();if(!S.pf||!S.user)ob();
