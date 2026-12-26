@@ -172,6 +172,14 @@ body::before{transition:background .4s}body.acct::before{background:var(--bg)}
 .havwrap .sy{position:absolute;right:-1px;bottom:-1px;margin:0;width:10px;height:10px;border:2px solid var(--pr);box-sizing:content-box;z-index:1}
 .havwrap:has(#hav[style*="display:none"]) .sy{display:none}
 .thbtn{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:16px;line-height:1}
+
+.tgl{width:52px;height:32px;border-radius:16px;border:0;background:rgba(120,120,128,.35);position:relative;flex:none;transition:background .25s}
+.tgl::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .25s cubic-bezier(.32,.72,0,1)}
+.tgl.on{background:#34c759}.tgl.on::after{left:22px}
+.insrow{display:flex;gap:12px;padding:10px 0;border-top:.5px solid var(--bd);align-items:flex-start}
+.insrow:first-of-type{border-top:0}.insrow>span{font-size:22px;flex:none}
+.lockov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.smsnote{display:flex;gap:10px;background:rgba(52,199,89,.12);border:1px solid rgba(52,199,89,.4);border-radius:14px;padding:12px 14px;margin-top:16px;font-size:13.5px;text-align:left}
 </style></head><body>
 <header>
  <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span class="tpacts"><span class="havwrap"><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i></span><button class="thbtn" onclick="th()" aria-label="Theme">🌓</button></span></div>
@@ -201,7 +209,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S||{tx:[],acc:[{id:'a1',n:'Cash',b:0},{id:'a2',n:'Bank',b:0},{id:'a3',n:'Card',b:0}],bud:{},tb:0,
 cats:{e:[['🍔','Food'],['🚌','Travel'],['🛍️','Shopping'],['🏠','Rent'],['💡','Bills'],['🎬','Fun'],['💊','Health'],['📚','Study'],['🎁','Gifts'],['📦','Other']],i:[['💼','Salary'],['💰','Bonus'],['📈','Invest'],['🎁','Gift'],['📦','Other']]}};
 window.S=S;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.Cloud&&Cloud.push()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.Cloud&&Cloud.push();if(window._featHook)window._featHook()};
 try{const t=localStorage.getItem(KEY+'t');if(t)document.documentElement.dataset.theme=t}catch(e){}
 const D=new Date(),td=()=>D.getFullYear()+'-'+p(D.getMonth()+1)+'-'+p(D.getDate()),tm=()=>td().slice(0,7);
 let Y=D.getFullYear(),M=D.getMonth(),tab='tx',sd=null,fl='all',q='',stT='e',chat=[],busy=false,F=null,rst=false,tt;
@@ -225,7 +233,7 @@ function list(items){if(!items.length)return '<p class="em">No entries yet. Tap 
 const ks=Object.keys(g).sort().reverse();return ks.slice(0,window._lim||40).map(d=>{const a=g[d],i=sm(a,'i'),e=sm(a,'e');return `<div class="card"><div class="gh"><b>${new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'})}</b><span><u class="gi">${i?R(i):''}</u> <u class="ge">${e?R(e):''}</u></span></div>${a.map(row).join('')}</div>`}).join('')+(ks.length>(window._lim||40)?'<button class="bt" style="margin:4px 0 14px" onclick="window._lim=(window._lim||40)+40;render()">Show more</button>':'')}
 
 const txi=()=>{let it=mt().filter(t=>fl=='all'||t.t==fl);if(q){const s=q.toLowerCase();it=it.filter(t=>((t.c||'')+' '+(t.n||'')).toLowerCase().includes(s))}return list(it)};
-const vTx=()=>`<input class="sr" placeholder="🔍 Search category / note" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div><div id="tl">${txi()}</div>`;
+const vTx=()=>`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="bt" style="flex:1" onclick="document.getElementById('rcpt').click()">🧾 Scan receipt</button></div><input id="rcpt" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanReceipt(this)"><input class="sr" placeholder="🔍 Search category / note" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div><div id="tl">${txi()}</div>`;
 
 function vCal(){const f=new Date(Y,M,1).getDay(),n=new Date(Y,M+1,0).getDate();let h='<div class="cg">'+'SMTWTFS'.split('').map(d=>`<b>${d}</b>`).join('');
 for(let i=0;i<f;i++)h+='<i></i>';
@@ -242,10 +250,11 @@ return seg+`<div class="card pd"><div class="dn" style="background:conic-gradien
 `<div class="card"><div class="gh"><b>Daily</b><span>Max ${R(mx)}</span></div><div class="bars">${dd.map(v=>`<i style="height:${v/mx*100}%"></i>`).join('')}</div></div>`+
 `<div class="card">${ar.map(([c,v],i)=>`<div class="r" style="cursor:default"><span class="ic" style="background:${PAL[i%10]}33">${em(stT,c)}</span><div class="rm"><b>${esc(c)}</b><small>${Math.round(v/tot*100)}%</small>${bar(v/tot*100,PAL[i%10])}</div><b>${R(v)}</b></div>`).join('')}</div>`}
 
-function vBd(){const m=mt().filter(t=>t.t=='e'),ex=sm(m,'e'),by={};m.forEach(t=>by[t.c]=(by[t.c]||0)+t.a);const tb=S.tb||0,n=new Date(Y,M+1,0).getDate(),left=ym()==tm()?n-D.getDate()+1:0;
+function vBd0(){const m=mt().filter(t=>t.t=='e'),ex=sm(m,'e'),by={};m.forEach(t=>by[t.c]=(by[t.c]||0)+t.a);const tb=S.tb||0,n=new Date(Y,M+1,0).getDate(),left=ym()==tm()?n-D.getDate()+1:0;
 return `<div class="card pd"><b>🎯 Monthly budget</b><input class="in" type="number" inputmode="decimal" placeholder="Set total monthly budget" value="${tb||''}" onchange="S.tb=+this.value||0;save();render()">${tb?`${bar(ex/tb*100)}<div class="gh" style="padding:0"><span>Spent ${R(ex)}</span><span>${tb>=ex?R(tb-ex)+' left':R(ex-tb)+' over budget'}</span></div>${left&&tb>ex?`<small class="mu" style="margin-top:6px">You can spend ~${R((tb-ex)/left)} per day (${left} days left)</small>`:''}`:''}</div>`+
 S.cats.e.map(([e,c],i)=>{const b=S.bud[c]||0,s=by[c]||0;return `<div class="card pd"><div class="gh" style="padding:0"><b style="color:var(--tx)">${e} ${esc(c)}</b><input class="in sm" type="number" inputmode="decimal" placeholder="Budget" value="${b||''}" onchange="S.bud[S.cats.e[${i}][1]]=+this.value||0;save();render()"></div>${b?bar(s/b*100)+`<small class="mu">${R(s)} / ${R(b)} · ${s<=b?R(b-s)+' left':R(s-b)+' over!'}</small>`:s?`<small class="mu">Spent ${R(s)}</small>`:''}</div>`}).join('')}
 
+const vBd=()=>vBd0()+vGoals()+vRec();
 function vAc(){const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0);
 return `<div class="card pd"><small class="mu">Net balance</small><b style="font-size:24px">${R(tot)}</b></div>`+a.map(x=>`<div class="card"><div class="r" onclick="edAc('${x.id}')"><span class="ic">🏦</span><div class="rm"><b>${esc(x.n)}</b><small>Tap to manage</small></div><b class="${x.bal<0?'ge':''}">${R(x.bal)}</b><i style="color:var(--mu);font-style:normal">›</i></div></div>`).join('')+
 `<div class="card pd"><b>➕ New account</b><input id="an" class="in" placeholder="Name (Bank, UPI, Wallet...)"><input id="ab" class="in" type="number" inputmode="decimal" placeholder="Opening balance"><button class="bt" onclick="addAc()">Add account</button></div>`+
@@ -373,6 +382,7 @@ const obs=[
 <div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters" value="${esc(OB.pw||'')}"><p class="err" id="e-cpw"></p></div>
 <h6 style="margin-left:0">MONEY PREFERENCES</h6>
 <div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
+<div class="smsnote"><span style="font-size:20px">📩</span><div><b>Automatic expense tracking</b><br>FinSab can read your bank/UPI <b>transaction SMS</b> and add expenses automatically — no typing. Only transaction messages are read; your personal messages are never read or uploaded. You can turn this off anytime in Account settings.<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="csms" checked style="width:20px;height:20px"> Allow SMS auto-add</label></div></div>
 <div class="bot"><button class="bt" id="cabtn" onclick="createAccount()">Create account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`},
 ()=>`<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p>
 <div class="fld" style="margin-top:14px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
@@ -458,9 +468,12 @@ OB.n=n;OB.c=dial;OB.pn=ph;OB.em=em;OB.pw=pw;OB.b=1;
 const btn=$('#cabtn');if(btn){btn.disabled=true;btn.textContent='Creating your account…'}
 const curReg=REG.find(x=>x[3]==cur)||r;
 S.pf={name:n,r:OB.r,country:r[0],phone:dial+ph,cur:curReg[1],loc:curReg[2],code:cur,lang:'English'};
+S.set.sms=!!($('#csms')&&$('#csms').checked);
 try{const u=await Cloud.emailRegister(em,pw);S.user=u;save();
 if(window.Cloud&&Cloud.saveProfile)await Cloud.saveProfile(S.pf);
-OB.b=0;obx();render();toast('Welcome to FinSab, '+n.split(' ')[0]+' 🎉')}
+OB.b=0;obx();render();toast('Welcome to FinSab, '+n.split(' ')[0]+' 🎉');
+if(S.set.sms){const r=await Cloud.smsRequest();if(r.granted){smsScan()}else{S.set.sms=false;save()}}
+Cloud.notifyPermission().then(ok=>{S.set.notif=ok;saveSet()})}
 catch(e){OB.b=0;if(btn){btn.disabled=false;btn.textContent='Create account'}toast(erm(e))}}
 async function emailAuth(register){const em=(($('#em')||{}).value||'').trim(),pw=($('#pw')||{}).value||'';if(!em||!em.includes('@'))return toast('Enter a valid email address');if(!pw||pw.length<6)return toast('Password must be at least 6 characters');if(OB.b)return;OB.b=1;OB.em=em;OB.pw=pw;
 const btns=document.querySelectorAll('#ob .bt,#ob .ghost');btns.forEach(b=>b.disabled=true);
@@ -511,9 +524,10 @@ return (at&&left?'<div class="lobanner">⏳ <b>Logout scheduled</b> — you will
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>✏️ Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
 '<h6>DATA</h6><div class="grp">'+
 '<div class="lr" onclick="ex()"><span>📗 Export data (Excel)</span><i>›</i></div>'+
-'<div class="lr" onclick="document.getElementById(\'impf\').click()"><span>📥 Import data (Excel / CSV)</span><i>›</i></div>'+
+ '<div class="lr" onclick="document.getElementById(\'impf\').click()"><span>📥 Import data (Excel / CSV)</span><i>›</i></div>'+
+'<div class="lr" onclick="reportPdf()"><span>📄 Monthly report (PDF)</span><i>›</i></div>'+
 '</div><input id="impf" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="impFile(this)">'+
-'<h6>SECURITY</h6><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'⏳ Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div>'}
+vSettings()+'<h6>SECURITY</h6><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'⏳ Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div><p class="mu" style="text-align:center;margin:18px 0">FinSab v1.2 · by The Artful Developers</p>'}
 function initUI(){const P={tx:'M4 6h16M4 12h16M4 18h10',cal:'M3 8a3 3 0 013-3h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M8 3v4M16 3v4',st:'M12 3a9 9 0 109 9h-9z',bd:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',ac:'M3 9a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M16 15h2',ai:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'};
 document.querySelectorAll('nav button').forEach(b=>b.querySelector('span').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[b.dataset.t]}"/></svg>`);
 const nav=document.querySelector('nav'),gl=document.createElement('i');gl.className='gl';nav.prepend(gl);
@@ -554,7 +568,7 @@ v.addEventListener('touchstart',e=>{const r=e.target.closest('.r[data-id]');w=r?
 v.addEventListener('touchmove',e=>{if(!w)return;const dx=e.touches[0].clientX-w.x,dy=e.touches[0].clientY-w.y;if(!w.on&&Math.abs(dy)>Math.abs(dx)){w=null;return}w.on=1;w.dx=Math.min(0,dx);w.r.style.transition='none';w.r.style.transform=`translateX(${w.dx}px)`},{passive:true});
 v.addEventListener('touchend',()=>{if(!w)return;const r=w.r;r.style.transition='';if(w.dx<-110){r.style.transform='translateX(-110%)';r.style.opacity=0;const id=r.dataset.id;setTimeout(()=>rmTx(id),230)}else r.style.transform='';w=null});pg()}
 /* AI */
-const vAi=()=>`${ins()}<div class="card pd"><b>✨ AI Assistant</b><small class="mu" style="margin:4px 0 8px">Get a summary of your month or ask anything about your spending.</small><button class="bt" onclick="ask('Write a clear summary of this month: total income and expense, top categories with percentages, budget status, and 3 specific saving tips.','📝 '+ym()+' summary')">📝 Summarize my month</button><div class="chips">${['Where did I spend the most?','How can I save more?','Compare with last month','Which expenses can I cut?'].map(s=>`<button class="ch" onclick="ask(this.textContent)">${s}</button>`).join('')}</div></div><div id="ch">${chat.map(m=>`<div class="mg ${m.r}">${m.r=='a'?md(m.x):esc(m.x)}</div>`).join('')}</div><div class="ask"><input id="qi" placeholder="Ask anything about your money…" onkeydown="if(event.key=='Enter')ask()"><button class="bt" onclick="ask()">➤</button></div>`;
+const vAi=()=>`${vInsights()}<div class="card pd"><b>✨ AI Assistant</b><small class="mu" style="margin:4px 0 8px">Get a summary of your month or ask anything about your spending.</small><button class="bt" onclick="ask('Write a clear summary of this month: total income and expense, top categories with percentages, budget status, and 3 specific saving tips.','📝 '+ym()+' summary')">📝 Summarize my month</button><div class="chips">${['Where did I spend the most?','How can I save more?','Compare with last month','Which expenses can I cut?'].map(s=>`<button class="ch" onclick="ask(this.textContent)">${s}</button>`).join('')}</div></div><div id="ch">${chat.map(m=>`<div class="mg ${m.r}">${m.r=='a'?md(m.x):esc(m.x)}</div>`).join('')}</div><div class="ask"><input id="qi" placeholder="Ask anything about your money…" onkeydown="if(event.key=='Enter')ask()"><button class="bt" onclick="ask()">➤</button></div>`;
 function ctx(){const m=mt(),by={};m.filter(t=>t.t=='e').forEach(t=>by[t.c]=(by[t.c]||0)+t.a);const pd=new Date(Y,M-1,1),pm=S.tx.filter(t=>t.t=='e'&&t.d.startsWith(pd.getFullYear()+'-'+p(pd.getMonth()+1))),pb={};pm.forEach(t=>pb[t.c]=(pb[t.c]||0)+t.a);
 return JSON.stringify({month:ym(),today:td(),income:sm(m,'i'),expense:sm(m,'e'),totalBudget:S.tb,catBudgets:S.bud,expenseByCategory:by,prevMonthExpenseByCategory:pb,accounts:accBal().map(a=>[a.n,a.bal]),txns:m.slice(0,80).map(t=>[t.d,t.t,t.c||'transfer',t.a,t.n||''].join('|'))})}
 function upd(a){const e=document.querySelector('#ch .mg:last-child');if(e){const nb=innerHeight+scrollY>document.body.scrollHeight-200;e.innerHTML=md(a.x);if(nb)scrollTo(0,document.body.scrollHeight)}}
@@ -573,7 +587,197 @@ else if(S.pf&&S.pf.name){hav.textContent=ini(S.pf.name);hav.style.display='inlin
 $('#v').innerHTML={tx:vTx,cal:vCal,st:vSt,bd:vBd,ac:vAc,ai:vAi,me:vMe}[tab]();
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));if(window._navGl)requestAnimationFrame(window._navGl);$('.fab').classList.toggle('hid',tab=='ai'||tab=='me');
 if(f){const e=$('.sr');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
-render();initUI();if(!S.pf||!S.user)ob();
+
+/* ============ FinSab major upgrades ============ */
+S.rec=S.rec||[];S.goals=S.goals||[];S.smsSeen=S.smsSeen||[];
+S.set=Object.assign({sms:true,notif:true,reminder:'20:00',bio:false,alerted:{}},S.set||{});
+const FL=()=>window.FinLogic;
+function saveSet(){save();applySettings()}
+function toggleRow(icon,label,sub,key,fn){const on=!!S.set[key];
+return `<div class="lr"><span>${icon} ${label}<small class="mu" style="display:block">${sub}</small></span><button class="tgl ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${label}" onclick="${fn}"></button></div>`}
+
+/* ---- SMS auto-add ---- */
+async function smsToggle(){if(S.set.sms){S.set.sms=false;save();render();toast('SMS auto-add turned off');return}
+const r=await Cloud.smsRequest();
+if(r.granted){S.set.sms=true;save();render();toast('SMS auto-add on — scanning your bank messages…');smsScan()}
+else{S.set.sms=false;save();render();toast(r.native?'SMS permission denied. You can allow it in phone Settings > Apps > FinSab':'SMS auto-add needs the Android app')}}
+function smsAdd(m){const L=FL();if(!L)return 0;const p=L.parseSms(m.body,m.sender,m.date);if(!p)return 0;
+if(S.smsSeen.includes(p.hash)||S.tx.some(t=>t.smsHash===p.hash))return 0;
+S.smsSeen.push(p.hash);if(S.smsSeen.length>600)S.smsSeen=S.smsSeen.slice(-600);
+let ac=S.acc[0];
+if(p.acHint){const hit=S.acc.find(a=>a.n.includes(p.acHint));if(hit)ac=hit}
+let c=p.c;if(!S.cats[p.t].some(x=>x[1].toLowerCase()===c.toLowerCase()))S.cats[p.t].push(['🏷️',c]);
+c=S.cats[p.t].find(x=>x[1].toLowerCase()===c.toLowerCase())[1];
+S.tx.push({id:uid(),t:p.t,a:p.a,d:p.date,ac:ac.id,c,n:p.n,src:'sms',smsHash:p.hash});return 1}
+async function smsScan(){if(!S.set.sms||!window.Cloud)return;const msgs=await Cloud.smsScan();let n=0;
+msgs.forEach(m=>{n+=smsAdd(m)});if(n){save();render();toast('📩 '+n+' transaction'+(n>1?'s':'')+' added from SMS')}else save()}
+let smsReady=false;
+async function smsInit(){if(smsReady||!window.Cloud||!FL())return;smsReady=true;
+Cloud.smsListen(m=>{if(!S.set.sms)return;if(smsAdd(m)){save();render();toast('📩 Transaction added from SMS')}});
+const chk=await Cloud.smsCheck();
+if(chk.granted&&S.set.sms)smsScan()}
+
+/* ---- Recurring ---- */
+function postRecurring(){const L=FL();if(!L)return;let n=0;
+(S.rec||[]).forEach(r=>{const due=L.dueOccurrences(r,td());
+due.dates.forEach(d=>{const id='rec-'+r.id+'-'+d;
+if(!S.tx.some(t=>t.id===id)){S.tx.push({id,t:r.t,a:r.a,d,ac:r.ac,c:r.c,n:r.n||r.name,src:'recurring'});n++}});
+if(due.dates.length)r.next=due.next});
+if(n){save();toast('🔁 '+n+' recurring entr'+(n>1?'ies':'y')+' added')} }
+function recSheet(id){const r=id?S.rec.find(x=>x.id===id):null;F={rec:id||null};
+const op=v=>S.acc.map(a=>`<option value="${a.id}" ${a&&a.id===v?'selected':''}>${esc(a.n)}</option>`).join('');
+$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">${r?'Edit':'New'} recurring</b>
+<div class="fld"><label>Name</label><input id="rcn" class="in" placeholder="e.g. Rent, Netflix, Salary" value="${esc(r?r.name:'')}"></div>
+<div class="fld"><label>Type</label><select id="rct" class="in"><option value="e" ${r&&r.t==='e'?'selected':''}>Expense</option><option value="i" ${r&&r.t==='i'?'selected':''}>Income</option></select></div>
+<div class="fld"><label>Amount</label><input id="rca" class="in" type="number" inputmode="decimal" value="${r?r.a:''}"></div>
+<div class="fld"><label>Category</label><input id="rcc" class="in" placeholder="e.g. Rent" value="${esc(r?r.c:'')}"></div>
+<div class="fld"><label>Wallet</label><select id="rcac" class="in">${op(r?r.ac:S.acc[0].id)}</select></div>
+<div class="fld"><label>Repeats</label><select id="rcf" class="in">${['daily','weekly','monthly','yearly'].map(f=>`<option ${r&&r.freq===f?'selected':''}>${f}</option>`).join('')}</select></div>
+<div class="fld"><label>Next date</label><input id="rcd" class="in" type="date" value="${r?r.next:td()}"></div>
+<div class="fld"><label>End date (optional)</label><input id="rce" class="in" type="date" value="${r&&r.end?r.end:''}"></div>
+<button class="bt" style="margin-top:16px" onclick="recSave()">Save recurring</button>
+${r?`<button class="bt" style="margin-top:8px;background:var(--bg);color:var(--tx)" onclick="recPause('${r.id}')">${r.paused?'Resume':'Pause'}</button>
+<button class="bt" style="margin-top:8px;background:var(--exp)" onclick="recDel('${r.id}')">Delete</button>`:''}</div>`;
+const sh=$('#sh');sh.classList.remove('out');sh.classList.add('ni')}
+function recSave(){const name=$('#rcn').value.trim(),a=parseFloat($('#rca').value),t=$('#rct').value;
+if(!name)return toast('Give it a name');if(!(a>0))return toast('Enter an amount');
+let c=$('#rcc').value.trim()||'Other';
+if(!S.cats[t].some(x=>x[1].toLowerCase()===c.toLowerCase()))S.cats[t].push(['🔁',c]);
+c=S.cats[t].find(x=>x[1].toLowerCase()===c.toLowerCase())[1];
+const data={name,a,t,c,ac:$('#rcac').value,freq:$('#rcf').value,next:$('#rcd').value||td(),end:$('#rce').value||'',n:name};
+if(F.rec){Object.assign(S.rec.find(x=>x.id===F.rec),data)}else S.rec.push({id:uid(),paused:false,...data});
+save();cl();postRecurring();render();scheduleNotifs();toast('Recurring saved 🔁')}
+function recPause(id){const r=S.rec.find(x=>x.id===id);r.paused=!r.paused;save();cl();render()}
+function recDel(id){S.rec=S.rec.filter(x=>x.id!==id);save();cl();render();toast('Recurring deleted')}
+const vRec=()=>`<h6 style="margin-left:0">RECURRING</h6><div class="card">`+
+((S.rec||[]).length?S.rec.map(r=>`<div class="r" onclick="recSheet('${r.id}')"><span class="ic">🔁</span><div class="rm"><b>${esc(r.name)}${r.paused?' <small class="mu">(paused)</small>':''}</b><small>${r.freq} · next ${r.next} · ${esc(an(r.ac))}</small></div><b class="${r.t==='i'?'gi':'ge'}">${r.t==='i'?'+':'−'}${R(r.a)}</b></div>`).join('')
+:'<p class="em" style="padding:18px">No recurring entries yet. Rent, subscriptions and salary can add themselves.</p>')+
+`<div class="pd"><button class="bt" onclick="recSheet()">＋ Add recurring</button></div></div>`;
+
+/* ---- Savings goals ---- */
+function goalSheet(id){const g=id?S.goals.find(x=>x.id===id):null;F={goal:id||null};
+$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">${g?'Edit':'New'} savings goal</b>
+<div class="fld"><label>Goal name</label><input id="gn" class="in" placeholder="e.g. New phone, Trip, Emergency fund" value="${esc(g?g.name:'')}"></div>
+<div class="fld"><label>Target amount</label><input id="gt" class="in" type="number" inputmode="decimal" value="${g?g.target:''}"></div>
+<div class="fld"><label>Already saved</label><input id="gs" class="in" type="number" inputmode="decimal" value="${g?g.saved:0}"></div>
+<div class="fld"><label>Deadline (optional)</label><input id="gd" class="in" type="date" value="${g&&g.deadline?g.deadline:''}"></div>
+<div class="fld"><label>Icon</label><select id="gi" class="in">${['🎯','📱','✈️','🏠','🚗','💻','🎓','💍','🛟','🎁'].map(e=>`<option ${g&&g.icon===e?'selected':''}>${e}</option>`).join('')}</select></div>
+<button class="bt" style="margin-top:16px" onclick="goalSave()">Save goal</button>
+${g?`<button class="bt" style="margin-top:8px;background:var(--exp)" onclick="goalDel('${g.id}')">Delete goal</button>`:''}</div>`;
+const sh=$('#sh');sh.classList.remove('out');sh.classList.add('ni')}
+function goalSave(){const name=$('#gn').value.trim(),target=parseFloat($('#gt').value);
+if(!name)return toast('Give your goal a name');if(!(target>0))return toast('Enter a target amount');
+const data={name,target,saved:parseFloat($('#gs').value)||0,deadline:$('#gd').value||'',icon:$('#gi').value};
+if(F.goal)Object.assign(S.goals.find(x=>x.id===F.goal),data);else S.goals.push({id:uid(),...data});
+save();cl();render();toast('Goal saved 🎯')}
+function goalDel(id){S.goals=S.goals.filter(x=>x.id!==id);save();cl();render()}
+function goalAdd(id){const g=S.goals.find(x=>x.id===id);if(!g)return;
+showModal(g.icon+' '+esc(g.name),'Saved '+R(g.saved)+' of '+R(g.target)+'.<br><input id="gadd" class="in" type="number" inputmode="decimal" placeholder="Amount to add" style="margin-top:12px;text-align:center">','Add money',"goalAddGo('"+id+"')")}
+function goalAddGo(id){const v=parseFloat(($('#gadd')||{}).value);closeModal();if(!(v>0))return;
+const g=S.goals.find(x=>x.id===id);g.saved+=v;save();render();
+toast(g.saved>=g.target?'🎉 Goal reached: '+g.name:'Added '+R(v)+' to '+g.name)}
+const vGoals=()=>`<h6 style="margin-left:0">SAVINGS GOALS</h6>`+
+((S.goals||[]).length?S.goals.map(g=>{const pc=Math.min(100,Math.round(g.saved/g.target*100));
+return `<div class="card pd"><div class="gh" style="padding:0"><b style="color:var(--tx);font-size:16px">${g.icon||'🎯'} ${esc(g.name)}</b><span>${pc}%</span></div>
+${bar(pc,'var(--inc)')}<small class="mu">${R(g.saved)} of ${R(g.target)}${g.deadline?' · by '+g.deadline:''}${g.saved>=g.target?' · 🎉 Reached!':' · '+R(g.target-g.saved)+' to go'}</small>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="bt" style="flex:1" onclick="goalAdd('${g.id}')">＋ Add money</button><button class="bt" style="flex:1;background:var(--bg);color:var(--tx)" onclick="goalSheet('${g.id}')">Edit</button></div></div>`}).join('')
+:'<div class="card"><p class="em" style="padding:18px">No goals yet. Save for a phone, a trip, anything.</p></div>')+
+`<button class="bt" style="margin-bottom:14px" onclick="goalSheet()">＋ New goal</button>`;
+
+/* ---- Notifications: budget alerts + reminders ---- */
+function scheduleNotifs(){if(!window.Cloud||!Cloud.scheduleReminders)return;
+const up=(S.rec||[]).filter(r=>!r.paused&&r.next).map(r=>({date:r.next,label:r.name+' · '+R(r.a)+' due tomorrow'}));
+Cloud.scheduleReminders(S.set.notif?S.set.reminder:null,S.set.notif?up:[])}
+async function notifToggle(){if(S.set.notif){S.set.notif=false;saveSet();render();toast('Notifications off');return}
+const ok=await Cloud.notifyPermission();
+S.set.notif=ok;saveSet();render();
+toast(ok?'Notifications on 🔔':'Notification permission denied — allow it in phone Settings')}
+function budgetAlerts(){if(!S.set.notif||!window.Cloud||!S.tb)return;
+const ex=sm(mt(),'e'),pc=ex/S.tb*100,key=ym();
+S.set.alerted=S.set.alerted||{};
+[80,100].forEach(th=>{const k=key+'-'+th;
+if(pc>=th&&!S.set.alerted[k]){S.set.alerted[k]=1;
+Cloud.notifyNow(2000+th,th>=100?'🚨 Budget exceeded':'⚠️ Budget almost used',
+'You have spent '+R(ex)+' of your '+R(S.tb)+' monthly budget.');
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}})}
+
+/* ---- Receipt scan ---- */
+async function scanReceipt(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+if(!window.Cloud||!Cloud.isNative())return toast('Receipt scan needs the Android app');
+toast('Reading your receipt…');
+try{const b64=await new Promise((res,rej)=>{const url=URL.createObjectURL(f),img=new Image();
+img.onload=()=>{const max=1600,sc=Math.min(1,max/Math.max(img.width,img.height));
+const cv=document.createElement('canvas');cv.width=img.width*sc;cv.height=img.height*sc;
+cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+res(cv.toDataURL('image/jpeg',.85).split(',')[1])};
+img.onerror=rej;img.src=url});
+const text=await Cloud.ocrReceipt(b64);const p=FL().parseReceipt(text);
+nw('e');if(p.amount)F.a=String(p.amount);if(p.date)F.d=p.date;if(p.merchant)F.n=p.merchant;
+F.c=FL().categorize(p.merchant+' '+text,'e');sheet();
+toast(p.amount?'Receipt read ✅ Check and save':'Could not find the amount — please type it')}
+catch(e){toast('Could not read that receipt — please add it manually')}}
+
+/* ---- Monthly report PDF ---- */
+async function reportPdf(){toast('Preparing your report…');
+try{const data=FL().reportData(S.tx,ym(),S.tb,accBal());
+await Cloud.reportPdf(data,{name:S.pf?S.pf.name:'',cur:CU()});toast('Report ready 📄')}
+catch(e){toast('Could not create the report')}}
+
+/* ---- Biometric / PIN lock ---- */
+const pinHash=async pin=>{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('finsab:'+pin));
+return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')};
+async function bioToggle(){if(S.set.bio){S.set.bio=false;S.set.pinHash='';save();render();toast('App lock off');return}
+const avail=await Cloud.biometricAvailable();
+showModal('🔒 App lock',(avail?'Unlock FinSab with fingerprint or face, with a PIN as backup.':'Set a 4-digit PIN to lock FinSab.')+
+'<input id="pinset" class="in" type="password" inputmode="numeric" maxlength="4" placeholder="Set a 4-digit PIN" style="margin-top:12px;text-align:center;letter-spacing:.4em">',
+'Turn on app lock','bioEnable()')}
+async function bioEnable(){const pin=($('#pinset')||{}).value||'';
+if(!/^\d{4}$/.test(pin))return toast('Enter a 4-digit PIN');
+S.set.pinHash=await pinHash(pin);S.set.bio=true;closeModal();save();render();toast('App lock on 🔒')}
+let lockShown=false,bgAt=0;
+function showLock(){if(lockShown||!S.set.bio||!S.user)return;lockShown=true;
+const d=document.createElement('div');d.className='lockov';d.id='lockov';
+d.innerHTML=`<img src="/logo.png" alt="FinSab" style="width:72px;height:72px;border-radius:20px">
+<h2>FinSab is locked</h2><p class="mu">Unlock to see your money.</p>
+<button class="bt" style="max-width:300px" onclick="tryBio()">Use fingerprint / face</button>
+<input id="pinent" class="in" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" style="max-width:300px;text-align:center;letter-spacing:.4em" oninput="if(this.value.length==4)tryPin()">
+<p class="err" id="pinerr" style="display:none">Wrong PIN</p>`;
+document.body.appendChild(d);tryBio()}
+async function tryBio(){try{await Cloud.biometricAuth();unlock()}
+catch(e){/* PIN fallback stays visible */}}
+async function tryPin(){const v=$('#pinent').value;
+if(await pinHash(v)===S.set.pinHash)unlock();
+else{const e=$('#pinerr');if(e)e.style.display='block';$('#pinent').value=''}}
+function unlock(){lockShown=false;const d=$('#lockov');if(d)d.remove()}
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden)bgAt=Date.now();
+else{if(bgAt&&Date.now()-bgAt>60000)showLock();postRecurring();smsScan()}});
+
+/* ---- Settings + AI insights UI ---- */
+const vSettings=()=>'<h6>SETTINGS</h6><div class="grp">'+
+toggleRow('📩','SMS auto-add','Bank/UPI transaction SMS are added automatically. Personal messages are never read.','sms','smsToggle()')+
+toggleRow('🔔','Notifications','Budget alerts and daily reminders','notif','notifToggle()')+
+`<div class="lr"><span>⏰ Daily reminder time</span><input type="time" class="in sm" style="width:120px" value="${S.set.reminder||'20:00'}" onchange="S.set.reminder=this.value;saveSet()"></div>`+
+toggleRow('🔒','App lock','Fingerprint / face with PIN backup','bio','bioToggle()')+
+'</div>';
+const vInsights=()=>{const L=FL();if(!L)return ins();
+const list=L.insights(S.tx,ym(),S.tb,R);
+if(!list.length)return ins();
+return '<div class="card pd"><b>✨ Smart insights</b><small class="mu" style="display:block;margin:2px 0 10px">Computed from your real entries on this device.</small>'+
+list.map(x=>`<div class="insrow"><span>${x.icon}</span><div><b>${esc(x.title)}</b><small class="mu" style="display:block">${esc(x.text)}</small></div></div>`).join('')+'</div>'};
+
+function applySettings(){scheduleNotifs();budgetAlerts();
+if(window.Cloud&&Cloud.widget){const today=sm(S.tx.filter(t=>t.d===td()),'e');
+Cloud.widget(R(today),'Balance this month: '+R(sm(mt(),'i')-sm(mt(),'e')))}}
+let featReady=false;
+function initFeatures(){if(featReady)return;
+if(!window.Cloud||!FL()){setTimeout(initFeatures,400);return}
+featReady=true;postRecurring();applySettings();smsInit();
+if(S.user)showLock();
+setInterval(()=>{postRecurring();budgetAlerts()},60000)}
+
+window._featHook=()=>{try{budgetAlerts();applySettings()}catch(e){}};
+render();initUI();initFeatures();if(!S.pf||!S.user)ob();
 /* Shared state bridge for module scripts (cloud.js) – do not remove */
 window.ob = typeof ob === 'function' ? ob : window.ob;
 window.obx = typeof obx === 'function' ? obx : window.obx;

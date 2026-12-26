@@ -234,3 +234,97 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
     write(strings, s);
   }
 })();
+
+// 7) FinSab native features: SMS auto-add, biometric, OCR, home widget.
+// Templates live in scripts/native/ and are injected into the generated
+// android/ project on every CI build.
+(function finsabNative() {
+  const srcDir = path.join(root, 'scripts', 'native');
+  const javaDir = path.join(android, 'app', 'src', 'main', 'java', 'finsab', 'app');
+  const res = path.join(android, 'app', 'src', 'main', 'res');
+  if (!exists(srcDir) || !exists(javaDir)) {
+    console.warn('WARNING: native templates or java dir missing — skipping FinSab native features');
+    return;
+  }
+  for (const f of ['FinSmsPlugin.java', 'FinSmsReceiver.java', 'FinNativePlugin.java', 'FinWidgetProvider.java']) {
+    fs.copyFileSync(path.join(srcDir, f), path.join(javaDir, f));
+  }
+  fs.mkdirSync(path.join(res, 'layout'), { recursive: true });
+  fs.mkdirSync(path.join(res, 'xml'), { recursive: true });
+  fs.copyFileSync(path.join(srcDir, 'finsab_widget.xml'), path.join(res, 'layout', 'finsab_widget.xml'));
+  fs.copyFileSync(path.join(srcDir, 'finsab_widget_info.xml'), path.join(res, 'xml', 'finsab_widget_info.xml'));
+
+  // MainActivity: register custom plugins
+  const main = path.join(javaDir, 'MainActivity.java');
+  if (exists(main)) {
+    let s = read(main);
+    if (!s.includes('FinSmsPlugin')) {
+      s = s.replace(/public class MainActivity extends BridgeActivity \{\}/,
+`public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(android.os.Bundle savedInstanceState) {
+        registerPlugin(FinSmsPlugin.class);
+        registerPlugin(FinNativePlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}`);
+      write(main, s);
+    }
+  }
+
+  // AndroidManifest: SMS + biometric permissions, SMS receiver, widget
+  const manifest = path.join(android, 'app', 'src', 'main', 'AndroidManifest.xml');
+  if (exists(manifest)) {
+    let s = read(manifest);
+    const perms = [
+      'android.permission.READ_SMS',
+      'android.permission.RECEIVE_SMS',
+      'android.permission.USE_BIOMETRIC',
+      'android.permission.POST_NOTIFICATIONS',
+    ];
+    for (const p of perms) {
+      if (!s.includes(p)) {
+        s = s.replace('</manifest>', `    <uses-permission android:name="${p}" />\n</manifest>`);
+      }
+    }
+    if (!s.includes('FinSmsReceiver')) {
+      s = s.replace('</application>', `        <receiver
+            android:name=".FinSmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".FinWidgetProvider"
+            android:exported="false"
+            android:label="FinSab">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finsab_widget_info" />
+        </receiver>
+    </application>`);
+    }
+    write(manifest, s);
+  }
+
+  // Gradle deps: biometric + ML Kit text recognition
+  if (exists(appGradleGroovy)) {
+    let g = read(appGradleGroovy);
+    const deps = [
+      "implementation 'androidx.biometric:biometric:1.1.0'",
+      "implementation 'com.google.mlkit:text-recognition:16.0.1'",
+    ];
+    for (const d of deps) {
+      if (!g.includes(d.split("'")[1])) {
+        g = g.replace(/dependencies\s*\{/, 'dependencies {\n    ' + d);
+      }
+    }
+    write(appGradleGroovy, g);
+  }
+  console.log('FinSab native features injected (SMS, biometric, OCR, widget)');
+})();

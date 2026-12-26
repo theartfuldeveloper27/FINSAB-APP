@@ -33,6 +33,13 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import cfg from './firebase-config.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
 import { updateProfile, updatePassword } from 'firebase/auth';
+import { registerPlugin } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import * as FinLogic from './logic.js';
+
+window.FinLogic = FinLogic;
+const FinSms = registerPlugin('FinSms');
+const FinNative = registerPlugin('FinNative');
 
 const isPlaceholder =
   !cfg ||
@@ -141,12 +148,23 @@ function uidNow() { return auth && auth.currentUser ? auth.currentUser.uid : nul
 async function pullCloud() {
   const uid = uidNow(); if (!uid || !db || !window.S) return;
   const S = window.S;
-  const [profSnap, entSnap, walSnap] = await Promise.all([
+  const [profSnap, entSnap, walSnap, recSnap, goalSnap] = await Promise.all([
     getDoc(doc(db, 'users', uid)),
     getDocs(collection(db, 'users', uid, 'entries')),
-    getDocs(collection(db, 'users', uid, 'wallets'))
+    getDocs(collection(db, 'users', uid, 'wallets')),
+    getDocs(collection(db, 'users', uid, 'recurring')).catch(() => ({ forEach: () => {} })),
+    getDocs(collection(db, 'users', uid, 'goals')).catch(() => ({ forEach: () => {} }))
   ]);
+  S.rec = S.rec || []; S.goals = S.goals || [];
+  const mergeInto = (arr, snap, prefix) => snap.forEach((d) => {
+    const remote = d.data(); const local = arr.find((t) => t.id === d.id);
+    if (!local) arr.push({ ...remote, id: d.id });
+    else if ((remote.updatedAt || 0) > (local.updatedAt || 0)) Object.assign(local, remote, { id: d.id });
+    const cur = arr.find((t) => t.id === d.id); if (cur) h[prefix + d.id] = hashOf(cur);
+  });
   const h = hashes();
+  mergeInto(S.rec, recSnap, 'r:');
+  mergeInto(S.goals, goalSnap, 'g:');
   entSnap.forEach((d) => {
     const remote = d.data(); const local = S.tx.find((t) => t.id === d.id);
     if (!local) { S.tx.push({ ...remote, id: d.id }); }
@@ -166,6 +184,7 @@ async function pullCloud() {
       if (p.bud) S.bud = p.bud;
       if (typeof p.tb === 'number') S.tb = p.tb;
       if (p.cats) S.cats = p.cats;
+      if (p.settings) S.set = { ...(S.set || {}), ...p.settings };
       S.pfUpdatedAt = p.updatedAt || 0;
     }
   }
@@ -195,15 +214,28 @@ async function pushCloud() {
         jobs.push(setDoc(doc(db, 'users', uid, 'wallets', a.id), { ...a }).then(() => { h['w:' + a.id] = hashOf(a); }));
       }
     }
+    const extraCols = [['rec', 'r:', 'recurring'], ['goals', 'g:', 'goals']];
+    for (const [key, prefix, col] of extraCols) {
+      for (const item of (S[key] || [])) {
+        seen.add(prefix + item.id);
+        if (h[prefix + item.id] !== hashOf(item)) {
+          item.updatedAt = Math.max(now, (item.updatedAt || 0) + 1);
+          jobs.push(setDoc(doc(db, 'users', uid, col, item.id), { ...item }).then(() => { h[prefix + item.id] = hashOf(item); }));
+        }
+      }
+    }
+    const colOf = { e: 'entries', w: 'wallets', r: 'recurring', g: 'goals' };
     for (const k of Object.keys(h)) {
       if (!seen.has(k)) {
         const [kind, id] = [k.slice(0, 1), k.slice(2)];
-        jobs.push(deleteDoc(doc(db, 'users', uid, kind === 'e' ? 'entries' : 'wallets', id)).then(() => { delete h[k]; }));
+        if (!colOf[kind]) continue;
+        jobs.push(deleteDoc(doc(db, 'users', uid, colOf[kind], id)).then(() => { delete h[k]; }));
       }
     }
     S.pfUpdatedAt = Math.max(now, (S.pfUpdatedAt || 0) + 1);
     jobs.push(setDoc(doc(db, 'users', uid), {
       profile: S.pf || null, bud: S.bud || {}, tb: S.tb || 0, cats: S.cats || null,
+      settings: S.set ? { ...S.set, pinHash: undefined } : null,
       email: (auth.currentUser && auth.currentUser.email) || null,
       phone: (auth.currentUser && auth.currentUser.phoneNumber) || null,
       updatedAt: S.pfUpdatedAt
@@ -219,6 +251,7 @@ async function pushCloud() {
 }
 
 async function startSync() {
+  try { Cloud.flushErrors(); } catch (_) {}
   if (!uidNow()) { setSync('local'); return; }
   if (!db) { setSync('pending'); return; }
   setSync('syncing');
@@ -400,7 +433,7 @@ const Cloud = {
         : data;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([bytes], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        type: name.endsWith('.pdf') ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       }));
       a.download = name;
       a.click();
@@ -431,12 +464,175 @@ const Cloud = {
     }
   },
 
+  /* ---- FinSab native features ---- */
+  isNative() { return nat; },
+
+  async smsCheck() {
+    if (!nat) return { granted: false, native: false };
+    try { const r = await FinSms.checkPermission(); return { granted: !!r.granted, native: true }; }
+    catch (_) { return { granted: false, native: true }; }
+  },
+  async smsRequest() {
+    if (!nat) return { granted: false, native: false };
+    try { const r = await FinSms.requestPermission(); return { granted: !!r.granted, native: true }; }
+    catch (_) { return { granted: false, native: true }; }
+  },
+  async smsScan() {
+    if (!nat) return [];
+    const out = [];
+    try { const r = await FinSms.drainQueue(); (r.messages || []).forEach((m) => out.push(m)); } catch (_) {}
+    try { const r = await FinSms.scanInbox(); (r.messages || []).forEach((m) => out.push(m)); } catch (_) {}
+    return out;
+  },
+  async smsListen(cb) {
+    if (!nat) return;
+    try { await FinSms.addListener('smsReceived', cb); } catch (_) {}
+  },
+
+  async notifyPermission() {
+    if (!nat) return false;
+    try {
+      let p = await LocalNotifications.checkPermissions();
+      if (p.display !== 'granted') p = await LocalNotifications.requestPermissions();
+      return p.display === 'granted';
+    } catch (_) { return false; }
+  },
+  async notifyNow(id, title, body) {
+    if (!nat) return;
+    try {
+      await LocalNotifications.schedule({ notifications: [{ id, title, body, schedule: { at: new Date(Date.now() + 1000) } }] });
+    } catch (_) {}
+  },
+  /** Daily reminder + upcoming recurring reminders. Replaces prior schedule. */
+  async scheduleReminders(reminderTime, upcoming) {
+    if (!nat) return;
+    try {
+      const pending = await LocalNotifications.getPending();
+      const ours = pending.notifications.filter((n) => n.id >= 1000 && n.id < 2000);
+      if (ours.length) await LocalNotifications.cancel({ notifications: ours });
+      const list = [];
+      if (reminderTime) {
+        const [hh, mm] = reminderTime.split(':').map(Number);
+        list.push({ id: 1000, title: 'FinSab', body: 'Add today\'s expenses — it takes 10 seconds.',
+          schedule: { on: { hour: hh, minute: mm }, allowWhileIdle: true } });
+      }
+      (upcoming || []).slice(0, 20).forEach((u, i) => {
+        const at = new Date(u.date + 'T09:00:00');
+        if (at > new Date()) list.push({ id: 1010 + i, title: 'Recurring due tomorrow',
+          body: u.label, schedule: { at: new Date(at.getTime() - 86400000), allowWhileIdle: true } });
+      });
+      if (list.length) await LocalNotifications.schedule({ notifications: list });
+    } catch (_) {}
+  },
+
+  async biometricAvailable() {
+    if (!nat) return false;
+    try { const r = await FinNative.biometricAvailable(); return !!r.available; } catch (_) { return false; }
+  },
+  async biometricAuth() {
+    if (!nat) throw new Error('UNAVAILABLE');
+    return FinNative.biometricAuth();
+  },
+  async ocrReceipt(base64) {
+    if (!nat) throw new Error('Receipt scan needs the Android app');
+    const r = await FinNative.ocrReceipt({ base64 });
+    return r.text || '';
+  },
+  widget(today, month) {
+    if (!nat) return;
+    FinNative.setWidgetData({ today, month, label: 'FinSab' }).catch(() => {});
+  },
+
+  /** Polished monthly PDF report, shared/downloaded. */
+  async reportPdf(data, meta) {
+    const { jsPDF } = await import('jspdf');
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const W = doc.internal.pageSize.getWidth();
+    const cur = (meta && meta.cur) || '₹';
+    const fmt = (n) => cur + Math.abs(Math.round(n)).toLocaleString('en-IN');
+    doc.setFillColor(32, 32, 46); doc.rect(0, 0, W, 110, 'F');
+    doc.setTextColor(155, 232, 195); doc.setFontSize(24); doc.setFont('helvetica', 'bold');
+    doc.text('FinSab', 40, 48);
+    doc.setTextColor(255, 255, 255); doc.setFontSize(13); doc.setFont('helvetica', 'normal');
+    doc.text('Monthly money report · ' + data.ym, 40, 72);
+    if (meta && meta.name) doc.text(meta.name, 40, 92);
+    let y = 145;
+    const line = (label, value, bold) => {
+      doc.setFontSize(12); doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      doc.setTextColor(30, 30, 40); doc.text(label, 40, y);
+      doc.text(value, W - 40, y, { align: 'right' }); y += 22;
+    };
+    line('Income', fmt(data.income));
+    line('Expenses', fmt(data.expense));
+    line(data.net >= 0 ? 'Saved' : 'Overspent', fmt(data.net), true);
+    if (data.tb) line('Monthly budget', fmt(data.tb) + (data.expense > data.tb ? ' (over by ' + fmt(data.expense - data.tb) + ')' : ' (' + fmt(data.tb - data.expense) + ' left)'));
+    line('Entries', String(data.entries));
+    y += 12;
+    doc.setFontSize(15); doc.setFont('helvetica', 'bold'); doc.text('Where the money went', 40, y); y += 24;
+    for (const c of data.cats.slice(0, 12)) {
+      doc.setFontSize(11); doc.setFont('helvetica', 'normal');
+      doc.text(c.c, 40, y); doc.text(fmt(c.v) + '  (' + c.pct + '%)', W - 40, y, { align: 'right' });
+      doc.setFillColor(230, 230, 238); doc.roundedRect(40, y + 5, W - 80, 6, 3, 3, 'F');
+      doc.setFillColor(88, 86, 214); doc.roundedRect(40, y + 5, (W - 80) * Math.min(1, c.pct / 100), 6, 3, 3, 'F');
+      y += 28; if (y > 760) { doc.addPage(); y = 60; }
+    }
+    y += 10;
+    doc.setFontSize(15); doc.setFont('helvetica', 'bold'); doc.text('Biggest expenses', 40, y); y += 24;
+    for (const t of data.top) {
+      doc.setFontSize(11); doc.setFont('helvetica', 'normal');
+      doc.text(t.d + '  ' + (t.c || '') + (t.n ? ' — ' + t.n : ''), 40, y);
+      doc.text(fmt(t.a), W - 40, y, { align: 'right' });
+      y += 20; if (y > 780) { doc.addPage(); y = 60; }
+    }
+    if (data.wallets && data.wallets.length) {
+      y += 12; doc.setFontSize(15); doc.setFont('helvetica', 'bold'); doc.text('Wallets', 40, y); y += 24;
+      for (const w of data.wallets) { line(w.n, fmt(w.bal)); }
+    }
+    doc.setFontSize(9); doc.setTextColor(140, 140, 150);
+    doc.text('Generated by FinSab · by The Artful Developers', 40, 815);
+    const b64 = doc.output('datauristring').split(',')[1];
+    await Cloud.shareFile('FinSab-report-' + data.ym + '.pdf', b64, true);
+  },
+
+  /** Crash/error reporting: no personal or financial data, queued offline. */
+  logError(message, stack) {
+    try {
+      const q = JSON.parse(localStorage.getItem('finsabErrors') || '[]');
+      q.push({ message: String(message || '').slice(0, 300),
+               stack: String(stack || '').slice(0, 1200),
+               version: '1.2.0', at: Date.now(),
+               ua: (navigator.userAgent || '').slice(0, 120) });
+      localStorage.setItem('finsabErrors', JSON.stringify(q.slice(-30)));
+    } catch (_) {}
+    Cloud.flushErrors();
+  },
+  async flushErrors() {
+    const uid = uidNow(); if (!uid || !db) return;
+    let q = [];
+    try { q = JSON.parse(localStorage.getItem('finsabErrors') || '[]'); } catch (_) {}
+    if (!q.length) return;
+    try {
+      for (const e of q) {
+        await setDoc(doc(db, 'users', uid, 'errors', String(e.at) + '-' + Math.random().toString(36).slice(2, 7)), e);
+      }
+      localStorage.removeItem('finsabErrors');
+    } catch (_) { /* stay queued */ }
+  },
+
+
   err(e) {
     return mapAuthError(e);
   }
 };
 
 window.Cloud = Cloud;
+
+window.addEventListener('error', (e) => {
+  try { Cloud.logError(e.message, e.error && e.error.stack); } catch (_) {}
+});
+window.addEventListener('unhandledrejection', (e) => {
+  try { Cloud.logError(e.reason && (e.reason.message || e.reason), e.reason && e.reason.stack); } catch (_) {}
+});
 
 if (auth) {
   let sawUser = false;
