@@ -239,26 +239,43 @@ type:['type','kind','mode','dr/cr','debit/credit','transaction type','in/out'],
 cat:['category','cat','head','group','label','tag'],
 note:['note','notes','description','desc','remark','remarks','narration','particulars','details','title','name','merchant'],
 acc:['account','wallet','bank','source','payment method','mode of payment','paid from','paid via']};
-function mapRow(r){const ks=Object.keys(r),find=names=>{const k=ks.find(k=>names.includes(String(k).trim().toLowerCase()))||ks.find(k=>names.some(n=>String(k).trim().toLowerCase().includes(n)));return k?r[k]:''};
-let d=find(HDR.date),a=find(HDR.amount),ty=String(find(HDR.type)||'').toLowerCase(),cat=String(find(HDR.cat)||'').trim(),note=String(find(HDR.note)||'').trim(),acc=String(find(HDR.acc)||'').trim();
+function mapRow(r){const ks=Object.keys(r),norm=k=>String(k).trim().toLowerCase();
+const find=names=>{const k=ks.find(k=>names.includes(norm(k)))||ks.find(k=>names.some(n=>norm(k).includes(n)));return k?r[k]:''};
+const colVal=names=>{const k=ks.find(k=>names.includes(norm(k)));return k?parseFloat(String(r[k]).replace(/[^0-9.\-]/g,'')):NaN};
+let d=find(HDR.date),ty=String(find(HDR.type)||'').trim().toLowerCase(),
+cat=String(find(HDR.cat)||'').trim(),note=String(find(HDR.note)||'').trim(),acc=String(find(HDR.acc)||'').trim();
+/* Amount: prefer a neutral Amount column; money-manager exports often use
+   separate Income / Expense (or Credit / Debit) columns instead — reading
+   only the first of those silently drops the other kind of entry. */
+let a=colVal(['amount','amt','value','sum','total','price','money','transaction amount','txn amount']);
+const incCol=colVal(['income','credit','in','received','deposit','inflow','money in','cr']);
+const expCol=colVal(['expense','debit','out','spent','withdrawal','outflow','money out','dr','paid']);
+let t='';
+if(/transfer/.test(ty))t='t';
+else if(/^(income|credit|cr|in|received|deposit|inflow|\+)$/.test(ty)||/income|credit|received/.test(ty))t='i';
+else if(/^(expense|debit|dr|out|spent|paid|withdrawal|outflow|\-)$/.test(ty)||/expense|debit|spent|paid/.test(ty))t='e';
+if(isNaN(a)||a===0){
+  if(!isNaN(incCol)&&incCol!==0&&!isNaN(expCol)&&expCol!==0){
+    /* both filled: trust Type column, else larger magnitude wins */
+    if(t=='i')a=Math.abs(incCol);else if(t=='e')a=Math.abs(expCol);
+    else if(Math.abs(incCol)>=Math.abs(expCol)){a=Math.abs(incCol);t='i'}else{a=Math.abs(expCol);t='e'}
+  }else if(!isNaN(incCol)&&incCol!==0){a=Math.abs(incCol);if(!t)t='i'}
+  else if(!isNaN(expCol)&&expCol!==0){a=Math.abs(expCol);if(!t)t='e'}
+}
 if(d instanceof Date&&!isNaN(d))d=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 else{d=String(d||'').trim();const m=d.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/)||d.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-if(m&&m[1].length==4)d=m[1]+'-'+p(+m[2])+'-'+p(+m[3]);else if(m)d=m[3]+'-'+p(+m[2])+'-'+p(+m[1]);else{const t=Date.parse(d);d=isNaN(t)?'':new Date(t).toISOString().slice(0,10)}}
-a=parseFloat(String(a).replace(/[^0-9.\-]/g,''));
-const col=n=>{const k=ks.find(k=>String(k).trim().toLowerCase()==n);return k?parseFloat(String(r[k]).replace(/[^0-9.\-]/g,'')):NaN};
-const deb=col('debit'),cre=col('credit');
-if((isNaN(a)||a===0)&&!isNaN(cre)&&cre!==0){a=cre;if(!ty)ty='credit'}
-else if((isNaN(a)||a===0)&&!isNaN(deb)&&deb!==0){a=deb;if(!ty)ty='debit'}
+if(m&&m[1].length==4)d=m[1]+'-'+p(+m[2])+'-'+p(+m[3]);else if(m)d=m[3]+'-'+p(+m[2])+'-'+p(+m[1]);else{const t2=Date.parse(d);d=isNaN(t2)?'':new Date(t2).toISOString().slice(0,10)}}
 if(!d||isNaN(a)||a===0)return null;
-let t=/inc|credit|received|deposit|salary/.test(ty)?'i':/trans/.test(ty)?'t':'e';
-if(a<0){a=Math.abs(a);if(!ty)t='e'}
+if(a<0){a=Math.abs(a);if(!t)t='e'}
+if(!t){/* category hints when the file has no Type column */
+  t=/salary|bonus|interest|dividend|refund|cashback|stipend|freelance|business income|rent received|gift received/i.test(cat+' '+note)?'i':'e'}
 return{d,a,t,c:cat,n:note,acc}}
 let impRows=null;
 async function impFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;toast('Reading your file…');
 try{const buf=await f.arrayBuffer();const raw=await Cloud.parseSheet(buf);
 const rows=raw.map(mapRow).filter(Boolean);
 if(!rows.length)return toast('No readable data found in this file');
-impRows=rows;const inc=rows.filter(r=>r.t=='i').length;
+impRows=rows;const inc=rows.filter(r=>r.t=='i').length,incTot=rows.filter(r=>r.t=='i').reduce((x,r)=>x+r.a,0),expTot=rows.filter(r=>r.t=='e').reduce((x,r)=>x+r.a,0);
 showModal('📥 Import preview',rows.length+' entries found ('+inc+' income, '+(rows.length-inc)+' expense/transfer).<br>First entry: '+esc(rows[0].d)+' · '+R(rows[0].a)+(rows[0].c?' · '+esc(rows[0].c):'')+'<br><br>Add these entries to FinSab? Missing categories and accounts will be created automatically.','Import entries','impConfirm()')}
 catch(e){toast('Could not open that file — please choose an Excel (.xlsx) or CSV file')}}
 function impConfirm(){closeModal();if(!impRows)return;let added=0;
