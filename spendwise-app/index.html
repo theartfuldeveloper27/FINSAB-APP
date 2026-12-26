@@ -199,6 +199,40 @@ button:disabled{pointer-events:none}
 #ob{scroll-padding-bottom:110px}
 .r{min-height:56px}
 .fab{transition:transform .25s cubic-bezier(.34,1.4,.64,1),opacity .2s}
+.bt{background:linear-gradient(135deg,var(--pr),var(--pr2));box-shadow:0 8px 20px rgba(88,86,214,.28);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s,opacity .18s}
+.bt:active:not(:disabled){box-shadow:0 3px 10px rgba(88,86,214,.25)}
+.ch{transition:background .2s,color .2s,transform .15s}.ch:active{transform:scale(.95)}
+.card{transition:box-shadow .3s}
+.orbit{position:relative;display:inline-grid;place-items:center;width:84px;height:84px;flex:none}
+.orbit img{width:58px;height:58px;border-radius:17px;box-shadow:0 12px 28px rgba(16,185,129,.35);animation:floaty 3.6s ease-in-out infinite;position:relative;z-index:2}
+.orbit::before,.orbit::after{content:"";position:absolute;border-radius:50%;border:1.5px dashed rgba(125,122,255,.55)}
+.orbit::before{inset:2px;animation:spin 14s linear infinite}
+.orbit::after{inset:-7px;border-color:rgba(255,184,48,.45);animation:spin 22s linear infinite reverse}
+.orbit i{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffb830;box-shadow:0 0 10px rgba(255,184,48,.8);z-index:3;animation:orb1 5s linear infinite}
+.orbit u{position:absolute;width:7px;height:7px;border-radius:50%;background:#2cc9a0;box-shadow:0 0 10px rgba(44,201,160,.8);z-index:3;text-decoration:none;animation:orb2 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes orb1{from{transform:rotate(0) translateX(40px) rotate(0)}to{transform:rotate(360deg) translateX(40px) rotate(-360deg)}}
+@keyframes orb2{from{transform:rotate(140deg) translateX(47px)}to{transform:rotate(500deg) translateX(47px)}}
+.wl .orbit{width:118px;height:118px}.wl .orbit img{width:82px;height:82px;border-radius:24px}
+.wl .orbit i{animation-name:orb1b}.wl .orbit u{animation-name:orb2b}
+@keyframes orb1b{from{transform:rotate(0) translateX(57px)}to{transform:rotate(360deg) translateX(57px)}}
+@keyframes orb2b{from{transform:rotate(140deg) translateX(65px)}to{transform:rotate(500deg) translateX(65px)}}
+.scanic{display:inline-block;vertical-align:-4px;margin-right:7px}
+#guide{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.gdx{max-width:460px;margin:auto;min-height:calc(100dvh - 90px);display:flex;flex-direction:column}
+.gdcard{background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:30px 24px;text-align:center;box-shadow:0 18px 44px rgba(40,35,110,.13);animation:gdslide .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes gdslide{from{opacity:0;transform:translateX(34px) scale(.98)}}
+.gdic{width:92px;height:92px;margin:0 auto 16px;border-radius:28px;display:grid;place-items:center;font-size:46px;background:linear-gradient(150deg,rgba(125,122,255,.20),rgba(255,184,48,.16));animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}
+.gdcard h2{font-size:24px;letter-spacing:-.02em;margin-bottom:8px}
+.gdcard p{color:var(--mu);font-size:15px;line-height:1.55}
+.gdwhere{display:inline-block;margin-top:16px;background:rgba(88,86,214,.12);color:var(--pr);font-weight:700;font-size:13px;padding:7px 14px;border-radius:20px}
+.gddots{display:flex;gap:7px;justify-content:center;margin:22px 0 6px}
+.gddots i{width:8px;height:8px;border-radius:5px;background:var(--bd);transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.gddots i.on{width:26px;background:linear-gradient(90deg,var(--pr),#ffb830)}
+.gdbot{margin-top:auto;padding-top:18px}
+.gdbot .bt{padding:15px;font-size:17px;border-radius:14px}
+.fpnote{display:flex;gap:10px;background:rgba(255,184,48,.13);border:1px solid rgba(255,184,48,.45);border-radius:14px;padding:12px 14px;margin-top:16px;font-size:13.5px;text-align:left;line-height:1.5}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <header>
@@ -217,7 +251,7 @@ button:disabled{pointer-events:none}
  <button data-t="ai" onclick="go('ai')"><span>✨</span>AI</button>
  <button data-t="me" onclick="go('me')"><span>👤</span>Account</button>
 </nav>
-<div id="sh"></div><div id="ob"></div><div id="ts"></div>
+<div id="sh"></div><div id="ob"></div><div id="guide"></div><div id="ts"></div>
 <script>
 const p=n=>String(n).padStart(2,'0'),$=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -253,7 +287,8 @@ function list(items){if(!items.length)return '<p class="em">No entries yet. Tap 
 const ks=Object.keys(g).sort().reverse();return ks.slice(0,window._lim||40).map(d=>{const a=g[d],i=sm(a,'i'),e=sm(a,'e');return `<div class="card"><div class="gh"><b>${new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'})}</b><span><u class="gi">${i?R(i):''}</u> <u class="ge">${e?R(e):''}</u></span></div>${a.map(row).join('')}</div>`}).join('')+(ks.length>(window._lim||40)?'<button class="bt" style="margin:4px 0 14px" onclick="window._lim=(window._lim||40)+40;render()">Show more</button>':'')}
 
 const txi=()=>{let it=mt().filter(t=>fl=='all'||t.t==fl);if(q){const s=q.toLowerCase();it=it.filter(t=>((t.c||'')+' '+(t.n||'')).toLowerCase().includes(s))}return list(it)};
-const vTx=()=>`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="bt" style="flex:1" onclick="document.getElementById('rcpt').click()">🧾 Scan receipt</button><button class="bt" style="flex:1" onclick="pasteSheet()">📋 Paste bank message</button></div><input id="rcpt" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanReceipt(this)"><input class="sr" placeholder="🔍 Search category / note" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div><div id="tl">${txi()}</div>`;
+const SCANIC='<svg class="scanic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M3.5 12h17" stroke="#ffb830"/><path d="M7 8.5h3M7 15.5h3M14 8.5h3M14 15.5h3" stroke-width="1.7"/></svg>';
+const vTx=()=>`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="bt" style="flex:1" onclick="document.getElementById('rcpt').click()">${SCANIC}Scan receipt</button><button class="bt" style="flex:1" onclick="pasteSheet()">📋 Paste bank message</button></div><small class="mu" style="display:block;margin:0 2px 8px">📷 Photos open through your phone's picker — FinSab never asks for photo or message permission.</small><input id="rcpt" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanReceipt(this)"><input class="sr" placeholder="🔍 Search category / note" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div><div id="tl">${txi()}</div>`;
 
 function vCal(){const f=new Date(Y,M,1).getDay(),n=new Date(Y,M+1,0).getDate();let h='<div class="cg">'+'SMTWTFS'.split('').map(d=>`<b>${d}</b>`).join('');
 for(let i=0;i<f;i++)h+='<i></i>';
@@ -390,8 +425,8 @@ const GI='<b style="font:700 21px system-ui;background:conic-gradient(from -45de
 APL='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
 CC=['+91','+1','+44','+971','+61','+65','+81','+49','+92','+880','+977','+94','+966','+974','+965','+60','+62','+63','+27','+234','+55','+52','+86','+82','+41','+64'];
 const obs=[
-()=>`<div class="obx wl"><div class="brand" style="justify-content:center;margin-top:36px"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['📒','Track everything','Expenses, income and transfers in seconds'],['☁️','Synced & safe','Your data backed up to your cloud account'],['✨','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=1;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
-()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Set up FinSab in under a minute. Your data syncs securely to your account.</p>
+()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['📒','Track everything','Expenses, income and transfers in seconds'],['☁️','Synced & safe','Your data backed up to your cloud account'],['✨','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=1;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
+()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Set up FinSab in under a minute. Your data syncs securely to your account.</p>
 <div class="stepbar"><i class="on"></i><i class="on"></i><i></i></div>
 <h6 style="margin-left:0">YOUR DETAILS</h6>
 <div class="fld"><label for="cn">Full name</label><input id="cn" class="in" autocomplete="name" placeholder="e.g. Aniruddh Saxena" value="${esc(OB.n||'')}"><p class="err" id="e-cn"></p></div>
@@ -404,7 +439,7 @@ const obs=[
 <div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
 <div class="autonote"><span style="font-size:20px">⚡</span><div><b>Automatic expense tracking</b><br>No permission needed. When a bank/UPI <b>transaction SMS</b> arrives, Google shows a small prompt — tap <b>Allow</b> once and FinSab adds the expense automatically, no typing. Your personal messages are never read or uploaded. You can also share any bank message to FinSab, or paste it in the app. Turn this off anytime in Account settings.<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="csms" checked style="width:20px;height:20px"> Turn on automatic expense tracking</label></div></div>
 <div class="bot"><button class="bt" id="cabtn" onclick="createAccount()">Create account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`},
-()=>`<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p>
+()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p>
 <div class="fld" style="margin-top:14px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
 <div class="fld"><label for="pw">Password</label><input id="pw" class="in" type="password" autocomplete="current-password" placeholder="Your password" value="${esc(OB.pw||'')}" onkeydown="if(event.key=='Enter')emailAuth(false)"></div>
 <div class="bot"><button class="bt" onclick="emailAuth(false)">Sign in</button>
@@ -415,23 +450,34 @@ const obs=[
 ()=>`<div class="obx au"><h1>Enter the code</h1><p class="mu">Sent to ${esc(OB.c+' '+OB.pn)}</p><div class="grp" style="margin-top:22px"><input id="otp" class="in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==6)vf()"></div><div class="bot"><button class="bt" onclick="vf()">Verify and sign in</button><button class="ghost" onclick="OB.s=3;ob()">Change number</button>
 <button class="ghost" onclick="resendOtp()">Didn't get the code? Resend</button></div></div>`,
 ()=>{const E=!!(S.pf&&S.user),r=REG[OB.r]||REG[0],em=(S.user&&S.user.email)||OB.em||'';
-return `<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div>
+return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div>
 <h1>${E?'Edit profile':'Set up your profile'}</h1><p class="mu">${E?'Update your details below. Changes save to your account and sync to the cloud.':'Tell us a little about yourself to finish setting up FinSab.'}</p>
 <div class="stepbar"><i class="on"></i><i class="on"></i><i class="on"></i></div>
 <div class="avwrap"><div class="av" id="av" onclick="document.getElementById('pfphoto').click()" title="Change profile photo">${OB.photo?`<img src="${OB.photo}" alt="Profile photo">`:ini(OB.n||'F')}</div>
 <input id="pfphoto" type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)">
-<button class="ghost" style="width:auto;padding:4px 10px" onclick="document.getElementById('pfphoto').click()">${OB.photo?'Change photo':'Add profile photo'}</button>${OB.photo?'<button class="ghost" style="width:auto;padding:4px 10px;color:var(--exp)" onclick="OB.photo=\'\';ob()">Remove photo</button>':''}</div>
+<button class="ghost" style="width:auto;padding:4px 10px" onclick="document.getElementById('pfphoto').click()">${OB.photo?'Change photo':'Add profile photo'}</button><br><small class="mu">Uses your phone's photo picker — no photo permission needed.</small>${OB.photo?'<button class="ghost" style="width:auto;padding:4px 10px;color:var(--exp)" onclick="OB.photo=\'\';ob()">Remove photo</button>':''}</div>
 <h6 style="margin-left:0">YOUR DETAILS</h6>
 <div class="fld"><label for="cn">Full name</label><input id="cn" class="in" autocomplete="name" placeholder="e.g. Aniruddh Saxena" value="${esc(OB.n||'')}"><p class="err" id="e-cn"></p></div>
 <div class="fld"><label for="ccountry">Country</label><select id="ccountry" class="in" onchange="OB.r=+this.value;OB.c=REG[OB.r][4];OB.cur=REG[OB.r][3];keepEdit();ob()">${REG.map((x,i)=>`<option value="${i}" ${OB.r==i?'selected':''}>${x[0]} (${x[4]})</option>`).join('')}</select></div>
 <div class="fld"><label for="cphone">Phone number</label><div class="grp ph"><select id="cdial" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="cphone" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}"></div><p class="err" id="e-cphone"></p></div>
 <h6 style="margin-left:0">SIGN-IN DETAILS</h6>
 <div class="fld"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(em)}" ${em?'disabled':''}>${em?'<small class="mu" style="margin:5px 2px 0">This is the email you sign in with.</small>':''}<p class="err" id="e-cem"></p></div>
-<div class="fld"><label for="cpw">${E?'New password (optional)':'Password'}</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="${E?'Leave blank to keep current password':'At least 6 characters'}"><p class="err" id="e-cpw"></p></div>
+${E?`<h6 style="margin-left:0">CHANGE PASSWORD</h6>
+<div class="fld"><label for="opw">Old password</label><input id="opw" class="in" type="password" autocomplete="current-password" placeholder="Your current password"><p class="err" id="e-opw"></p></div>
+<div class="fld"><label for="cpw">New password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters"><p class="err" id="e-cpw"></p></div>
+<div class="fld"><label for="cpw2">Confirm new password</label><input id="cpw2" class="in" type="password" autocomplete="new-password" placeholder="Type the new password again"><p class="err" id="e-cpw2"></p><small class="mu" style="margin:5px 2px 0">Leave all three blank to keep your current password.${S.set&&S.set.pinHash?' You will also confirm with your app PIN.':''}</small></div>`
+:`<div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters"><p class="err" id="e-cpw"></p></div>`}
 <h6 style="margin-left:0">MONEY PREFERENCES</h6>
 <div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
 <div class="fld"><label for="clang">AI reply language</label><select id="clang" class="in" onchange="OB.l=this.value">${LANG.map(l=>`<option ${OB.l==l?'selected':''}>${l}</option>`).join('')}</select></div>
-<div class="bot"><button class="bt" id="epbtn" onclick="saveProfileEdit()">${E?'Save changes':'Get started'}</button>${E?'<button class="ghost" onclick="obx();render()">Cancel</button>':''}</div></div>`}];
+<div class="bot"><button class="bt" id="epbtn" onclick="saveProfileEdit()">${E?'Save changes':'Get started'}</button>${E?'<button class="ghost" onclick="obx();render()">Cancel</button>':''}</div></div>`},
+()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Forgot password</h1><p class="mu">Enter the email you signed up with and we will send you a link to set a new password.</p>
+${OB.fpSent?`<div class="autonote"><span style="font-size:20px">📧</span><div><b>Reset link sent</b><br>We sent a password reset link to <b>${esc(OB.em)}</b>. Open the email and tap the link to choose a new password.</div></div>
+<div class="fpnote"><span style="font-size:20px">🗂️</span><div><b>Didn't get it?</b><br>If you don't receive the email within <b>1 minute</b>, check your <b>Spam</b> or <b>Junk</b> folder. If it landed in Spam, the link may not be clickable there — first mark it <b>“Not spam”</b>, then open it from your inbox and tap the link.</div></div>`:
+`<div class="fld" style="margin-top:14px"><label for="fpem">Email address</label><input id="fpem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}" onkeydown="if(event.key=='Enter')sendReset()"><p class="err" id="e-fpem"></p></div>
+<div class="fpnote"><span style="font-size:20px">🗂️</span><div>If you don't receive the email within <b>1 minute</b>, check your <b>Spam</b> or <b>Junk</b> folder. Links inside Spam may not be clickable until you mark the email <b>“Not spam”</b>.</div></div>`}
+<div class="bot">${OB.fpSent?'<button class="bt" onclick="sendReset(true)">Resend email</button>':'<button class="bt" id="fpbtn" onclick="sendReset()">Send reset link</button>'}
+<button class="ghost" onclick="OB.s=2;OB.fpSent=false;ob()">Back to sign in</button></div></div>`];
 
 
 function ob(){const P=S.pf;if(!OB){const dial=P&&REG[P.r]?REG[P.r][4]:'+91';let pn=P?String(P.phone||''):'';
@@ -457,23 +503,42 @@ processPhoto(f,d=>{S.pf={...(S.pf||{}),photo:d};save();
 if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);render();toast('Profile photo updated ✅')})}
 async function saveProfileEdit(){if(OB.b)return;
 const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),
-em=($('#cem').value||'').trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
+em=($('#cem').value||'').trim().toLowerCase(),r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
+const opw=($('#opw')||{}).value||'',pw=($('#cpw')||{}).value||'',pw2=($('#cpw2')||{}).value||'';
+const pwChange=!!(opw||pw||pw2);
 let ok=true;
 ok=ferr('cn',n.length<2?'Please enter your full name':'')&&ok;
 ok=ferr('cphone',ph&&ph.length<7?'Enter a valid phone number':'')&&ok;
 ok=ferr('cem',em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Enter a valid email address':'')&&ok;
-ok=ferr('cpw',pw&&pw.length<6?'Password must be at least 6 characters':'')&&ok;
+if(pwChange){
+ok=ferr('opw',!opw?'Enter your old password':'')&&ok;
+ok=ferr('cpw',pw.length<6?'New password must be at least 6 characters':pw===opw?'New password must be different from the old one':'')&&ok;
+ok=ferr('cpw2',pw2!==pw?'Passwords do not match':'')&&ok}
 if(!ok)return toast('Please fix the highlighted fields');
-OB.n=n;OB.c=dial;OB.pn=ph;OB.b=1;
+OB.n=n;OB.c=dial;OB.pn=ph;
+const data={n,dial,ph,em,r,cur,opw,pw,pwChange};
+if(pwChange&&S.set&&S.set.pinHash){/* confirm with app PIN before completing */
+  window._pwPending=data;
+  showModal('🔒 Confirm with your PIN','Enter your 4-digit app PIN to confirm the password change.'+
+  '<input id="pwcpin" class="in" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" style="margin-top:12px;text-align:center;letter-spacing:.4em" oninput="if(this.value.length==4)pinConfirmPw()">'+
+  '<p class="err" id="pwcpinerr" style="display:none;text-align:center">Wrong PIN</p>',
+  'Confirm','pinConfirmPw()');
+  setTimeout(()=>{const e=$('#pwcpin');e&&e.focus({preventScroll:true})},80);return}
+doSaveProfile(data)}
+async function pinConfirmPw(){const v=($('#pwcpin')||{}).value||'';
+if(v.length<4)return toast('Enter your 4-digit PIN');
+if(await verifyPin(v)){closeModal();const d=window._pwPending;window._pwPending=null;if(d)doSaveProfile(d)}
+else{const e=$('#pwcpinerr');if(e)e.style.display='block';const i=$('#pwcpin');if(i)i.value=''}}
+async function doSaveProfile(d){if(OB.b)return;OB.b=1;
 const btn=$('#epbtn');if(btn){btn.disabled=true;btn.textContent='Saving…'}
-const curReg=REG.find(x=>x[3]==cur)||r;
-S.pf={...(S.pf||{}),name:n,r:OB.r,country:r[0],phone:ph?dial+ph:(S.pf&&S.pf.phone)||'',
-cur:curReg[1],loc:curReg[2],code:cur,lang:OB.l||'English',photo:OB.photo||''};
+const curReg=REG.find(x=>x[3]==d.cur)||d.r;
+S.pf={...(S.pf||{}),name:d.n,r:OB.r,country:d.r[0],phone:d.ph?d.dial+d.ph:(S.pf&&S.pf.phone)||'',
+cur:curReg[1],loc:curReg[2],code:d.cur,lang:OB.l||'English',photo:OB.photo||''};
 save();
 let pwMsg='';
-if(pw&&window.Cloud&&Cloud.changePassword){
-  try{await Cloud.changePassword(pw);pwMsg=' Password updated.'}
-  catch(e){pwMsg=' Password not changed — sign in again and retry.'}}
+if(d.pwChange&&window.Cloud&&Cloud.changePassword){
+  try{await Cloud.changePassword(d.opw,d.pw);pwMsg=' Password updated ✅'}
+  catch(e){pwMsg=' Password not changed: '+erm(e)}}
 if(window.Cloud&&Cloud.saveProfile){try{await Cloud.saveProfile(S.pf)}catch(e){}}
 OB.b=0;pfStore(S.user&&S.user.uid);obx();render();toast('Profile saved ✅'+pwMsg)}
 async function createAccount(){if(OB.b)return;
@@ -491,7 +556,7 @@ S.pf={name:n,r:OB.r,country:r[0],phone:dial+ph,cur:curReg[1],loc:curReg[2],code:
 S.set.autoSms=!!($('#csms')&&$('#csms').checked);
 try{const u=await Cloud.emailRegister(em,pw);S.user=u;save();
 if(window.Cloud&&Cloud.saveProfile)await Cloud.saveProfile(S.pf);
-OB.b=0;obx();render();toast('Welcome to FinSab, '+n.split(' ')[0]+' 🎉');
+OB.b=0;obx();render();toast('Welcome to FinSab, '+n.split(' ')[0]+' 🎉');maybeGuide();
 if(S.set.autoSms){Cloud.autoSetEnabled(true);const r=await Cloud.autoStart();if(r.native)setTimeout(()=>toast('⚡ Auto-add is on — when a bank SMS comes, tap Allow on Google\'s prompt and the expense adds itself'),600)}
 Cloud.notifyPermission().then(ok=>{S.set.notif=ok;saveSet()})}
 catch(e){OB.b=0;if(btn){btn.disabled=false;btn.textContent='Create account'}toast(erm(e))}}
@@ -501,14 +566,20 @@ const main=document.querySelector('#ob .bt');if(main)main.textContent=register?'
 try{const u=register?await Cloud.emailRegister(em,pw):await Cloud.emailSignIn(em,pw);await fin(u)}
 catch(e){toast(erm(e));btns.forEach(b=>b.disabled=false);if(main)main.textContent='Sign in'}
 if(OB)OB.b=0}
-async function forgotPw(){const em=(($('#em')||{}).value||'').trim();if(!em||!em.includes('@'))return toast('Enter your email address first');
-try{await Cloud.emailReset(em);toast('📧 Password reset link sent to your email')}catch(e){toast(erm(e))}}
+function forgotPw(){const em=(($('#em')||{}).value||'').trim();if(em)OB.em=em;OB.fpSent=false;OB.s=6;ob();
+setTimeout(()=>{const e=$('#fpem');e&&e.focus({preventScroll:true})},80)}
+async function sendReset(resend){if(OB.b)return;
+const em=(resend?OB.em:($('#fpem')||{}).value||'').trim().toLowerCase();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ferr('fpem','Enter a valid email address');return toast('Enter a valid email address')}
+OB.em=em;OB.b=1;const btn=$('#fpbtn');if(btn){btn.disabled=true;btn.textContent='Sending…'}
+try{await Cloud.emailReset(em);OB.b=0;OB.fpSent=true;ob();toast('📧 Reset link sent — check your inbox (and Spam/Junk)')}
+catch(e){OB.b=0;if(btn){btn.disabled=false;btn.textContent='Send reset link'}toast(erm(e))}}
 
 async function au(m){toast('Use Phone or Email to sign in')}
 function sendOtp(){const c=$('#cc').value,n=$('#pn').value.replace(/\D/g,'');if(n.length<7||n.length>12)return toast('Enter a valid phone number');if(OB.b)return;OB.b=1;OB.c=c;OB.pn=n;toast('Sending your code…');
 Cloud.sendCode(c+n).then(async r=>{OB.b=0;
 if(r&&r.auto){try{await fin(await Cloud.verify('',c+' '+n))}catch(e){toast(erm(e))}return}
-OB.s=3;ob();setTimeout(()=>{const e=$('#otp');e&&e.focus({preventScroll:true})},80)}).catch(e=>{OB.b=0;toast(erm(e))})}
+OB.s=4;ob();setTimeout(()=>{const e=$('#otp');e&&e.focus({preventScroll:true})},80)}).catch(e=>{OB.b=0;toast(erm(e))})}
 function resendOtp(){if(OB.b)return;OB.b=1;toast('Resending your code…');
 Cloud.sendCode(OB.c+OB.pn).then(async r=>{OB.b=0;toast('A new code has been sent');
 if(r&&r.auto){try{await fin(await Cloud.verify('',OB.c+' '+OB.pn))}catch(e){toast(erm(e))}}}).catch(e=>{OB.b=0;toast(erm(e))})}
@@ -528,7 +599,7 @@ if(!S.pf&&u&&u.m=='Email'&&u.email){const base=u.email.split('@')[0].replace(/[.
   const nm=base?base.replace(/\b\w/g,c=>c.toUpperCase()):'FinSab user';
   S.pf={name:nm,r:0,country:'India',phone:'',cur:'₹',loc:'en-IN',code:'INR',lang:'English'}}
 if(S.pf){pfStore(uid2);save();if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);
-  obx();render();toast('Welcome back, '+S.pf.name.split(' ')[0]+'! Your data is back 🎉')}
+  obx();render();toast('Welcome back, '+S.pf.name.split(' ')[0]+'! Your data is back 🎉');maybeGuide()}
 else{/* genuinely new phone user with no name anywhere */
   OB.n=(u&&u.name)||'';OB.s=5;ob()}}
 function sel(k,v,e){OB[k]=v;e.parentNode.querySelectorAll('i').forEach(x=>x.remove());e.insertAdjacentHTML('beforeend','<i>✓</i>')}
@@ -564,7 +635,7 @@ return (at&&left?'<div class="lobanner">⏳ <b>Logout scheduled</b> — you will
  '<div class="lr" onclick="document.getElementById(\'impf\').click()"><span>📥 Import data (Excel / CSV)</span><i>›</i></div>'+
 '<div class="lr" onclick="reportPdf()"><span>📄 Monthly report (PDF)</span><i>›</i></div>'+
 '</div><input id="impf" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="impFile(this)">'+
-vSettings()+'<h6>SECURITY</h6><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'⏳ Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div><p class="mu" style="text-align:center;margin:18px 0">FinSab v1.2 · by The Artful Developers</p>'}
+vSettings()+'<h6>SECURITY</h6><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'⏳ Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div><p class="mu" style="text-align:center;margin:18px 0">FinSab v1.3 · by The Artful Developers</p>'}
 function initUI(){const P={tx:'M4 6h16M4 12h16M4 18h10',cal:'M3 8a3 3 0 013-3h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M8 3v4M16 3v4',st:'M12 3a9 9 0 109 9h-9z',bd:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',ac:'M3 9a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M16 15h2',ai:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'};
 document.querySelectorAll('nav button').forEach(b=>b.querySelector('span').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[b.dataset.t]}"/></svg>`);
 const nav=document.querySelector('nav'),gl=document.createElement('i');gl.className='gl';nav.prepend(gl);
@@ -777,16 +848,22 @@ await Cloud.reportPdf(data,{name:S.pf?S.pf.name:'',cur:CU()});toast('Report read
 catch(e){toast('Could not create the report')}}
 
 /* ---- Biometric / PIN lock ---- */
-const pinHash=async pin=>{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('finsab:'+pin));
+const pinHash=async(pin,salt)=>{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('finsab:'+(salt||'')+':'+pin));
 return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')};
-async function bioToggle(){if(S.set.bio){S.set.bio=false;S.set.pinHash='';save();render();toast('App lock off');return}
+const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function verifyPin(pin){if(!S.set||!S.set.pinHash)return false;
+if(S.set.pinSalt)return await pinHash(pin,S.set.pinSalt)===S.set.pinHash;
+/* legacy unsalted hash from older versions */
+const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('finsab:'+pin));
+return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')===S.set.pinHash}
+async function bioToggle(){if(S.set.bio){S.set.bio=false;S.set.pinHash='';S.set.pinSalt='';save();render();toast('App lock off');return}
 const avail=await Cloud.biometricAvailable();
 showModal('🔒 App lock',(avail?'Unlock FinSab with fingerprint or face, with a PIN as backup.':'Set a 4-digit PIN to lock FinSab.')+
 '<input id="pinset" class="in" type="password" inputmode="numeric" maxlength="4" placeholder="Set a 4-digit PIN" style="margin-top:12px;text-align:center;letter-spacing:.4em">',
 'Turn on app lock','bioEnable()')}
 async function bioEnable(){const pin=($('#pinset')||{}).value||'';
 if(!/^\d{4}$/.test(pin))return toast('Enter a 4-digit PIN');
-S.set.pinHash=await pinHash(pin);S.set.bio=true;closeModal();save();render();toast('App lock on 🔒')}
+S.set.pinSalt=newSalt();S.set.pinHash=await pinHash(pin,S.set.pinSalt);S.set.bio=true;closeModal();save();render();toast('App lock on 🔒 Your PIN is saved to your account')}
 let lockShown=false,bgAt=0;
 function showLock(){if(lockShown||!S.set.bio||!S.user)return;lockShown=true;
 const d=document.createElement('div');d.className='lockov';d.id='lockov';
@@ -799,7 +876,7 @@ document.body.appendChild(d);tryBio()}
 async function tryBio(){try{await Cloud.biometricAuth();unlock()}
 catch(e){/* PIN fallback stays visible */}}
 async function tryPin(){const v=$('#pinent').value;
-if(await pinHash(v)===S.set.pinHash)unlock();
+if(await verifyPin(v))unlock();
 else{const e=$('#pinerr');if(e)e.style.display='block';$('#pinent').value=''}}
 function unlock(){lockShown=false;const d=$('#lockov');if(d)d.remove()}
 document.addEventListener('visibilitychange',()=>{
@@ -807,13 +884,42 @@ if(document.hidden)bgAt=Date.now();
 else{if(bgAt&&Date.now()-bgAt>60000)showLock();postRecurring();autoScan();
 if(S.set.autoSms&&window.Cloud)Cloud.autoStart()}});
 
+
+/* ---- New-user guide tour (once per account, replayable) ---- */
+const GUIDE=[
+['👋','Welcome to FinSab','Your money, beautifully organised. This quick tour shows where everything lives — tap Next, or Skip anytime.','You are here'],
+['⚡','Expenses add themselves','No permission needed. When a bank/UPI transaction SMS arrives, Google shows a small prompt — tap Allow once and the expense is added automatically. Your personal messages are never read or uploaded. You can also share a bank message to FinSab, or paste it in Transactions.','Account → Settings'],
+['🧾','Scan a receipt','Tap Scan receipt and pick a photo of your bill — amount, date and shop are read for you. Photos open through your phone\'s picker, so FinSab never asks for photo permission.','Transactions tab'],
+['🏦','Wallets','Cash, Bank, Card, UPI — keep every account in one place and see your real net balance. Tap a wallet to rename it or set its opening balance.','Wallets tab'],
+['🎯','Budgets that warn you','Set a monthly budget and per-category limits. FinSab alerts you at 80% and 100%, and tells you how much you can spend per day.','Budget tab'],
+['🐷','Savings goals','Saving for a phone, a trip, an emergency fund? Create a goal, add money as you save, and watch the progress bar fill up.','Budget tab'],
+['🔁','Recurring entries','Rent, recharge, subscriptions, salary — set them once and they add themselves on the right day, every time.','Budget tab'],
+['✨','AI insights','FinSab studies your real entries and tells you what changed: top spending, unusual expenses, month-end forecast and your savings rate.','AI tab'],
+['🔒','App lock & PIN','Turn on fingerprint/face unlock with a 4-digit PIN backup. Your PIN is saved securely to your account, so signing in again never asks you to set a new one.','Account → Settings'],
+['📗','Excel, reports & widget','Export or import Excel, download a monthly PDF report, and add the FinSab widget to your home screen to see today\'s spend at a glance.','Account → Data']];
+let gdStep=0,gdReplay=false;
+function showGuide(replay){gdStep=0;gdReplay=!!replay;const g=$('#guide');g.style.display='block';gdRender()}
+function gdRender(){const[ic,t,d,w]=GUIDE[gdStep],last=gdStep===GUIDE.length-1;
+$('#guide').innerHTML=`<div class="gdx"><div class="brand" style="margin-bottom:18px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div>
+<div class="gdcard" key="${gdStep}"><div class="gdic">${ic}</div><h2>${t}</h2><p>${d}</p><span class="gdwhere">📍 ${w}</span></div>
+<div class="gddots">${GUIDE.map((_,i)=>`<i class="${i===gdStep?'on':''}"></i>`).join('')}</div>
+<div class="gdbot"><button class="bt" onclick="gdNext()">${last?'🎉 Start using FinSab':'Next →'}</button>
+<button class="ghost" onclick="gdDone()">${last?'Close':'Skip guide'}</button></div></div>`;
+$('#guide').scrollTop=0}
+function gdNext(){if(gdStep<GUIDE.length-1){gdStep++;gdRender()}else gdDone()}
+function gdDone(){$('#guide').style.display='none';$('#guide').innerHTML='';
+if(!S.set.guideSeen){S.set.guideSeen=true;save()}
+if(gdReplay)toast('Guide finished 🧭 Replay it anytime from Account settings')}
+function maybeGuide(){if(S.user&&S.pf&&!S.set.guideSeen)setTimeout(()=>showGuide(false),700)}
+
 /* ---- Settings + AI insights UI ---- */
 const vSettings=()=>'<h6>SETTINGS</h6><div class="grp">'+
 toggleRow('⚡','Automatic expense tracking','No permission needed. When a bank/UPI transaction SMS arrives, tap Allow on Google\'s prompt and it adds itself. Personal messages are never read.','autoSms','autoSmsToggle()')+
 `<div class="lr"><span>📋 Paste transaction message<small class="mu" style="display:block">Paste a bank SMS or share one to FinSab to add it instantly</small></span><button class="bt" style="width:auto;padding:8px 16px" onclick="pasteSheet()">Paste</button></div>`+
 toggleRow('🔔','Notifications','Budget alerts and daily reminders','notif','notifToggle()')+
 `<div class="lr"><span>⏰ Daily reminder time</span><input type="time" class="in sm" style="width:120px" value="${S.set.reminder||'20:00'}" onchange="S.set.reminder=this.value;saveSet()"></div>`+
-toggleRow('🔒','App lock','Fingerprint / face with PIN backup','bio','bioToggle()')+
+toggleRow('🔒','App lock','Fingerprint / face with PIN backup. Your PIN is saved to your account, so it works after signing in again.','bio','bioToggle()')+
+`<div class="lr" onclick="showGuide(true)"><span>🧭 App guide<small class="mu" style="display:block">Replay the tour of goals, recurring, AI and more</small></span><i>›</i></div>`+
 '</div>';
 const vInsights=()=>{const L=FL();if(!L)return ins();
 const list=L.insights(S.tx,ym(),S.tb,R);
@@ -838,6 +944,8 @@ setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_
 render();initUI();initFeatures();if(!S.pf||!S.user)ob();
 /* Shared state bridge for module scripts (cloud.js) – do not remove */
 window.ob = typeof ob === 'function' ? ob : window.ob;
+window.gdDone = typeof gdDone === 'function' ? gdDone : window.gdDone;
+window.showGuide = typeof showGuide === 'function' ? showGuide : window.showGuide;
 window.obx = typeof obx === 'function' ? obx : window.obx;
 window.cl = typeof cl === 'function' ? cl : window.cl;
 window.go = typeof go === 'function' ? go : window.go;

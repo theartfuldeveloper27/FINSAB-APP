@@ -32,7 +32,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import cfg from './firebase-config.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
-import { updateProfile, updatePassword } from 'firebase/auth';
+import { updateProfile, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import * as FinLogic from './logic.js';
@@ -179,6 +179,17 @@ async function pullCloud() {
   });
   if (profSnap.exists()) {
     const p = profSnap.data();
+    // Returning user: restore app-lock PIN + guide flag from the cloud even
+    // if local timestamps tie, so they are never asked to set a new PIN.
+    if (p.settings) {
+      S.set = S.set || {};
+      if (p.settings.pinHash && !S.set.pinHash) {
+        S.set.pinHash = p.settings.pinHash;
+        S.set.pinSalt = p.settings.pinSalt || '';
+        S.set.bio = !!p.settings.bio;
+      }
+      if (p.settings.guideSeen) S.set.guideSeen = true;
+    }
     if ((p.updatedAt || 0) > (S.pfUpdatedAt || 0) || (!S.pf && p.profile)) {
       if (p.profile) S.pf = { ...(S.pf || {}), ...p.profile };
       if (p.bud) S.bud = p.bud;
@@ -235,7 +246,7 @@ async function pushCloud() {
     S.pfUpdatedAt = Math.max(now, (S.pfUpdatedAt || 0) + 1);
     jobs.push(setDoc(doc(db, 'users', uid), {
       profile: S.pf || null, bud: S.bud || {}, tb: S.tb || 0, cats: S.cats || null,
-      settings: S.set ? { ...S.set, pinHash: undefined } : null,
+      settings: S.set ? { ...S.set } : null, // includes salted PIN hash + guideSeen so returning users keep their PIN
       email: (auth.currentUser && auth.currentUser.email) || null,
       phone: (auth.currentUser && auth.currentUser.phoneNumber) || null,
       updatedAt: S.pfUpdatedAt
@@ -359,10 +370,24 @@ const Cloud = {
     return { m: 'Email', email: cred.user.email, uid: cred.user.uid, name: cred.user.displayName || '' };
   },
 
-  async changePassword(password) {
+  async changePassword(oldPassword, newPassword) {
     requireAuth();
-    if (!auth.currentUser) throw new Error('Sign in again to change your password');
-    await updatePassword(auth.currentUser, password);
+    const u = auth.currentUser;
+    if (!u) throw new Error('Sign in again to change your password');
+    if (!u.email) throw new Error('Password change needs an email account. You signed in with your phone number.');
+    // Reauthenticate with the old password first (Firebase requirement and
+    // proof it is really the account owner), then set the new password.
+    const cred = EmailAuthProvider.credential(u.email, oldPassword);
+    try {
+      await reauthenticateWithCredential(u, cred);
+    } catch (e) {
+      const c = String((e && (e.code || e.message)) || '');
+      if (/wrong-password|invalid-credential|INVALID_LOGIN_CREDENTIALS/i.test(c)) {
+        throw new Error('Old password is incorrect');
+      }
+      throw e;
+    }
+    await updatePassword(u, newPassword);
   },
 
   async emailReset(email) {
@@ -604,7 +629,7 @@ const Cloud = {
       const q = JSON.parse(localStorage.getItem('finsabErrors') || '[]');
       q.push({ message: String(message || '').slice(0, 300),
                stack: String(stack || '').slice(0, 1200),
-               version: '1.2.0', at: Date.now(),
+               version: '1.3.0', at: Date.now(),
                ua: (navigator.userAgent || '').slice(0, 120) });
       localStorage.setItem('finsabErrors', JSON.stringify(q.slice(-30)));
     } catch (_) {}
@@ -664,13 +689,18 @@ if (nat) {
   StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
 
   App.addListener('backButton', () => {
+    const gd = document.getElementById('guide');
+    if (gd && gd.style.display === 'block' && typeof window.gdDone === 'function') {
+      window.gdDone();
+      return;
+    }
     const o = document.getElementById('ob');
     if (o && o.style.display === 'block') {
       const OB = window.OB;
       if (OB && (OB.s === 1 || OB.s === 2)) {
         OB.s = 0;
         window.ob();
-      } else if (OB && OB.s === 3) {
+      } else if (OB && (OB.s === 3 || OB.s === 6)) {
         OB.s = 2;
         window.ob();
       } else if (OB && OB.s === 4) {
