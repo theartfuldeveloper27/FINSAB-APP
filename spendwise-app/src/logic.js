@@ -1,5 +1,5 @@
 /**
- * FinSab pure logic: transaction notification parsing, recurring due dates,
+ * FinSab pure logic: transaction message parsing, recurring due dates,
  * local AI insights, receipt text parsing, monthly report data.
  * No DOM / no Firebase here so it can be unit-tested in Node.
  */
@@ -11,7 +11,7 @@ export const hashStr = (s) => {
   return h.toString(36);
 };
 
-/* -------- Transaction parsing: bank/UPI notifications (and SMS text) -------- */
+/* -------- Transaction parsing: bank/UPI SMS & shared/pasted text -------- */
 
 const TXN_HINT = /(debited|credited|debit|credit|spent|paid|payment|purchase|withdrawn|deposited|received|sent|refund|upi|imps|neft|rtgs|txn|transaction|a\/c|acct|account|card|bal(?:ance)?\b|avl)/i;
 const OTP_HINT = /\b(otp|one[- ]time password|verification code|do not share|never share)\b/i;
@@ -41,7 +41,8 @@ export function categorize(text, type) {
 }
 
 /**
- * Parse one transaction notification/SMS text. Returns null when it is not a completed transaction
+ * Parse one transaction message text (SMS via Google's consent prompt,
+ * shared text, or pasted text). Returns null when it is not a completed transaction
  * (OTP, promo, balance-only, failed/declined). Otherwise:
  * {a, t:'e'|'i', c, n, acHint, date:'YYYY-MM-DD', hash}
  */
@@ -110,7 +111,7 @@ export function parseSms(body, sender, ts) {
     n: note.slice(0, 60),
     acHint,
     date,
-    hash: hashStr([sender || '', date, amount, type, text.slice(0, 80)].join('|')),
+    hash: hashStr([date, amount, type, text.slice(0, 80)].join('|')),
   };
 }
 
@@ -264,5 +265,6 @@ export function reportData(tx, ym, tb, accBal) {
            entries: cur.length, wallets: accBal || [] };
 }
 
-/** Notification text uses the same parser as bank SMS text. */
+/** Shared/pasted/notification text uses the same parser as bank SMS text. */
 export const parseNotification = parseSms;
+export const parseSharedText = parseSms;

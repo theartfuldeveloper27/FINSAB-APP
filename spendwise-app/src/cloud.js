@@ -38,7 +38,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import * as FinLogic from './logic.js';
 
 window.FinLogic = FinLogic;
-const FinNotif = registerPlugin('FinNotif');
+const FinAuto = registerPlugin('FinAuto');
 const FinNative = registerPlugin('FinNative');
 
 const isPlaceholder =
@@ -472,24 +472,25 @@ const Cloud = {
   /* ---- FinSab native features ---- */
   isNative() { return nat; },
 
-  async notifCheck() {
-    if (!nat) return { granted: false, native: false };
-    try { const r = await FinNotif.checkAccess(); return { granted: !!r.granted, native: true }; }
-    catch (_) { return { granted: false, native: true }; }
+  /* Permission-free auto-add: SMS User Consent (Google prompt per
+     message) + share intent. No SMS/notification-access permission. */
+  async autoStart() {
+    if (!nat) return { native: false };
+    try { await FinAuto.startSmsConsent(); return { native: true }; }
+    catch (_) { return { native: true }; }
   },
-  async notifOpenSettings() {
-    if (!nat) return { granted: false, native: false };
-    try { const r = await FinNotif.openAccessSettings(); return { granted: !!r.granted, native: true }; }
-    catch (_) { return { granted: false, native: true }; }
+  async autoSetEnabled(enabled) {
+    if (!nat) return;
+    try { await FinAuto.setEnabled({ enabled: !!enabled }); } catch (_) {}
   },
-  async notifDrain() {
+  async autoDrain() {
     if (!nat) return [];
-    try { const r = await FinNotif.drainQueue(); return r.messages || []; }
+    try { const r = await FinAuto.drainQueue(); return r.messages || []; }
     catch (_) { return []; }
   },
-  async notifListen(cb) {
+  async autoListen(cb) {
     if (!nat) return;
-    try { await FinNotif.addListener('notifReceived', cb); } catch (_) {}
+    try { await FinAuto.addListener('autoMessage', cb); } catch (_) {}
   },
 
   async notifyPermission() {

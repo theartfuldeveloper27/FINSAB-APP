@@ -1,5 +1,5 @@
 // Node unit tests for FinSab pure logic. Run: node scripts/test-logic.mjs
-import { parseSms, parseNotification, dueOccurrences, insights, parseReceipt } from '../src/logic.js';
+import { parseSms, parseNotification, parseSharedText, dueOccurrences, insights, parseReceipt } from '../src/logic.js';
 
 let pass = 0, fail = 0;
 const eq = (name, got, want) => {
@@ -36,6 +36,19 @@ eq('notif otp rejected', parseNotification('Paytm Your OTP is 456789, do not sha
 eq('notif failed rejected', parseNotification('PhonePe Payment of ₹300 failed. Please retry', 'PhonePe', T), null);
 eq('chat rejected', parseNotification('WhatsApp Rahul: I paid ₹500 for lunch, send your share', 'WhatsApp', T) === null ||
    parseNotification('WhatsApp Rahul: lunch tomorrow?', 'WhatsApp', T) === null, true);
+
+// --- SMS User Consent / share / paste flow (same parser, dedupe across channels) ---
+p = parseSms('Dear Customer, Rs.1,250.00 debited from A/c XX4321 on 26-12-26 to AMAZON PAY via UPI. Ref 436512345678. Avl Bal Rs.8,750.00 - HDFC Bank', 'Bank SMS', T);
+eq('consent sms debit', [p && p.a, p && p.t, p && p.acHint], [1250, 'e', '4321']);
+const consentHash = p && p.hash;
+p = parseSharedText('Dear Customer, Rs.1,250.00 debited from A/c XX4321 on 26-12-26 to AMAZON PAY via UPI. Ref 436512345678. Avl Bal Rs.8,750.00 - HDFC Bank', 'Shared message', T);
+eq('shared same message dedupes with consent', p && p.hash, consentHash);
+p = parseSharedText('VM-SBIINB: INR 2,000.00 credited to A/c XX9876 on 26-12-26 by UPI from RAHUL SHARMA. Bal INR 15,000', 'Shared message', T);
+eq('shared credit with sender header', [p && p.a, p && p.t], [2000, 'i']);
+p = parseSms('You paid Rs.349 to Netflix via UPI. Txn ID 123456789012', 'Pasted message', T);
+eq('pasted payment', [p && p.a, p && p.t, p && p.c], [349, 'e', 'Fun']);
+eq('consent otp never added', parseSms('123456 is your OTP for txn of Rs.500. Do not share', 'Bank SMS', T), null);
+eq('shared personal chat rejected', parseSharedText('Bhai kal 500 bhej dena, party hai', 'Shared message', T), null);
 
 // --- Recurring ---
 eq('monthly clamp', dueOccurrences({ start: '2026-01-31', next: '2026-01-31', freq: 'monthly' }, '2026-03-31').dates,

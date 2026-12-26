@@ -235,9 +235,16 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
   }
 })();
 
-// 7) FinSab native features: notification auto-add, biometric, OCR, home widget.
-// Templates live in scripts/native/ and are injected into the generated
-// android/ project on every CI build.
+// 7) FinSab native features: permission-free auto-add (SMS User Consent +
+// share intent), biometric, OCR, home widget. Templates live in
+// scripts/native/ and are injected into the generated android/ project
+// on every CI build.
+//
+// IMPORTANT: no SMS / notification-access / accessibility permission may
+// ever be declared here — Google's enhanced fraud protection in India
+// hard-blocks sideloaded apps that request them (Play Protect
+// "App blocked"). Auto-add uses the SMS User Consent API instead, which
+// needs no permission: Google shows its own prompt per message.
 (function finsabNative() {
   const srcDir = path.join(root, 'scripts', 'native');
   const javaDir = path.join(android, 'app', 'src', 'main', 'java', 'finsab', 'app');
@@ -246,65 +253,96 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
     console.warn('WARNING: native templates or java dir missing — skipping FinSab native features');
     return;
   }
-  for (const f of ['FinNotifPlugin.java', 'FinNotifListener.java', 'FinNativePlugin.java', 'FinWidgetProvider.java']) {
+  for (const f of ['FinAutoPlugin.java', 'FinSmsConsentReceiver.java',
+                   'FinSmsConsentActivity.java', 'FinNativePlugin.java',
+                   'FinWidgetProvider.java']) {
     fs.copyFileSync(path.join(srcDir, f), path.join(javaDir, f));
+  }
+  // Remove stale native files from previously generated projects
+  // (old SMS-permission and notification-listener builds).
+  for (const f of ['FinSmsPlugin.java', 'FinSmsReceiver.java',
+                   'FinNotifPlugin.java', 'FinNotifListener.java']) {
+    const stale = path.join(javaDir, f);
+    if (exists(stale)) fs.unlinkSync(stale);
   }
   fs.mkdirSync(path.join(res, 'layout'), { recursive: true });
   fs.mkdirSync(path.join(res, 'xml'), { recursive: true });
   fs.copyFileSync(path.join(srcDir, 'finsab_widget.xml'), path.join(res, 'layout', 'finsab_widget.xml'));
   fs.copyFileSync(path.join(srcDir, 'finsab_widget_info.xml'), path.join(res, 'xml', 'finsab_widget_info.xml'));
 
-  // MainActivity: register custom plugins
+  // MainActivity: register custom plugins (migrate old registrations)
   const main = path.join(javaDir, 'MainActivity.java');
   if (exists(main)) {
     let s = read(main);
-    if (s.includes('FinSmsPlugin')) {
-      write(main, s.replace('registerPlugin(FinSmsPlugin.class);', 'registerPlugin(FinNotifPlugin.class);'));
-    } else if (!s.includes('FinNotifPlugin')) {
+    s = s.replace(/registerPlugin\(Fin(Sms|Notif)Plugin\.class\);/g,
+                  'registerPlugin(FinAutoPlugin.class);');
+    // Dedupe if migration produced two FinAutoPlugin registrations
+    let seen = false;
+    s = s.replace(/registerPlugin\(FinAutoPlugin\.class\);/g, (m) => {
+      if (seen) return '';
+      seen = true;
+      return m;
+    });
+    if (!s.includes('FinAutoPlugin')) {
       s = s.replace(/public class MainActivity extends BridgeActivity \{\}/,
 `public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(android.os.Bundle savedInstanceState) {
-        registerPlugin(FinNotifPlugin.class);
+        registerPlugin(FinAutoPlugin.class);
         registerPlugin(FinNativePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }`);
-      write(main, s);
     }
-  }
-  // Remove stale SMS native files from previously generated projects
-  for (const f of ['FinSmsPlugin.java', 'FinSmsReceiver.java']) {
-    const stale = path.join(javaDir, f);
-    if (exists(stale)) fs.unlinkSync(stale);
+    write(main, s);
   }
 
-  // AndroidManifest: biometric/notification permissions, notification listener, widget
+  // AndroidManifest: strip sensitive permissions/services, add consent
+  // receiver/activity, share intent, widget. Only normal permissions:
+  // INTERNET (Capacitor), USE_BIOMETRIC, POST_NOTIFICATIONS (+ VIBRATE /
+  // RECEIVE_BOOT_COMPLETED / WAKE_LOCK merged from LocalNotifications).
+  // Receipt/profile photos use the system photo picker / file input,
+  // so no CAMERA permission either.
   const manifest = path.join(android, 'app', 'src', 'main', 'AndroidManifest.xml');
   if (exists(manifest)) {
     let s = read(manifest);
+    // Migration: remove anything Play Protect's enhanced fraud
+    // protection blocks in sideloaded apps, plus other sensitive asks.
+    s = s.replace(/\s*<uses-permission android:name="android\.permission\.(READ_SMS|RECEIVE_SMS|SEND_SMS|BIND_NOTIFICATION_LISTENER_SERVICE|BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|CAMERA|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES)"[^>]*\/>/g, '');
+    s = s.replace(/\s*<service\s+android:name="\.FinNotifListener"[\s\S]*?<\/service>/, '');
+    s = s.replace(/\s*<receiver\s+android:name="\.FinSmsReceiver"[\s\S]*?<\/receiver>/, '');
     const perms = [
       'android.permission.USE_BIOMETRIC',
       'android.permission.POST_NOTIFICATIONS',
     ];
-    // Migration: Play Protect blocks sideloaded SMS apps — strip SMS access.
-    s = s.replace(/\s*<uses-permission android:name="android\.permission\.(READ_SMS|RECEIVE_SMS)" \/>/g, '');
-    s = s.replace(/\s*<receiver\s+android:name="\.FinSmsReceiver"[\s\S]*?<\/receiver>/, '');
     for (const p of perms) {
       if (!s.includes(p)) {
         s = s.replace('</manifest>', `    <uses-permission android:name="${p}" />\n</manifest>`);
       }
     }
-    if (!s.includes('FinNotifListener')) {
-      s = s.replace('</application>', `        <service
-            android:name=".FinNotifListener"
-            android:label="FinSab transaction alerts"
-            android:exported="false"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+    // Share intent: share a bank SMS/notification text to FinSab.
+    if (!s.includes('android.intent.action.SEND')) {
+      s = s.replace(/(<category android:name="android\.intent\.category\.LAUNCHER" \/>\s*<\/intent-filter>)/,
+        `$1\n\n            <intent-filter>\n                <action android:name="android.intent.action.SEND" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <data android:mimeType="text/plain" />\n            </intent-filter>`);
+    }
+    // SMS User Consent receiver (permission = Google's own signature
+    // permission so only Play Services can broadcast to it; this is NOT
+    // an SMS permission and needs no user grant).
+    if (!s.includes('FinSmsConsentReceiver')) {
+      s = s.replace('</application>', `        <receiver
+            android:name=".FinSmsConsentReceiver"
+            android:exported="true"
+            android:permission="com.google.android.gms.auth.api.phone.permission.SEND">
             <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
+                <action android:name="com.google.android.gms.auth.api.phone.SMS_RETRIEVED" />
             </intent-filter>
-        </service>
+        </receiver>
+        <activity
+            android:name=".FinSmsConsentActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:taskAffinity="" />
     </application>`);
     }
     if (!s.includes('FinWidgetProvider')) {
@@ -324,12 +362,13 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
     write(manifest, s);
   }
 
-  // Gradle deps: biometric + ML Kit text recognition
+  // Gradle deps: biometric + ML Kit text recognition + SMS User Consent
   if (exists(appGradleGroovy)) {
     let g = read(appGradleGroovy);
     const deps = [
       "implementation 'androidx.biometric:biometric:1.1.0'",
       "implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'",
+      "implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'",
     ];
     for (const d of deps) {
       if (!g.includes(d.split("'")[1])) {
@@ -338,5 +377,5 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
     }
     write(appGradleGroovy, g);
   }
-  console.log('FinSab native features injected (notifications, biometric, OCR, widget)');
+  console.log('FinSab native features injected (SMS consent auto-add, biometric, OCR, widget)');
 })();
