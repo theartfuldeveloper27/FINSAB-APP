@@ -38,7 +38,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import * as FinLogic from './logic.js';
 
 window.FinLogic = FinLogic;
-const FinSms = registerPlugin('FinSms');
+const FinNotif = registerPlugin('FinNotif');
 const FinNative = registerPlugin('FinNative');
 
 const isPlaceholder =
@@ -179,7 +179,7 @@ async function pullCloud() {
   });
   if (profSnap.exists()) {
     const p = profSnap.data();
-    if ((p.updatedAt || 0) > (S.pfUpdatedAt || 0)) {
+    if ((p.updatedAt || 0) > (S.pfUpdatedAt || 0) || (!S.pf && p.profile)) {
       if (p.profile) S.pf = { ...(S.pf || {}), ...p.profile };
       if (p.bud) S.bud = p.bud;
       if (typeof p.tb === 'number') S.tb = p.tb;
@@ -338,25 +338,25 @@ const Cloud = {
 
   async verify(code, ph) {
     requireAuth();
-    if (phoneAutoVerified) { phoneAutoVerified = false; return { m: 'Phone', ph: ph || '' }; }
+    if (phoneAutoVerified) { phoneAutoVerified = false; const u = auth.currentUser; return { m: 'Phone', ph: ph || '', uid: u ? u.uid : '', name: (u && u.displayName) || '' }; }
     if (!vid) throw new Error('No verification ID – request a new code');
     const c = String(code || '').replace(/\D/g, '');
     if (c.length < 6) throw new Error('Enter the 6-digit code');
-    await signInWithCredential(auth, PhoneAuthProvider.credential(vid, c));
+    const cred = await signInWithCredential(auth, PhoneAuthProvider.credential(vid, c));
     vid = '';
-    return { m: 'Phone', ph: ph || '' };
+    return { m: 'Phone', ph: ph || '', uid: cred.user.uid, name: cred.user.displayName || '' };
   },
 
   async emailSignIn(email, password) {
     requireAuth();
     const cred = await signInWithEmailAndPassword(auth, String(email).trim().toLowerCase(), password);
-    return { m: 'Email', email: cred.user.email };
+    return { m: 'Email', email: cred.user.email, uid: cred.user.uid, name: cred.user.displayName || '' };
   },
 
   async emailRegister(email, password) {
     requireAuth();
     const cred = await createUserWithEmailAndPassword(auth, String(email).trim().toLowerCase(), password);
-    return { m: 'Email', email: cred.user.email };
+    return { m: 'Email', email: cred.user.email, uid: cred.user.uid, name: cred.user.displayName || '' };
   },
 
   async changePassword(password) {
@@ -375,6 +375,11 @@ const Cloud = {
   },
 
   async start() { await startSync(); },
+
+  currentUser() {
+    const u = auth && auth.currentUser;
+    return u ? { uid: u.uid, email: u.email || '', phone: u.phoneNumber || '', name: u.displayName || '' } : null;
+  },
 
   push() {
     if (!uidNow()) { setSync('local'); return; }
@@ -467,26 +472,24 @@ const Cloud = {
   /* ---- FinSab native features ---- */
   isNative() { return nat; },
 
-  async smsCheck() {
+  async notifCheck() {
     if (!nat) return { granted: false, native: false };
-    try { const r = await FinSms.checkPermission(); return { granted: !!r.granted, native: true }; }
+    try { const r = await FinNotif.checkAccess(); return { granted: !!r.granted, native: true }; }
     catch (_) { return { granted: false, native: true }; }
   },
-  async smsRequest() {
+  async notifOpenSettings() {
     if (!nat) return { granted: false, native: false };
-    try { const r = await FinSms.requestPermission(); return { granted: !!r.granted, native: true }; }
+    try { const r = await FinNotif.openAccessSettings(); return { granted: !!r.granted, native: true }; }
     catch (_) { return { granted: false, native: true }; }
   },
-  async smsScan() {
+  async notifDrain() {
     if (!nat) return [];
-    const out = [];
-    try { const r = await FinSms.drainQueue(); (r.messages || []).forEach((m) => out.push(m)); } catch (_) {}
-    try { const r = await FinSms.scanInbox(); (r.messages || []).forEach((m) => out.push(m)); } catch (_) {}
-    return out;
+    try { const r = await FinNotif.drainQueue(); return r.messages || []; }
+    catch (_) { return []; }
   },
-  async smsListen(cb) {
+  async notifListen(cb) {
     if (!nat) return;
-    try { await FinSms.addListener('smsReceived', cb); } catch (_) {}
+    try { await FinNotif.addListener('notifReceived', cb); } catch (_) {}
   },
 
   async notifyPermission() {

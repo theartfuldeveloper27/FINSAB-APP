@@ -1,5 +1,5 @@
 /**
- * FinSab pure logic: SMS transaction parsing, recurring due dates,
+ * FinSab pure logic: transaction notification parsing, recurring due dates,
  * local AI insights, receipt text parsing, monthly report data.
  * No DOM / no Firebase here so it can be unit-tested in Node.
  */
@@ -11,9 +11,9 @@ export const hashStr = (s) => {
   return h.toString(36);
 };
 
-/* ---------------- SMS transaction parsing (Indian bank / UPI) ---------------- */
+/* -------- Transaction parsing: bank/UPI notifications (and SMS text) -------- */
 
-const TXN_HINT = /(debited|credited|debit|credit|spent|paid|payment|purchase|withdrawn|deposited|received|refund|upi|imps|neft|rtgs|txn|transaction|a\/c|acct|account|card|bal(?:ance)?\b|avl)/i;
+const TXN_HINT = /(debited|credited|debit|credit|spent|paid|payment|purchase|withdrawn|deposited|received|sent|refund|upi|imps|neft|rtgs|txn|transaction|a\/c|acct|account|card|bal(?:ance)?\b|avl)/i;
 const OTP_HINT = /\b(otp|one[- ]time password|verification code|do not share|never share)\b/i;
 const PROMO_HINT = /\b(offer|discount|cashback up to|win|won|prize|loan approved|apply now|limited period|sale ends|% off)\b/i;
 
@@ -41,7 +41,7 @@ export function categorize(text, type) {
 }
 
 /**
- * Parse one SMS. Returns null when it is not a completed transaction
+ * Parse one transaction notification/SMS text. Returns null when it is not a completed transaction
  * (OTP, promo, balance-only, failed/declined). Otherwise:
  * {a, t:'e'|'i', c, n, acHint, date:'YYYY-MM-DD', hash}
  */
@@ -65,8 +65,8 @@ export function parseSms(body, sender, ts) {
     amounts.push({ v: parseFloat(m2[1].replace(/,/g, '')), i: m2.index });
   }
 
-  const debitKw = /(debited|debit|spent|paid|payment of|purchase|withdrawn|sent|transferred to|charged)/i;
-  const creditKw = /(credited|credit|deposited|received|refund(?:ed)?|cashback|cash deposit|salary)/i;
+  const debitKw = /(debited|debit|spent|paid|payment of|payment successful|purchase|withdrawn|sent|money sent|transferred to|charged|you paid)/i;
+  const creditKw = /(credited|credit|deposited|received|money received|refund(?:ed)?|cashback|cash deposit|salary)/i;
   const hasDebit = debitKw.test(text);
   const hasCredit = creditKw.test(text);
   if (!hasDebit && !hasCredit) return null; // balance-only / info message
@@ -102,7 +102,7 @@ export function parseSms(body, sender, ts) {
   const date = isNaN(d) ? new Date().toISOString().slice(0, 10)
     : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
-  const note = merchant || (sender ? String(sender).replace(/^[A-Z]{2}-/i, '') : 'Bank SMS');
+  const note = merchant || (sender ? String(sender).replace(/^[A-Z]{2}-/i, '') : 'Bank alert');
   return {
     a: Math.round(amount * 100) / 100,
     t: type,
@@ -133,7 +133,7 @@ export function addPeriod(dateStr, freq) {
 /** Due occurrences of a recurring rule up to `today` (inclusive). */
 export function dueOccurrences(rule, today) {
   const out = [];
-  if (!rule || rule.paused) return out;
+  if (!rule || rule.paused) return { dates: out, next: rule && (rule.next || rule.start) };
   let next = rule.next || rule.start;
   let guard = 0;
   while (next && next <= today && guard++ < 370) {
@@ -263,3 +263,6 @@ export function reportData(tx, ym, tb, accBal) {
   return { ym, income, expense, net: income - expense, cats, top, tb: tb || 0,
            entries: cur.length, wallets: accBal || [] };
 }
+
+/** Notification text uses the same parser as bank SMS text. */
+export const parseNotification = parseSms;

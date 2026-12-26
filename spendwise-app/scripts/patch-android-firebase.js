@@ -235,7 +235,7 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
   }
 })();
 
-// 7) FinSab native features: SMS auto-add, biometric, OCR, home widget.
+// 7) FinSab native features: notification auto-add, biometric, OCR, home widget.
 // Templates live in scripts/native/ and are injected into the generated
 // android/ project on every CI build.
 (function finsabNative() {
@@ -246,7 +246,7 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
     console.warn('WARNING: native templates or java dir missing — skipping FinSab native features');
     return;
   }
-  for (const f of ['FinSmsPlugin.java', 'FinSmsReceiver.java', 'FinNativePlugin.java', 'FinWidgetProvider.java']) {
+  for (const f of ['FinNotifPlugin.java', 'FinNotifListener.java', 'FinNativePlugin.java', 'FinWidgetProvider.java']) {
     fs.copyFileSync(path.join(srcDir, f), path.join(javaDir, f));
   }
   fs.mkdirSync(path.join(res, 'layout'), { recursive: true });
@@ -258,12 +258,14 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
   const main = path.join(javaDir, 'MainActivity.java');
   if (exists(main)) {
     let s = read(main);
-    if (!s.includes('FinSmsPlugin')) {
+    if (s.includes('FinSmsPlugin')) {
+      write(main, s.replace('registerPlugin(FinSmsPlugin.class);', 'registerPlugin(FinNotifPlugin.class);'));
+    } else if (!s.includes('FinNotifPlugin')) {
       s = s.replace(/public class MainActivity extends BridgeActivity \{\}/,
 `public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(android.os.Bundle savedInstanceState) {
-        registerPlugin(FinSmsPlugin.class);
+        registerPlugin(FinNotifPlugin.class);
         registerPlugin(FinNativePlugin.class);
         super.onCreate(savedInstanceState);
     }
@@ -271,32 +273,42 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
       write(main, s);
     }
   }
+  // Remove stale SMS native files from previously generated projects
+  for (const f of ['FinSmsPlugin.java', 'FinSmsReceiver.java']) {
+    const stale = path.join(javaDir, f);
+    if (exists(stale)) fs.unlinkSync(stale);
+  }
 
-  // AndroidManifest: SMS + biometric permissions, SMS receiver, widget
+  // AndroidManifest: biometric/notification permissions, notification listener, widget
   const manifest = path.join(android, 'app', 'src', 'main', 'AndroidManifest.xml');
   if (exists(manifest)) {
     let s = read(manifest);
     const perms = [
-      'android.permission.READ_SMS',
-      'android.permission.RECEIVE_SMS',
       'android.permission.USE_BIOMETRIC',
       'android.permission.POST_NOTIFICATIONS',
     ];
+    // Migration: Play Protect blocks sideloaded SMS apps — strip SMS access.
+    s = s.replace(/\s*<uses-permission android:name="android\.permission\.(READ_SMS|RECEIVE_SMS)" \/>/g, '');
+    s = s.replace(/\s*<receiver\s+android:name="\.FinSmsReceiver"[\s\S]*?<\/receiver>/, '');
     for (const p of perms) {
       if (!s.includes(p)) {
         s = s.replace('</manifest>', `    <uses-permission android:name="${p}" />\n</manifest>`);
       }
     }
-    if (!s.includes('FinSmsReceiver')) {
-      s = s.replace('</application>', `        <receiver
-            android:name=".FinSmsReceiver"
-            android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter android:priority="999">
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+    if (!s.includes('FinNotifListener')) {
+      s = s.replace('</application>', `        <service
+            android:name=".FinNotifListener"
+            android:label="FinSab transaction alerts"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
-        </receiver>
-        <receiver
+        </service>
+    </application>`);
+    }
+    if (!s.includes('FinWidgetProvider')) {
+      s = s.replace('</application>', `        <receiver
             android:name=".FinWidgetProvider"
             android:exported="false"
             android:label="FinSab">
@@ -326,5 +338,5 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
     }
     write(appGradleGroovy, g);
   }
-  console.log('FinSab native features injected (SMS, biometric, OCR, widget)');
+  console.log('FinSab native features injected (notifications, biometric, OCR, widget)');
 })();

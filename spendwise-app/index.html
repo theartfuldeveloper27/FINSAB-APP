@@ -179,7 +179,27 @@ body::before{transition:background .4s}body.acct::before{background:var(--bg)}
 .insrow{display:flex;gap:12px;padding:10px 0;border-top:.5px solid var(--bd);align-items:flex-start}
 .insrow:first-of-type{border-top:0}.insrow>span{font-size:22px;flex:none}
 .lockov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
-.smsnote{display:flex;gap:10px;background:rgba(52,199,89,.12);border:1px solid rgba(52,199,89,.4);border-radius:14px;padding:12px 14px;margin-top:16px;font-size:13.5px;text-align:left}
+.autonote{display:flex;gap:10px;background:rgba(52,199,89,.12);border:1px solid rgba(52,199,89,.4);border-radius:14px;padding:12px 14px;margin-top:16px;font-size:13.5px;text-align:left}
+
+/* --- polish pass: tap targets, focus, toast, motion --- */
+#ts{max-width:min(92vw,440px);text-align:center;line-height:1.35;font-size:14px;padding:11px 18px;
+ transform:translate(-50%,14px);transition:opacity .25s ease,transform .3s cubic-bezier(.2,.9,.3,1.2)}
+#ts.show{opacity:1;transform:translate(-50%,0)}
+nav button{min-height:50px}
+.ch{min-height:38px;padding:8px 14px}
+.lr{min-height:54px}
+.ghost{min-height:46px}
+.seg button{min-height:40px}
+.mnr button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1}
+.thbtn,.hav{width:38px;height:38px;min-width:38px;min-height:38px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pr)!important;box-shadow:0 0 0 3px rgba(88,86,214,.22)}
+button:disabled{pointer-events:none}
+.bt:active:not(:disabled){transform:scale(.98)}
+.sp{max-height:92dvh;scroll-padding-bottom:90px}
+#ob{scroll-padding-bottom:110px}
+.r{min-height:56px}
+.fab{transition:transform .25s cubic-bezier(.34,1.4,.64,1),opacity .2s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <header>
  <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span class="tpacts"><span class="havwrap"><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i></span><button class="thbtn" onclick="th()" aria-label="Theme">🌓</button></span></div>
@@ -201,7 +221,7 @@ body::before{transition:background .4s}body.acct::before{background:var(--bg)}
 <script>
 const p=n=>String(n).padStart(2,'0'),$=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const R=n=>(n<0?'−':'')+CU()+Math.abs(Math.round(n)).toLocaleString(LC()),K=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':Math.round(n);
+const R=n=>{n=+n||0;return(n<0?'−':'')+CU()+Math.abs(Math.round(n)).toLocaleString(LC())},K=n=>{const a=Math.abs(+n||0);return(n<0?'−':'')+(a>=1000?(a/1000).toFixed(a>=10000?0:1).replace(/\.0$/,'')+'k':Math.round(a))};
 const CU=()=>S.pf?S.pf.cur:'₹',LC=()=>S.pf?S.pf.loc:'en-IN',md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const sm=(a,t)=>a.filter(x=>x.t==t).reduce((s,x)=>s+x.a,0);
 const KEY='paisapal1',PAL=['#5b4bdb','#ef5a6f','#12a37f','#f5a524','#3aa0ff','#c44bd8','#ff7a45','#22b8cf','#8d99ae','#a0c34e'];
@@ -220,12 +240,12 @@ const an=id=>(S.acc.find(a=>a.id==id)||{n:'?'}).n;
 const bar=(v,c)=>`<div class="bar"><i style="width:${Math.min(v,100)}%;background:${c||(v>100?'var(--exp)':v>80?'#f5a524':'var(--inc)')}"></i></div>`;
 const accBal=()=>S.acc.map(a=>{let b=a.b;S.tx.forEach(t=>{if(t.ac==a.id)b+=t.t=='i'?t.a:-t.a;if(t.t=='t'&&t.to==a.id)b+=t.a});return{...a,bal:b}});
 let del=null;
-function toast(m,u){const e=$('#ts');e.textContent=m;e.style.opacity=1;e.style.pointerEvents=u?'auto':'none';e.onclick=u?()=>{if(del){S.tx.push(del);del=null;save();render()}e.style.opacity=0}:null;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,u?4500:2000)}
+function toast(m,u){const e=$('#ts');e.textContent=m;e.classList.add('show');e.style.pointerEvents=u?'auto':'none';e.onclick=u?()=>{if(del){S.tx.push(del);del=null;save();render()}e.classList.remove('show')}:null;clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),u?4500:Math.min(4200,1800+String(m).length*45))}
 function rmTx(id){del=S.tx.find(x=>x.id==id);S.tx=S.tx.filter(x=>x.id!=id);save();render();toast('Entry deleted · Tap to undo',1)}
 function cnt(e,v){if(e._c!==undefined&&Math.round(e._c)==Math.round(v)){e.textContent=R(v);return}cancelAnimationFrame(e._f);const a=e._c||0,t0=performance.now();if(a==v){e._c=v;return void(e.textContent=R(v))}(function f(t){const k=Math.min(1,(t-t0)/600),c=a+(v-a)*(1-Math.pow(1-k,3));e._c=c;e.textContent=R(c);if(k<1)e._f=requestAnimationFrame(f)})(t0)}
 function pg(){const v=$('#v');v.classList.remove('an');void v.offsetWidth;v.classList.add('an');clearTimeout(v._t);v._t=setTimeout(()=>v.classList.remove('an'),950)}
 function th(){const r=document.documentElement,c=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.classList.add('tt');setTimeout(()=>r.classList.remove('tt'),450);r.dataset.theme=c=='dark'?'light':'dark';try{localStorage.setItem(KEY+'t',r.dataset.theme)}catch(e){}}
-const go=t=>{window.Cloud&&Cloud.hap&&Cloud.hap();tab=t;window._lim=40;render();scrollTo(0,0);pg()};
+const go=t=>{window.Cloud&&Cloud.hap&&Cloud.hap();if(t===tab){scrollTo({top:0,behavior:'smooth'});return}tab=t;window._lim=40;render();scrollTo(0,0);pg()};
 function mv(d){M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}sd=null;render();pg()}
 
 const row=t=>{const tr=t.t=='t';return `<div class="r" data-id="${t.id}" onclick="ed('${t.id}')"><span class="ic">${tr?'🔁':em(t.t,t.c)}</span><div class="rm"><b>${tr?'Transfer':esc(t.c)}</b><small>${esc(t.n||'')}${t.n?' · ':''}${tr?esc(an(t.ac))+' → '+esc(an(t.to)):esc(an(t.ac))}</small></div><b class="${t.t=='i'?'gi':t.t=='e'?'ge':''}">${t.t=='e'?'−':t.t=='i'?'+':''}${R(t.a)}</b></div>`};
@@ -382,7 +402,7 @@ const obs=[
 <div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters" value="${esc(OB.pw||'')}"><p class="err" id="e-cpw"></p></div>
 <h6 style="margin-left:0">MONEY PREFERENCES</h6>
 <div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
-<div class="smsnote"><span style="font-size:20px">📩</span><div><b>Automatic expense tracking</b><br>FinSab can read your bank/UPI <b>transaction SMS</b> and add expenses automatically — no typing. Only transaction messages are read; your personal messages are never read or uploaded. You can turn this off anytime in Account settings.<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="csms" checked style="width:20px;height:20px"> Allow SMS auto-add</label></div></div>
+<div class="autonote"><span style="font-size:20px">🔔</span><div><b>Automatic expense tracking</b><br>Allow notification access and FinSab will read your bank/UPI <b>transaction notifications</b> and add expenses automatically — no typing. Only transaction notifications are read; your personal notifications are never read or uploaded. You can turn this off anytime in Account settings.<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="cnotif" checked style="width:20px;height:20px"> Allow notification auto-add</label></div></div>
 <div class="bot"><button class="bt" id="cabtn" onclick="createAccount()">Create account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`},
 ()=>`<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p>
 <div class="fld" style="margin-top:14px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
@@ -455,7 +475,7 @@ if(pw&&window.Cloud&&Cloud.changePassword){
   try{await Cloud.changePassword(pw);pwMsg=' Password updated.'}
   catch(e){pwMsg=' Password not changed — sign in again and retry.'}}
 if(window.Cloud&&Cloud.saveProfile){try{await Cloud.saveProfile(S.pf)}catch(e){}}
-OB.b=0;obx();render();toast('Profile saved ✅'+pwMsg)}
+OB.b=0;pfStore(S.user&&S.user.uid);obx();render();toast('Profile saved ✅'+pwMsg)}
 async function createAccount(){if(OB.b)return;
 const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),em=$('#cem').value.trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
 let ok=true;
@@ -468,11 +488,11 @@ OB.n=n;OB.c=dial;OB.pn=ph;OB.em=em;OB.pw=pw;OB.b=1;
 const btn=$('#cabtn');if(btn){btn.disabled=true;btn.textContent='Creating your account…'}
 const curReg=REG.find(x=>x[3]==cur)||r;
 S.pf={name:n,r:OB.r,country:r[0],phone:dial+ph,cur:curReg[1],loc:curReg[2],code:cur,lang:'English'};
-S.set.sms=!!($('#csms')&&$('#csms').checked);
+S.set.autoNotif=!!($('#cnotif')&&$('#cnotif').checked);
 try{const u=await Cloud.emailRegister(em,pw);S.user=u;save();
 if(window.Cloud&&Cloud.saveProfile)await Cloud.saveProfile(S.pf);
 OB.b=0;obx();render();toast('Welcome to FinSab, '+n.split(' ')[0]+' 🎉');
-if(S.set.sms){const r=await Cloud.smsRequest();if(r.granted){smsScan()}else{S.set.sms=false;save()}}
+if(S.set.autoNotif){try{localStorage.setItem(KEY+'notifPending','1')}catch(e){}const r=await Cloud.notifOpenSettings();toast(r.native?'Turn on FinSab in the list, then come back — your expenses will add themselves':'Notification auto-add needs the Android app')}
 Cloud.notifyPermission().then(ok=>{S.set.notif=ok;saveSet()})}
 catch(e){OB.b=0;if(btn){btn.disabled=false;btn.textContent='Create account'}toast(erm(e))}}
 async function emailAuth(register){const em=(($('#em')||{}).value||'').trim(),pw=($('#pw')||{}).value||'';if(!em||!em.includes('@'))return toast('Enter a valid email address');if(!pw||pw.length<6)return toast('Password must be at least 6 characters');if(OB.b)return;OB.b=1;OB.em=em;OB.pw=pw;
@@ -493,7 +513,24 @@ function resendOtp(){if(OB.b)return;OB.b=1;toast('Resending your code…');
 Cloud.sendCode(OB.c+OB.pn).then(async r=>{OB.b=0;toast('A new code has been sent');
 if(r&&r.auto){try{await fin(await Cloud.verify('',OB.c+' '+OB.pn))}catch(e){toast(erm(e))}}}).catch(e=>{OB.b=0;toast(erm(e))})}
 function vf(){const v=$('#otp').value;if(v.length<6)return toast('Enter the 6-digit code');if(OB.b)return;OB.b=1;Cloud.verify(v,OB.c+' '+OB.pn).then(fin).catch(e=>{if(OB)OB.b=0;toast(erm(e))})}
-async function fin(u){S.user=u;save();await Cloud.start();if(S.pf){obx();render();toast('Welcome back, '+S.pf.name.split(' ')[0])}else{OB.s=5;ob()}}
+const PFKEY=KEY+'profiles';
+function pfStore(uid){try{const m=JSON.parse(localStorage.getItem(PFKEY)||'{}');if(uid&&S.pf){m[uid]=S.pf;localStorage.setItem(PFKEY,JSON.stringify(m))}return m}catch(e){return{}}}
+async function fin(u){S.user=u;save();await Cloud.start();
+/* Restore profile: cloud pull (in Cloud.start) -> this device's saved
+   profile for this uid -> Firebase displayName -> email name. An existing
+   account must NEVER land on an empty "Set up your profile" form. */
+const cu=(window.Cloud&&Cloud.currentUser)?Cloud.currentUser():null;
+const uid2=(u&&u.uid)||(cu&&cu.uid)||'';
+if(!S.pf&&uid2){const saved=pfStore()[uid2];if(saved&&saved.name)S.pf=saved}
+if(!S.pf){const nm=(u&&u.name)||(cu&&cu.name)||'';
+  if(nm)S.pf={name:nm,r:0,country:'India',phone:(u&&u.ph)||'',cur:'₹',loc:'en-IN',code:'INR',lang:'English'}}
+if(!S.pf&&u&&u.m=='Email'&&u.email){const base=u.email.split('@')[0].replace(/[._-]+/g,' ').replace(/\d+/g,'').trim();
+  const nm=base?base.replace(/\b\w/g,c=>c.toUpperCase()):'FinSab user';
+  S.pf={name:nm,r:0,country:'India',phone:'',cur:'₹',loc:'en-IN',code:'INR',lang:'English'}}
+if(S.pf){pfStore(uid2);save();if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);
+  obx();render();toast('Welcome back, '+S.pf.name.split(' ')[0]+'! Your data is back 🎉')}
+else{/* genuinely new phone user with no name anywhere */
+  OB.n=(u&&u.name)||'';OB.s=5;ob()}}
 function sel(k,v,e){OB[k]=v;e.parentNode.querySelectorAll('i').forEach(x=>x.remove());e.insertAdjacentHTML('beforeend','<i>✓</i>')}
 function showModal(title,body,btn,fn,danger){const d=document.createElement('div');d.className='mdl';d.id='mdl';
 d.innerHTML='<div class="bx"><h3>'+title+'</h3><p>'+body+'</p><button class="bt '+(danger?'danger':'')+'" onclick="'+fn+'">'+btn+'</button><button class="ghost" onclick="closeModal()">Cancel</button></div>';
@@ -589,33 +626,37 @@ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dat
 if(f){const e=$('.sr');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
 
 /* ============ FinSab major upgrades ============ */
-S.rec=S.rec||[];S.goals=S.goals||[];S.smsSeen=S.smsSeen||[];
-S.set=Object.assign({sms:true,notif:true,reminder:'20:00',bio:false,alerted:{}},S.set||{});
+S.rec=S.rec||[];S.goals=S.goals||[];S.autoSeen=S.autoSeen||S.smsSeen||[];
+S.set=Object.assign({autoNotif:true,notif:true,reminder:'20:00',bio:false,alerted:{}},S.set||{});if(S.set.autoNotif===undefined&&S.set.sms!==undefined)S.set.autoNotif=S.set.sms;
 const FL=()=>window.FinLogic;
 function saveSet(){save();applySettings()}
 function toggleRow(icon,label,sub,key,fn){const on=!!S.set[key];
 return `<div class="lr"><span>${icon} ${label}<small class="mu" style="display:block">${sub}</small></span><button class="tgl ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${label}" onclick="${fn}"></button></div>`}
 
-/* ---- SMS auto-add ---- */
-async function smsToggle(){if(S.set.sms){S.set.sms=false;save();render();toast('SMS auto-add turned off');return}
-const r=await Cloud.smsRequest();
-if(r.granted){S.set.sms=true;save();render();toast('SMS auto-add on — scanning your bank messages…');smsScan()}
-else{S.set.sms=false;save();render();toast(r.native?'SMS permission denied. You can allow it in phone Settings > Apps > FinSab':'SMS auto-add needs the Android app')}}
-function smsAdd(m){const L=FL();if(!L)return 0;const p=L.parseSms(m.body,m.sender,m.date);if(!p)return 0;
-if(S.smsSeen.includes(p.hash)||S.tx.some(t=>t.smsHash===p.hash))return 0;
-S.smsSeen.push(p.hash);if(S.smsSeen.length>600)S.smsSeen=S.smsSeen.slice(-600);
+/* ---- Notification auto-add (bank/UPI transaction notifications) ---- */
+async function autoNotifToggle(){if(S.set.autoNotif){S.set.autoNotif=false;save();render();
+toast('Notification auto-add turned off');return}
+const chk=await Cloud.notifCheck();
+if(chk.granted){S.set.autoNotif=true;save();render();toast('Notification auto-add on 🔔');notifScan();return}
+S.set.autoNotif=true;save();render();
+try{localStorage.setItem(KEY+'notifPending','1')}catch(e){}
+const r=await Cloud.notifOpenSettings();
+toast(r.native?'Turn on FinSab in the list, then come back':'Notification auto-add needs the Android app')}
+function notifAdd(m){const L=FL();if(!L)return 0;const p=L.parseNotification(m.body,m.sender,m.date);if(!p)return 0;
+S.autoSeen=S.autoSeen||[];
+if(S.autoSeen.includes(p.hash)||S.tx.some(t=>t.autoHash===p.hash||t.smsHash===p.hash))return 0;
+S.autoSeen.push(p.hash);if(S.autoSeen.length>600)S.autoSeen=S.autoSeen.slice(-600);
 let ac=S.acc[0];
 if(p.acHint){const hit=S.acc.find(a=>a.n.includes(p.acHint));if(hit)ac=hit}
 let c=p.c;if(!S.cats[p.t].some(x=>x[1].toLowerCase()===c.toLowerCase()))S.cats[p.t].push(['🏷️',c]);
 c=S.cats[p.t].find(x=>x[1].toLowerCase()===c.toLowerCase())[1];
-S.tx.push({id:uid(),t:p.t,a:p.a,d:p.date,ac:ac.id,c,n:p.n,src:'sms',smsHash:p.hash});return 1}
-async function smsScan(){if(!S.set.sms||!window.Cloud)return;const msgs=await Cloud.smsScan();let n=0;
-msgs.forEach(m=>{n+=smsAdd(m)});if(n){save();render();toast('📩 '+n+' transaction'+(n>1?'s':'')+' added from SMS')}else save()}
-let smsReady=false;
-async function smsInit(){if(smsReady||!window.Cloud||!FL())return;smsReady=true;
-Cloud.smsListen(m=>{if(!S.set.sms)return;if(smsAdd(m)){save();render();toast('📩 Transaction added from SMS')}});
-const chk=await Cloud.smsCheck();
-if(chk.granted&&S.set.sms)smsScan()}
+S.tx.push({id:uid(),t:p.t,a:p.a,d:p.date,ac:ac.id,c,n:p.n,src:'notification',autoHash:p.hash});return 1}
+async function notifScan(){if(!S.set.autoNotif||!window.Cloud)return;const msgs=await Cloud.notifDrain();let n=0;
+msgs.forEach(m=>{n+=notifAdd(m)});if(n){save();render();toast('🔔 '+n+' transaction'+(n>1?'s':'')+' added automatically')}else save()}
+let notifReady=false;
+async function notifInit(){if(notifReady||!window.Cloud||!FL())return;notifReady=true;
+Cloud.notifListen(m=>{if(!S.set.autoNotif)return;if(notifAdd(m)){save();render();toast('🔔 Transaction added automatically')}});
+notifScan()}
 
 /* ---- Recurring ---- */
 function postRecurring(){const L=FL();if(!L)return;let n=0;
@@ -751,11 +792,14 @@ else{const e=$('#pinerr');if(e)e.style.display='block';$('#pinent').value=''}}
 function unlock(){lockShown=false;const d=$('#lockov');if(d)d.remove()}
 document.addEventListener('visibilitychange',()=>{
 if(document.hidden)bgAt=Date.now();
-else{if(bgAt&&Date.now()-bgAt>60000)showLock();postRecurring();smsScan()}});
+else{if(bgAt&&Date.now()-bgAt>60000)showLock();postRecurring();notifScan();
+if(localStorage.getItem(KEY+'notifPending')&&window.Cloud){Cloud.notifCheck().then(chk=>{
+if(chk.granted){localStorage.removeItem(KEY+'notifPending');S.set.autoNotif=true;save();render();
+toast('Notification auto-add is on ⚡ Expenses will add themselves');notifScan()}})}}});
 
 /* ---- Settings + AI insights UI ---- */
 const vSettings=()=>'<h6>SETTINGS</h6><div class="grp">'+
-toggleRow('📩','SMS auto-add','Bank/UPI transaction SMS are added automatically. Personal messages are never read.','sms','smsToggle()')+
+toggleRow('⚡','Notification auto-add','Bank/UPI transaction notifications are added automatically. Personal notifications are never read.','autoNotif','autoNotifToggle()')+
 toggleRow('🔔','Notifications','Budget alerts and daily reminders','notif','notifToggle()')+
 `<div class="lr"><span>⏰ Daily reminder time</span><input type="time" class="in sm" style="width:120px" value="${S.set.reminder||'20:00'}" onchange="S.set.reminder=this.value;saveSet()"></div>`+
 toggleRow('🔒','App lock','Fingerprint / face with PIN backup','bio','bioToggle()')+
@@ -772,11 +816,14 @@ Cloud.widget(R(today),'Balance this month: '+R(sm(mt(),'i')-sm(mt(),'e')))}}
 let featReady=false;
 function initFeatures(){if(featReady)return;
 if(!window.Cloud||!FL()){setTimeout(initFeatures,400);return}
-featReady=true;postRecurring();applySettings();smsInit();
+featReady=true;postRecurring();applySettings();notifInit();
 if(S.user)showLock();
 setInterval(()=>{postRecurring();budgetAlerts()},60000)}
 
 window._featHook=()=>{try{budgetAlerts();applySettings()}catch(e){}};
+document.addEventListener('focusin',e=>{const t=e.target;
+if(t&&(t.tagName=='INPUT'||t.tagName=='SELECT'||t.tagName=='TEXTAREA'))
+setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},280)});
 render();initUI();initFeatures();if(!S.pf||!S.user)ob();
 /* Shared state bridge for module scripts (cloud.js) – do not remove */
 window.ob = typeof ob === 'function' ? ob : window.ob;
