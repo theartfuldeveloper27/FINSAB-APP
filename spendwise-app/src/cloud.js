@@ -21,10 +21,12 @@ import {
   PhoneAuthProvider,
   RecaptchaVerifier,
   signOut,
-  onAuthStateChanged
+  onAuthStateChanged,
+  linkWithCredential,
+  sendEmailVerification
 } from 'firebase/auth';
 import { FirebaseAuthentication as FA } from '@capacitor-firebase/authentication';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { App } from '@capacitor/app';
@@ -71,6 +73,8 @@ try {
 }
 
 let vid = '';
+let linkMode = false;
+let linkCred = null;
 let phoneAutoVerified = false;
 let rv = null;
 let outing = false;
@@ -121,6 +125,9 @@ function mapAuthError(e) {
     return 'Verification check failed. Check internet and try again';
   if (/timeout/i.test(s))
     return 'Sending the code is taking too long. Check your network and try again';
+  if (/credential-already-in-use|phone-number-already-exists|account-exists-with-different/i.test(s))
+    return 'This mobile number is already linked to another FinSab account';
+  if (/provider-already-linked/i.test(s)) return 'A mobile number is already connected to this account';
   if (/operation-not-allowed/i.test(s))
     return 'This sign-in method is disabled in Firebase Console';
   if (/app-not-authorized|invalid-app-credential|missing-client/i.test(s))
@@ -271,7 +278,8 @@ async function startSync() {
 }
 
 const Cloud = {
-  async sendCode(num) {
+  async sendCode(num, opts) {
+    linkMode = !!(opts && opts.link); linkCred = null;
     requireAuth();
     const phoneNumber = String(num || '').trim();
     if (!phoneNumber || phoneNumber.length < 8) {
@@ -308,7 +316,8 @@ const Cloud = {
             try {
               const cred = e && e.credential;
               if (cred && cred.verificationId && cred.verificationCode) {
-                await signInWithCredential(auth, PhoneAuthProvider.credential(cred.verificationId, cred.verificationCode));
+                if (linkMode) { linkCred = cred; }
+                else await signInWithCredential(auth, PhoneAuthProvider.credential(cred.verificationId, cred.verificationCode));
                 phoneAutoVerified = true;
                 done(resolve, { auto: true });
               }
@@ -349,13 +358,30 @@ const Cloud = {
 
   async verify(code, ph) {
     requireAuth();
-    if (phoneAutoVerified) { phoneAutoVerified = false; const u = auth.currentUser; return { m: 'Phone', ph: ph || '', uid: u ? u.uid : '', name: (u && u.displayName) || '' }; }
+    if (linkMode) {
+      const u = auth.currentUser;
+      if (!u) throw new Error('Sign in again to connect your mobile number');
+      let credential;
+      if (phoneAutoVerified && linkCred) credential = PhoneAuthProvider.credential(linkCred.verificationId, linkCred.verificationCode);
+      else {
+        if (!vid) throw new Error('No verification ID – request a new code');
+        const c = String(code || '').replace(/\D/g, '');
+        if (c.length < 6) throw new Error('Enter the 6-digit code');
+        credential = PhoneAuthProvider.credential(vid, c);
+      }
+      phoneAutoVerified = false; linkCred = null; vid = ''; linkMode = false;
+      const res = await linkWithCredential(u, credential);
+      return { m: 'Phone', ph: res.user.phoneNumber || ph || '', uid: res.user.uid, linked: true };
+    }
+    if (phoneAutoVerified) { phoneAutoVerified = false; const u = auth.currentUser; return { m: 'Phone', ph: ph || '', uid: u ? u.uid : '', name: (u && u.displayName) || '', isNew: false }; }
     if (!vid) throw new Error('No verification ID – request a new code');
     const c = String(code || '').replace(/\D/g, '');
     if (c.length < 6) throw new Error('Enter the 6-digit code');
     const cred = await signInWithCredential(auth, PhoneAuthProvider.credential(vid, c));
     vid = '';
-    return { m: 'Phone', ph: ph || '', uid: cred.user.uid, name: cred.user.displayName || '' };
+    const isNew = !!(cred.user.metadata && cred.user.metadata.creationTime &&
+      Math.abs(Date.now() - Date.parse(cred.user.metadata.creationTime)) < 120000);
+    return { m: 'Phone', ph: ph || '', uid: cred.user.uid, name: cred.user.displayName || '', isNew };
   },
 
   async emailSignIn(email, password) {
@@ -367,7 +393,8 @@ const Cloud = {
   async emailRegister(email, password) {
     requireAuth();
     const cred = await createUserWithEmailAndPassword(auth, String(email).trim().toLowerCase(), password);
-    return { m: 'Email', email: cred.user.email, uid: cred.user.uid, name: cred.user.displayName || '' };
+    try { await sendEmailVerification(cred.user); } catch (_) {}
+    return { m: 'Email', email: cred.user.email, uid: cred.user.uid, name: cred.user.displayName || '', isNew: true, emailVerified: !!cred.user.emailVerified };
   },
 
   async changePassword(oldPassword, newPassword) {
@@ -403,7 +430,7 @@ const Cloud = {
 
   currentUser() {
     const u = auth && auth.currentUser;
-    return u ? { uid: u.uid, email: u.email || '', phone: u.phoneNumber || '', name: u.displayName || '' } : null;
+    return u ? { uid: u.uid, email: u.email || '', phone: u.phoneNumber || '', name: u.displayName || '', emailVerified: !!u.emailVerified, providers: (u.providerData || []).map((p) => p.providerId) } : null;
   },
 
   push() {
@@ -648,6 +675,29 @@ const Cloud = {
     } catch (_) { /* stay queued */ }
   },
 
+
+  /** HTTP that bypasses WebView CORS on native (CapacitorHttp). */
+  async aiHttp(url, opts) {
+    const o = opts || {};
+    if (nat) {
+      const r = await CapacitorHttp.request({
+        url, method: o.method || 'GET', headers: o.headers || {},
+        data: o.body, connectTimeout: 15000, readTimeout: 30000
+      });
+      return { status: r.status, text: typeof r.data === 'string' ? r.data : JSON.stringify(r.data || '') };
+    }
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const r = await fetch(url, { method: o.method || 'GET', headers: o.headers || {}, body: o.body, signal: ctl.signal });
+      return { status: r.status, text: await r.text() };
+    } finally { clearTimeout(to); }
+  },
+
+  async secureScreen(on) {
+    if (!nat) return;
+    try { await FinNative.setSecure({ on: !!on }); } catch (_) {}
+  },
 
   err(e) {
     return mapAuthError(e);

@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.view.WindowManager;
 import android.util.Base64;
 
 import androidx.biometric.BiometricManager;
@@ -90,6 +91,19 @@ public class FinNativePlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Could not read this receipt", e);
         }
+    }
+
+    /** FLAG_SECURE: block screenshots / screen recording when on. */
+    @PluginMethod
+    public void setSecure(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        if (getActivity() != null) {
+            getActivity().runOnUiThread(() -> {
+                if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            });
+        }
+        call.resolve();
     }
 
     /** Store widget figures and refresh all FinSab home-screen widgets. */
