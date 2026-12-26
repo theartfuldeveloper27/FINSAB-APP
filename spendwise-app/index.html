@@ -345,6 +345,7 @@ nav button{transition:color .25s,opacity .2s}
 <script>
 const p=n=>String(n).padStart(2,'0'),$=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const maskEmail=e=>{const t=String(e||'').trim(),i=t.indexOf('@');if(i<1)return t;return t.slice(0,Math.min(3,i))+'***@'+t.slice(i+1)};
 const R=n=>{n=+n||0;return(n<0?'−':'')+CU()+Math.abs(Math.round(n)).toLocaleString(LC())},K=n=>{const a=Math.abs(+n||0);return(n<0?'−':'')+(a>=1000?(a/1000).toFixed(a>=10000?0:1).replace(/\.0$/,'')+'k':Math.round(a))};
 const CU=()=>S.pf?S.pf.cur:'₹',LC=()=>S.pf?S.pf.loc:'en-IN',md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const sm=(a,t)=>a.filter(x=>x.t==t).reduce((s,x)=>s+x.a,0);
@@ -729,7 +730,7 @@ const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0),at=+localStorage.getItem(LOKEY)|
 const left=at?Math.max(0,Math.ceil((at-Date.now())/60000)):0;
 return (at&&left?'<div class="lobanner">⏳ <b>Logout scheduled</b> — you will be logged out in about '+left+' minutes.<button onclick="cancelLogout()">Cancel logout</button></div>':'')+
 '<div class="mehero"><div class="av" onclick="document.getElementById(\'mephoto\').click()" title="Change profile photo" style="cursor:pointer">'+(P.photo?'<img src="'+P.photo+'" alt="Profile photo">':ini(P.name))+'</div><input id="mephoto" type="file" accept="image/*" style="display:none" onchange="setPhotoDirect(this)"><b style="font-size:22px">'+esc(P.name)+'</b><br><small>'+
-(u.m=='Phone'?'📱 '+esc(u.ph):u.m=='Email'?'✉️ '+esc(u.email||'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
+(u.m=='Phone'?'📱 '+esc(u.ph):u.m=='Email'?'✉️ '+(u.email?esc(maskEmail(u.email)):'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>✏️ Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
 '<h6>DATA</h6><div class="grp">'+
