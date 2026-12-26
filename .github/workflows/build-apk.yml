@@ -79,5 +79,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
-          cp "$APK" FinSab-debug.apk
-          gh release create finsab-apk-latest FinSab-debug.apk --title "FinSab APK (latest build)" --notes "Debug APK built automatically from main." || gh release upload finsab-apk-latest FinSab-debug.apk --clobber
+          cp "$APK" FinSab.apk
+          gh release create finsab-apk-latest FinSab.apk --title "FinSab APK (latest build)" --notes "FinSab APK built automatically from main." || gh release upload finsab-apk-latest FinSab.apk --clobber

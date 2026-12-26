@@ -136,7 +136,7 @@ nav.dragging{transition:none;box-shadow:0 22px 50px rgba(30,25,90,.4),inset 0 1p
 .mestats b{display:block;font-size:16px}
 .lobanner{background:rgba(255,149,0,.16);border:1px solid rgba(255,149,0,.5);border-radius:16px;padding:13px 15px;margin-bottom:12px;font-size:14px}
 .lobanner button{margin-top:9px;width:100%;padding:10px;border-radius:11px;border:0;background:#ff9500;color:#fff;font-weight:700;font-size:15px}
-.mdl{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:22px;animation:fi .25s}
+.pol{text-align:left;max-height:62vh;overflow-y:auto;padding-right:4px}.pol h4{margin:16px 0 6px;font-size:15px}.pol p,.pol li{font-size:13.5px;line-height:1.6;color:var(--mu)}.pol ul{padding-left:18px;margin:6px 0}.mdl{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:22px;animation:fi .25s}
 .mdl .bx{background:var(--card);border-radius:24px;padding:24px 20px;max-width:380px;width:100%;text-align:center;animation:pop .35s cubic-bezier(.34,1.4,.64,1)}
 .mdl h3{font-size:20px;margin:8px 0 6px}.mdl p{color:var(--mu);font-size:14px;line-height:1.5}
 .mdl .bt{margin-top:16px}.mdl .danger{background:var(--exp)}
@@ -672,7 +672,7 @@ ${OB.fpSent?`<div class="autonote"><span style="font-size:20px">📧</span><div>
 ()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Start with your mobile number — we'll text you a 6-digit verification code. No password to remember.</p>
 <div class="fld" style="margin-top:16px"><label for="pn">Mobile number</label><div class="grp ph"><select id="cc" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="pn" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Mobile number" value="${esc(OB.pn||'')}" onkeydown="if(event.key=='Enter')sendOtp()"></div><p class="err" id="e-pn"></p></div>
 <div class="autonote"><span style="font-size:20px">🔒</span><div>Your number is only used to sign you in securely. We never share it or send marketing messages.</div></div>
-<div class="bot"><button class="bt" onclick="sendOtp()">Send OTP</button>
+<p class="mu" style="text-align:center;font-size:12.5px;margin:14px 8px 0">By creating an account you agree to our <a href="#" onclick="policyDoc('terms');return false">Terms of Service</a>, <a href="#" onclick="policyDoc('privacy');return false">Privacy Policy</a> and <a href="#" onclick="policyDoc('agreement');return false">User Agreement</a>.</p><div class="bot"><button class="bt" onclick="sendOtp()">Send OTP</button>
 <div class="ordiv">or</div>
 <button class="ab" onclick="OB.s=1;ob()">✉️ Create your account with your email instead</button>
 <button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`];
@@ -816,6 +816,69 @@ function showModal(title,body,btn,fn,danger){const d=document.createElement('div
 d.innerHTML='<div class="bx"><h3>'+title+'</h3><p>'+body+'</p><button class="bt '+(danger?'danger':'')+'" onclick="'+fn+'">'+btn+'</button><button class="ghost" onclick="closeModal()">Cancel</button></div>';
 d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
 function closeModal(){const d=$('#mdl');if(d)d.remove()}
+/* ---- Legal documents ---- */
+const POLICIES={
+privacy:{t:'🛡️ Privacy Policy',b:`<p><b>Last updated: 26 December 2026</b></p>
+<p>FinSab is made by <b>The Artful Developers</b> (Aniruddh Saxena), New Delhi, India. This policy explains what data FinSab collects and how it is protected. Questions: <b>aniruddhcoder27@gmail.com</b></p>
+<h4>Data we collect</h4><ul>
+<li><b>Profile:</b> your name, country, phone number, email address, currency and profile photo (if you add one).</li>
+<li><b>Your money data:</b> entries (income, expenses, transfers), wallets, budgets, savings goals, recurring entries, categories and tags that you create.</li>
+<li><b>App settings:</b> theme, reminders, app-lock preference and a securely hashed PIN (never your PIN itself).</li>
+<li><b>Error reports:</b> if the app crashes, a technical error log (message, app version, time) — never your money data.</li></ul>
+<h4>Where your data lives</h4>
+<p>Your data is stored on your device and, when you sign in, synced to your private cloud account on <b>Google Firebase</b> (Firestore, Mumbai region). Access rules allow <b>only you</b> — signed in with your account — to read or write your data. We do not sell your data or show ads.</p>
+<h4>AI assistant</h4>
+<p>When you ask the AI a question, FinSab sends only an <b>aggregated summary</b> (monthly totals, category totals, budget and goal amounts) plus your question. Your name, email, phone number and personal notes are <b>never</b> sent. Offline answers are computed entirely on your device.</p>
+<h4>Transaction messages & photos</h4>
+<p>FinSab has <b>no permission to read your SMS or notifications</b>. Automatic expense tracking uses Google's SMS User Consent prompt: you tap Allow for one transaction message, and only that message is shared with FinSab. You can also share or paste a bank message yourself. Photos (profile picture, receipt scan) are chosen through your phone's photo picker — FinSab cannot browse your gallery.</p>
+<h4>Notifications</h4>
+<p>Budget alerts and daily reminders are created on your device. You can turn them off anytime in Settings.</p>
+<h4>Your choices & deletion</h4>
+<p>You can export your data (Excel/backup) anytime. To delete your account and cloud data, contact us at <b>aniruddhcoder27@gmail.com</b> from your registered email and we will delete it. Deleting the app removes data stored only on that device.</p>
+<h4>Children</h4><p>FinSab is intended for users aged 13 and above. If you are under 18, please use it with a parent or guardian's permission.</p>
+<h4>Changes</h4><p>If this policy changes, the updated version will appear here with a new date.</p>`},
+terms:{t:'📜 Terms of Service',b:`<p><b>Last updated: 26 December 2026</b></p>
+<p>Welcome to FinSab, a personal money-tracking app by <b>The Artful Developers</b> (Aniruddh Saxena). By using FinSab you agree to these terms.</p>
+<h4>What FinSab is</h4>
+<p>FinSab helps you record income and expenses, set budgets and goals, and understand your spending. FinSab is <b>not a bank</b>, does not hold your money, and does not move money between accounts.</p>
+<h4>Not financial advice</h4>
+<p>Insights and AI answers in FinSab are general information based on your entries — they are <b>not financial, tax or investment advice</b>. Please consult a qualified professional for financial decisions.</p>
+<h4>Your account</h4><ul>
+<li>Keep your login, password and app PIN safe. You are responsible for activity on your account.</li>
+<li>Provide accurate information when creating your account.</li>
+<li>One person should use one account; do not misuse the service or try to access another user's data.</li></ul>
+<h4>Your data</h4>
+<p>Your entries belong to you. You can export them anytime. We store and sync them as described in the Privacy Policy.</p>
+<h4>FinSab Premium</h4>
+<p>Premium plans are shown in the app (Monthly ₹299, Yearly ₹1,999, Lifetime ₹4,999) with benefits such as custom themes and FinSab Cloud Storage (1 GB / 5 GB / 10 GB). <b>Premium is currently Coming Soon — no payments are taken yet.</b> Viewing history older than 1 year is a Premium feature; your older data is never deleted and your last 12 months are always free.</p>
+<h4>Availability</h4>
+<p>We work hard to keep FinSab running, but the service is provided "as is". Features may change or be improved over time. Always keep your own backup (Excel/backup export) of important data.</p>
+<h4>Ending use</h4>
+<p>You may stop using FinSab anytime and request account deletion by emailing <b>aniruddhcoder27@gmail.com</b>. We may suspend accounts that misuse the service.</p>
+<h4>Contact</h4><p>The Artful Developers · Aniruddh Saxena · New Delhi, India · aniruddhcoder27@gmail.com</p>`},
+agreement:{t:'🤝 User Agreement',b:`<p><b>Last updated: 26 December 2026</b></p>
+<p>This User Agreement is between you and <b>The Artful Developers</b> (Aniruddh Saxena), the maker of FinSab.</p>
+<h4>You agree to</h4><ul>
+<li>Use FinSab only for your own personal money tracking.</li>
+<li>Keep your account credentials and PIN confidential.</li>
+<li>Not copy, resell, reverse-engineer or misuse the app or its services.</li>
+<li>Not upload unlawful content or attempt to harm the service or other users.</li></ul>
+<h4>We agree to</h4><ul>
+<li>Protect your data with account-only cloud access (owner-only rules) and on-device app lock options.</li>
+<li>Never sell your personal data or read your personal messages.</li>
+<li>Be honest about Premium: it is Coming Soon, and no payment will be taken until it officially launches.</li></ul>
+<h4>Ownership</h4>
+<p>FinSab, its logo and design belong to The Artful Developers. Your financial entries and profile information belong to you.</p>
+<h4>Liability</h4>
+<p>FinSab is a tracking tool. We are not responsible for financial decisions made using the app, or for data loss caused by device loss, uninstalling without backup, or events beyond our control. Please export backups regularly.</p>
+<h4>Governing law</h4>
+<p>This agreement is governed by the laws of India. Disputes will first be resolved by friendly discussion — write to <b>aniruddhcoder27@gmail.com</b>.</p>
+<p>By creating a FinSab account, you confirm you have read and agree to this User Agreement, the Terms of Service and the Privacy Policy.</p>`}};
+function policyDoc(k){const d=POLICIES[k];if(!d)return;
+const el=document.createElement('div');el.className='mdl';el.id='mdl';
+el.innerHTML='<div class="bx" style="max-width:560px;width:100%"><h3>'+d.t+'</h3><div class="pol">'+d.b+'</div><button class="bt" style="margin-top:14px" onclick="closeModal()">I understand</button></div>';
+el.onclick=e=>{if(e.target===el)closeModal()};document.body.appendChild(el)}
+
 const LOKEY=KEY+'logoutAt';
 function lo(){const at=+localStorage.getItem(LOKEY)||0;
 if(at&&at>Date.now())return toast('Logout is already scheduled');
@@ -1207,6 +1270,10 @@ toggleRow('🔔','Notifications','Budget alerts and daily reminders','notif','no
 `<div class="lr"><span>⏰ Daily reminder time</span><input type="time" class="in sm" style="width:120px" value="${S.set.reminder||'20:00'}" onchange="S.set.reminder=this.value;saveSet()"></div>`+
 toggleRow('🔒','App lock','Fingerprint / face with PIN backup. Your PIN is saved to your account, so it works after signing in again.','bio','bioToggle()')+
 `<div class="lr" onclick="showGuide(true)"><span>🧭 App guide<small class="mu" style="display:block">Replay the tour of goals, recurring, AI and more</small></span><i>›</i></div>`+
+'</div><h6>LEGAL</h6><div class="grp">'+
+`<div class="lr" onclick="policyDoc('privacy')"><span>🛡️ Privacy Policy<small class="mu" style="display:block">What we collect and how your data is protected</small></span><i>›</i></div>`+
+`<div class="lr" onclick="policyDoc('terms')"><span>📜 Terms of Service<small class="mu" style="display:block">The rules for using FinSab</small></span><i>›</i></div>`+
+`<div class="lr" onclick="policyDoc('agreement')"><span>🤝 User Agreement<small class="mu" style="display:block">Your agreement with The Artful Developers</small></span><i>›</i></div>`+
 '</div>';
 const vInsights=()=>{const L=FL();if(!L)return ins();
 const list=L.insights(S.tx,ym(),S.tb,R);
