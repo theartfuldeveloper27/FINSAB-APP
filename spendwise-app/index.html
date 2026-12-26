@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SpendWISE"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#5856d6"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>SpendWISE – Money Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FinSab"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#5856d6"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>FinSab – Smart Money Tracker</title>
 <style>
 :root{--bg:#f3f4fb;--card:#fff;--tx:#1b1d2a;--mu:#7a7f94;--pr:#5b4bdb;--pr2:#8b7bff;--inc:#12a37f;--exp:#ef5a6f;--bd:#e6e8f2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11121a;--card:#1c1e2b;--tx:#eceefb;--mu:#8e93ab;--bd:#2a2d3f;--pr:#7a69f5;--inc:#2cc9a0;color-scheme:dark}}
@@ -117,7 +117,7 @@ nav{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));tran
  background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 45%,rgba(255,255,255,.20));
  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
  box-shadow:0 14px 38px rgba(30,25,90,.28),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.18);
- touch-action:none;will-change:transform;z-index:15}
+ touch-action:none;z-index:15}
 :root[data-theme="dark"] nav{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.10));border-color:rgba(255,255,255,.22)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.10));border-color:rgba(255,255,255,.22)}}
 nav .gl{position:absolute;top:5px;bottom:5px;border-radius:22px;background:linear-gradient(160deg,rgba(125,122,255,.42),rgba(88,86,214,.30));
@@ -142,9 +142,17 @@ nav.dragging{transition:none;box-shadow:0 22px 50px rgba(30,25,90,.4),inset 0 1p
 .mdl .bt{margin-top:16px}.mdl .danger{background:var(--exp)}
 .bt:disabled{opacity:.55}
 .an>*{animation-duration:.34s}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:58px;height:58px;border-radius:17px;box-shadow:0 12px 28px rgba(108,77,255,.45)}
+.brand b{font-size:34px;letter-spacing:-.02em}.brand b i{font-style:normal;color:#ffb830}
+.fld{margin:0}.fld label{display:block;font-size:13px;font-weight:600;color:var(--mu);margin:14px 2px 5px}
+.fld .in,.fld select{margin:0}.err{color:var(--exp);font-size:13px;margin:5px 2px 0;display:none}
+.stepbar{display:flex;gap:6px;margin:16px 0 4px}.stepbar i{flex:1;height:5px;border-radius:3px;background:var(--bd)}.stepbar i.on{background:linear-gradient(90deg,var(--pr),#ffb830)}
+nav.sliding .gl{transition:none}
+nav button span{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.syncrow{display:flex;align-items:center;gap:8px}
 </style></head><body>
 <header>
- <div class="tp"><b id="hi" style="font-size:18px">💸 SpendWISE</b><span><i id="sy" class="sy" title="Sync status"></i><button onclick="th()" aria-label="Theme">🌓</button></span></div>
+ <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span><i id="sy" class="sy" title="Sync status"></i><button onclick="th()" aria-label="Theme">🌓</button></span></div>
  <div class="mnr"><button onclick="mv(-1)">‹</button><b id="mn"></b><button onclick="mv(1)">›</button></div>
  <div class="hero"><small>Balance this month</small><b id="sb"></b></div><div class="pills"><div>↓ Income<b id="si"></b></div><div>↑ Expense<b id="se"></b></div></div>
 </header>
@@ -222,8 +230,8 @@ return `<div class="card pd"><small class="mu">Net balance</small><b style="font
 ''}
 function addAc(){const n=$('#an').value.trim(),b=parseFloat($('#ab').value)||0;if(!n)return toast('Enter a name');S.acc.push({id:uid(),n,b});save();render()}
 function delAc(id){if(S.tx.some(t=>t.ac==id||t.to==id))return toast('This account has entries');if(S.acc.length<2)return toast('Keep at least one account');S.acc=S.acc.filter(a=>a.id!=id);save();render()}
-async function ex(){toast('Excel file ban rahi hai…');const rows=S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).map(t=>({Date:t.d,Type:t.t=='i'?'Income':t.t=='e'?'Expense':'Transfer',Category:t.c||'',Amount:t.a,Account:an(t.ac),Note:t.n||''}));
-try{await Cloud.exportExcel(rows)}catch(e){toast('Export failed — dobara try karo')}}
+async function ex(){toast('Preparing your Excel file…');const rows=S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).map(t=>({Date:t.d,Type:t.t=='i'?'Income':t.t=='e'?'Expense':'Transfer',Category:t.c||'',Amount:t.a,Account:an(t.ac),Note:t.n||''}));
+try{await Cloud.exportExcel(rows)}catch(e){toast('Export failed — please try again')}}
 /* ---- Excel/CSV import with smart column mapping ---- */
 const HDR={date:['date','day','time','datetime','txn date','transaction date','value date'],
 amount:['amount','amt','value','sum','total','price','money','debit','credit','expense','income'],
@@ -246,13 +254,13 @@ let t=/inc|credit|received|deposit|salary/.test(ty)?'i':/trans/.test(ty)?'t':'e'
 if(a<0){a=Math.abs(a);if(!ty)t='e'}
 return{d,a,t,c:cat,n:note,acc}}
 let impRows=null;
-async function impFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;toast('File padh raha hun…');
+async function impFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;toast('Reading your file…');
 try{const buf=await f.arrayBuffer();const raw=await Cloud.parseSheet(buf);
 const rows=raw.map(mapRow).filter(Boolean);
-if(!rows.length)return toast('Is file me samajh aane wala data nahi mila');
+if(!rows.length)return toast('No readable data found in this file');
 impRows=rows;const inc=rows.filter(r=>r.t=='i').length;
-showModal('📥 Import preview',rows.length+' entries mili ('+inc+' income, '+(rows.length-inc)+' expense/transfer).<br>Pehli entry: '+esc(rows[0].d)+' · '+R(rows[0].a)+(rows[0].c?' · '+esc(rows[0].c):'')+'<br><br>Ye entries tumhare FinSab me add kar dun? Category/account na mile to khud ban jayega.','Haan, import karo','impConfirm()')}
-catch(e){toast('File nahi khuli — Excel (.xlsx) ya CSV file bhejo')}}
+showModal('📥 Import preview',rows.length+' entries found ('+inc+' income, '+(rows.length-inc)+' expense/transfer).<br>First entry: '+esc(rows[0].d)+' · '+R(rows[0].a)+(rows[0].c?' · '+esc(rows[0].c):'')+'<br><br>Add these entries to FinSab? Missing categories and accounts will be created automatically.','Import entries','impConfirm()')}
+catch(e){toast('Could not open that file — please choose an Excel (.xlsx) or CSV file')}}
 function impConfirm(){closeModal();if(!impRows)return;let added=0;
 impRows.forEach(r=>{let ac=S.acc.find(a=>a.n.toLowerCase()==r.acc.toLowerCase());
 if(!ac&&r.acc){ac={id:uid(),n:r.acc,b:0};S.acc.push(ac)}ac=ac||S.acc[0];
@@ -261,7 +269,7 @@ if(r.t=='t')o.to=(S.acc.find(a=>a.id!=ac.id)||ac).id;
 else{let c=r.c||'Other';if(!S.cats[r.t].some(x=>x[1].toLowerCase()==c.toLowerCase()))S.cats[r.t].push(['🏷️',c]);
 o.c=S.cats[r.t].find(x=>x[1].toLowerCase()==c.toLowerCase())[1]}
 S.tx.push(o);added++});
-impRows=null;save();render();toast(added+' entries import ho gayi ✅')}
+impRows=null;save();render();toast(added+' entries imported ✅')}
 
 /* add / edit sheet */
 function nw(t){F={id:null,t:t||'e',d:sd||td(),a:'',c:'',ac:S.acc[0].id,to:(S.acc[1]||S.acc[0]).id,n:''};sheet();setTimeout(()=>$('#am')&&$('#am').focus({preventScroll:true}),60)}
@@ -282,10 +290,10 @@ ${f.t!='t'?`<div class="chips">${S.cats[f.t].map(([e,n],i)=>`<button class="ch $
 <input placeholder="Note (optional)" value="${esc(f.n)}" oninput="F.n=this.value">
 <button class="bt" onclick="sv()">${f.id?'Update':'Save'}</button>${f.id?'<button class="bt" style="margin-top:8px;background:var(--exp)" onclick="dl()">Delete</button>':''}</div>`;const sh=$('#sh');sh.classList.remove('out');sh.classList.toggle('ni',fo);const s2=$('#sh .sp');if(s2&&sy)s2.scrollTop=sy}
 
-const REG=[['India','₹','en-IN','INR'],['United States','$','en-US','USD'],['United Kingdom','£','en-GB','GBP'],['Eurozone','€','de-DE','EUR'],['UAE','AED ','en-AE','AED'],['Canada','C$','en-CA','CAD'],['Australia','A$','en-AU','AUD'],['Singapore','S$','en-SG','SGD'],['Japan','¥','ja-JP','JPY']],LANG=['English','Hindi','Hinglish','Spanish','French','German','Portuguese','Arabic','Bengali','Tamil'];
+const REG=[['India','₹','en-IN','INR','+91'],['United States','$','en-US','USD','+1'],['United Kingdom','£','en-GB','GBP','+44'],['Eurozone','€','de-DE','EUR','+49'],['UAE','AED ','en-AE','AED','+971'],['Canada','C$','en-CA','CAD','+1'],['Australia','A$','en-AU','AUD','+61'],['Singapore','S$','en-SG','SGD','+65'],['Japan','¥','ja-JP','JPY','+81'],['Pakistan','Rs ','en-PK','PKR','+92'],['Bangladesh','৳','bn-BD','BDT','+880'],['Nepal','Rs ','ne-NP','NPR','+977'],['Sri Lanka','Rs ','en-LK','LKR','+94'],['Saudi Arabia','SAR ','ar-SA','SAR','+966'],['Qatar','QAR ','ar-QA','QAR','+974'],['Kuwait','KWD ','ar-KW','KWD','+965'],['Malaysia','RM','ms-MY','MYR','+60'],['Indonesia','Rp','id-ID','IDR','+62'],['Philippines','₱','en-PH','PHP','+63'],['South Africa','R','en-ZA','ZAR','+27'],['Nigeria','₦','en-NG','NGN','+234'],['Brazil','R$','pt-BR','BRL','+55'],['Mexico','$','es-MX','MXN','+52'],['China','¥','zh-CN','CNY','+86'],['South Korea','₩','ko-KR','KRW','+82'],['Switzerland','CHF ','de-CH','CHF','+41'],['New Zealand','NZ$','en-NZ','NZD','+64']],LANG=['English','Hindi','Spanish','French','German','Portuguese','Arabic','Bengali','Tamil'];
 let OB=null;
 const obx=()=>{OB=null;$('#ob').style.display='none'};
-function obd(){const n=OB.n.trim(),r=REG[OB.r];if(!n)return toast('Please enter your name');S.pf={name:n,r:OB.r,cur:r[1],loc:r[2],code:r[3],lang:OB.l};save();obx();render()}
+function obd(){const n=OB.n.trim(),r=REG[OB.r];if(!n)return toast('Please enter your name');S.pf={...(S.pf||{}),name:n,r:OB.r,country:r[0],cur:r[1],loc:r[2],code:r[3],lang:OB.l};save();if(window.Cloud&&Cloud.saveProfile)Cloud.saveProfile(S.pf);obx();render()}
 function ins(){const m=mt(),ex=m.filter(t=>t.t=='e'),I=sm(m,'i'),E=sm(ex,'e');if(!ex.length)return '';const by={};ex.forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
 const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0],big=ex.reduce((a,b)=>b.a>a.a?b:a),n=new Date(Y,M+1,0).getDate(),dy=ym()==tm()?D.getDate():n,c=[];
 c.push(['🏆',`Top spend: <b>${esc(top[0])}</b> · ${R(top[1])} (${Math.round(top[1]/E*100)}%)`]);
@@ -301,35 +309,69 @@ F.c=((S.cats[F.t]||[]).find(c=>c[1].toLowerCase()==String(j.category).toLowerCas
 const ini=n=>(n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'👤').toUpperCase();
 const GI='<b style="font:700 21px system-ui;background:conic-gradient(from -45deg,#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);-webkit-background-clip:text;background-clip:text;color:transparent">G</b>',
 APL='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
-CC=['+91','+1','+44','+971','+61','+65','+81','+49'];
+CC=['+91','+1','+44','+971','+61','+65','+81','+49','+92','+880','+977','+94','+966','+974','+965','+60','+62','+63','+27','+234','+55','+52','+86','+82','+41','+64'];
 const obs=[
-()=>`<div class="obx wl"><div class="logo">💸</div><h1>SpendWISE</h1><p class="mu big">Your money, beautifully organised.</p>${[['📒','Track everything','Expenses, income and transfers in seconds'],['🎯','Stay on budget','Category budgets with live progress'],['✨','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=1;ob()">Continue</button></div></div>`,
-()=>`<div class="obx au"><div class="logo">💸</div><h1>Login or Sign up</h1><p class="mu">Continue to keep your money data in one place.</p><div class="bot"><button class="ab pn" onclick="OB.s=2;ob()">📱 Continue with phone number</button><button class="ab" onclick="OB.s=4;ob()">✉️ Continue with email</button></div></div>`,
-()=>`<div class="obx au"><h1>Your phone number</h1><p class="mu">We'll text you a 6-digit code.</p><div class="grp ph" style="margin-top:22px"><select id="cc">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="pn" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}" onkeydown="if(event.key=='Enter')sendOtp()"></div><div class="bot"><button class="bt" onclick="sendOtp()">Send code</button><button class="ghost" onclick="OB.s=1;ob()">Back</button></div></div>`,
-()=>`<div class="obx au"><h1>Enter the code</h1><p class="mu">Sent to ${esc(OB.c+' '+OB.pn)}</p><div class="grp" style="margin-top:22px"><input id="otp" class="in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==6)vf()"></div><div class="bot"><button class="bt" onclick="vf()">Verify</button><button class="ghost" onclick="OB.s=2;ob()">Change number</button>
-<button class="ghost" onclick="resendOtp()">Code nahi aaya? Dobara bhejo</button></div></div>`,
-()=>`<div class="obx au"><h1>Email</h1><p class="mu">Sign in or create an account with your email.</p><div class="grp" style="margin-top:18px"><input id="em" class="in" type="email" autocomplete="email" placeholder="Email address" value="${esc(OB.em||'')}" onkeydown="if(event.key=='Enter')document.getElementById('pw').focus()"><input id="pw" class="in" type="password" autocomplete="current-password" placeholder="Password (min 6 characters)" value="${esc(OB.pw||'')}" onkeydown="if(event.key=='Enter')emailAuth(false)" style="margin-top:8px"></div><div class="bot"><button class="bt" onclick="emailAuth(false)">Sign in</button><button class="ghost" onclick="emailAuth(true)">Create account</button>
-<button class="ghost" onclick="forgotPw()">Forgot password?</button><button class="ghost" onclick="OB.s=1;ob()">Back</button></div></div>`,
+()=>`<div class="obx wl"><div class="brand" style="justify-content:center;margin-top:36px"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['📒','Track everything','Expenses, income and transfers in seconds'],['☁️','Synced & safe','Your data backed up to your cloud account'],['✨','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=1;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
+()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Set up FinSab in under a minute. Your data syncs securely to your account.</p>
+<div class="stepbar"><i class="on"></i><i class="on"></i><i></i></div>
+<h6 style="margin-left:0">YOUR DETAILS</h6>
+<div class="fld"><label for="cn">Full name</label><input id="cn" class="in" autocomplete="name" placeholder="e.g. Aniruddh Saxena" value="${esc(OB.n||'')}"><p class="err" id="e-cn"></p></div>
+<div class="fld"><label for="ccountry">Country</label><select id="ccountry" class="in" onchange="OB.r=+this.value;OB.c=REG[OB.r][4];OB.cur=REG[OB.r][3];ob()">${REG.map((x,i)=>`<option value="${i}" ${OB.r==i?'selected':''}>${x[0]} (${x[4]})</option>`).join('')}</select></div>
+<div class="fld"><label for="cphone">Phone number</label><div class="grp ph"><select id="cdial" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="cphone" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}"></div><p class="err" id="e-cphone"></p></div>
+<h6 style="margin-left:0">SIGN-IN DETAILS</h6>
+<div class="fld"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"><p class="err" id="e-cem"></p></div>
+<div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters" value="${esc(OB.pw||'')}"><p class="err" id="e-cpw"></p></div>
+<h6 style="margin-left:0">MONEY PREFERENCES</h6>
+<div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
+<div class="bot"><button class="bt" id="cabtn" onclick="createAccount()">Create account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`},
+()=>`<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p>
+<div class="fld" style="margin-top:14px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
+<div class="fld"><label for="pw">Password</label><input id="pw" class="in" type="password" autocomplete="current-password" placeholder="Your password" value="${esc(OB.pw||'')}" onkeydown="if(event.key=='Enter')emailAuth(false)"></div>
+<div class="bot"><button class="bt" onclick="emailAuth(false)">Sign in</button>
+<button class="ab" style="margin-top:10px" onclick="OB.s=3;ob()">📱 Sign in with phone number</button>
+<button class="ghost" onclick="forgotPw()">Forgot password?</button>
+<button class="ghost" onclick="OB.s=1;ob()">New to FinSab? <b>Create an account</b></button></div></div>`,
+()=>`<div class="obx au"><h1>Your phone number</h1><p class="mu">We'll text you a 6-digit verification code.</p><div class="grp ph" style="margin-top:22px"><select id="cc" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="pn" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}" onkeydown="if(event.key=='Enter')sendOtp()"></div><div class="bot"><button class="bt" onclick="sendOtp()">Send code</button><button class="ghost" onclick="OB.s=2;ob()">Back to sign in</button></div></div>`,
+()=>`<div class="obx au"><h1>Enter the code</h1><p class="mu">Sent to ${esc(OB.c+' '+OB.pn)}</p><div class="grp" style="margin-top:22px"><input id="otp" class="in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==6)vf()"></div><div class="bot"><button class="bt" onclick="vf()">Verify and sign in</button><button class="ghost" onclick="OB.s=3;ob()">Change number</button>
+<button class="ghost" onclick="resendOtp()">Didn't get the code? Resend</button></div></div>`,
 ()=>{const E=S.pf&&S.user;return `<div class="obx"><h1>${E?'Edit Profile':'Set up your profile'}</h1><div class="av" id="av">${ini(OB.n)}</div><div class="grp"><input class="in" placeholder="Your name" autocomplete="name" value="${esc(OB.n)}" oninput="OB.n=this.value;$('#av').textContent=ini(this.value)"></div><h6>REGION & CURRENCY</h6><div class="grp">${REG.map((r,i)=>`<div class="lr" onclick="sel('r',${i},this)"><span>${r[0]}</span><small class="mu">${r[1].trim()}${(1234567).toLocaleString(r[2])}</small>${OB.r==i?'<i>✓</i>':''}</div>`).join('')}</div><h6>AI REPLY LANGUAGE</h6><div class="grp">${LANG.map(l=>`<div class="lr" onclick="sel('l','${l}',this)"><span>${l}</span>${OB.l==l?'<i>✓</i>':''}</div>`).join('')}</div><div class="bot"><button class="bt" onclick="obd()">${E?'Save':'Get started'}</button>${E?'<button class="ghost" onclick="obx()">Cancel</button>':''}</div></div>`}];
 
-function ob(){const P=S.pf;if(!OB)OB={n:P?P.name:'',r:P?P.r:0,l:P?P.lang:'English',s:P?(S.user?5:1):0,c:'+91',pn:''};const o=$('#ob');o.innerHTML=obs[OB.s]();o.scrollTop=0;o.style.display='block'}
+
+function ob(){const P=S.pf;if(!OB)OB={n:P?P.name:'',r:P?P.r:0,l:P?P.lang:'English',s:P?(S.user?5:2):0,c:P&&REG[P.r]?REG[P.r][4]:'+91',pn:P?P.phone||'':'',em:'',pw:'',cur:P?P.code:''};const o=$('#ob');o.innerHTML=obs[OB.s]();o.scrollTop=0;o.style.display='block'}
 const erm=e=>{if(window.Cloud&&typeof Cloud.err==='function')return Cloud.err(e);const m=(e&&(e.code||e.message)||'')+'';if(/cancel|closed/i.test(m))return'Sign-in cancelled';if(/invalid-email/i.test(m))return'Enter a valid email address';if(/wrong-password|invalid-credential|user-not-found/i.test(m))return'Wrong email or password';if(/email-already-in-use/i.test(m))return'This email is already registered – try Sign in';if(/weak-password/i.test(m))return'Password must be at least 6 characters';if(/too-many-requests/i.test(m))return'Too many attempts. Please wait a moment';if(/network|unavailable/i.test(m))return'Network error. Check your connection';return'Sign-in failed. Check internet and try again.'};
-async function emailAuth(register){const em=(($('#em')||{}).value||'').trim(),pw=($('#pw')||{}).value||'';if(!em||!em.includes('@'))return toast('Sahi email daalo');if(!pw||pw.length<6)return toast('Password kam se kam 6 characters ka ho');if(OB.b)return;OB.b=1;OB.em=em;OB.pw=pw;
+function ferr(id,msg){const e=document.getElementById('e-'+id);if(e){e.textContent=msg||'';e.style.display=msg?'block':'none'}return !msg}
+async function createAccount(){if(OB.b)return;
+const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),em=$('#cem').value.trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
+let ok=true;
+ok=ferr('cn',n.length<2?'Please enter your full name':'')&&ok;
+ok=ferr('cphone',ph.length<7||ph.length>12?'Enter a valid phone number':'')&&ok;
+ok=ferr('cem',!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Enter a valid email address':'')&&ok;
+ok=ferr('cpw',pw.length<6?'Password must be at least 6 characters':'')&&ok;
+if(!ok)return toast('Please fix the highlighted fields');
+OB.n=n;OB.c=dial;OB.pn=ph;OB.em=em;OB.pw=pw;OB.b=1;
+const btn=$('#cabtn');if(btn){btn.disabled=true;btn.textContent='Creating your account…'}
+const curReg=REG.find(x=>x[3]==cur)||r;
+S.pf={name:n,r:OB.r,country:r[0],phone:dial+ph,cur:curReg[1],loc:curReg[2],code:cur,lang:'English'};
+try{const u=await Cloud.emailRegister(em,pw);S.user=u;save();
+if(window.Cloud&&Cloud.saveProfile)await Cloud.saveProfile(S.pf);
+OB.b=0;obx();render();toast('Welcome to FinSab, '+n.split(' ')[0]+' 🎉')}
+catch(e){OB.b=0;if(btn){btn.disabled=false;btn.textContent='Create account'}toast(erm(e))}}
+async function emailAuth(register){const em=(($('#em')||{}).value||'').trim(),pw=($('#pw')||{}).value||'';if(!em||!em.includes('@'))return toast('Enter a valid email address');if(!pw||pw.length<6)return toast('Password must be at least 6 characters');if(OB.b)return;OB.b=1;OB.em=em;OB.pw=pw;
 const btns=document.querySelectorAll('#ob .bt,#ob .ghost');btns.forEach(b=>b.disabled=true);
-const main=document.querySelector('#ob .bt');if(main)main.textContent=register?'Account ban raha hai…':'Sign in ho raha hai…';
+const main=document.querySelector('#ob .bt');if(main)main.textContent=register?'Creating your account…':'Signing in…';
 try{const u=register?await Cloud.emailRegister(em,pw):await Cloud.emailSignIn(em,pw);await fin(u)}
 catch(e){toast(erm(e));btns.forEach(b=>b.disabled=false);if(main)main.textContent='Sign in'}
 if(OB)OB.b=0}
-async function forgotPw(){const em=(($('#em')||{}).value||'').trim();if(!em||!em.includes('@'))return toast('Pehle apna email daalo');
-try{await Cloud.emailReset(em);toast('📧 Password reset link email par bhej diya')}catch(e){toast(erm(e))}}
+async function forgotPw(){const em=(($('#em')||{}).value||'').trim();if(!em||!em.includes('@'))return toast('Enter your email address first');
+try{await Cloud.emailReset(em);toast('📧 Password reset link sent to your email')}catch(e){toast(erm(e))}}
 
 async function au(m){toast('Use Phone or Email to sign in')}
-function sendOtp(){const c=$('#cc').value,n=$('#pn').value.replace(/\D/g,'');if(n.length<7||n.length>12)return toast('Sahi phone number daalo');if(OB.b)return;OB.b=1;OB.c=c;OB.pn=n;toast('Code bheja ja raha hai…');
+function sendOtp(){const c=$('#cc').value,n=$('#pn').value.replace(/\D/g,'');if(n.length<7||n.length>12)return toast('Enter a valid phone number');if(OB.b)return;OB.b=1;OB.c=c;OB.pn=n;toast('Sending your code…');
 Cloud.sendCode(c+n).then(async r=>{OB.b=0;
 if(r&&r.auto){try{await fin(await Cloud.verify('',c+' '+n))}catch(e){toast(erm(e))}return}
 OB.s=3;ob();setTimeout(()=>{const e=$('#otp');e&&e.focus({preventScroll:true})},80)}).catch(e=>{OB.b=0;toast(erm(e))})}
-function resendOtp(){if(OB.b)return;OB.b=1;toast('Code dobara bheja ja raha hai…');
-Cloud.sendCode(OB.c+OB.pn).then(async r=>{OB.b=0;toast('Naya code bhej diya');
+function resendOtp(){if(OB.b)return;OB.b=1;toast('Resending your code…');
+Cloud.sendCode(OB.c+OB.pn).then(async r=>{OB.b=0;toast('A new code has been sent');
 if(r&&r.auto){try{await fin(await Cloud.verify('',OB.c+' '+OB.pn))}catch(e){toast(erm(e))}}}).catch(e=>{OB.b=0;toast(erm(e))})}
 function vf(){const v=$('#otp').value;if(v.length<6)return toast('Enter the 6-digit code');if(OB.b)return;OB.b=1;Cloud.verify(v,OB.c+' '+OB.pn).then(fin).catch(e=>{if(OB)OB.b=0;toast(erm(e))})}
 async function fin(u){S.user=u;save();await Cloud.start();if(S.pf){obx();render();toast('Welcome back, '+S.pf.name.split(' ')[0])}else{OB.s=5;ob()}}
@@ -340,11 +382,11 @@ d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
 function closeModal(){const d=$('#mdl');if(d)d.remove()}
 const LOKEY=KEY+'logoutAt';
 function lo(){const at=+localStorage.getItem(LOKEY)||0;
-if(at&&at>Date.now())return toast('Logout pehle se scheduled hai');
-showModal('⚠️ Logout karein?','Security ke liye logout <b>1 ghante baad</b> hoga. Tab tak tum app use kar sakte ho aur Account screen se kabhi bhi cancel kar sakte ho.<br><br>Tumhari entries is device par surakshit rahengi.','Haan, 1 ghante baad logout karo','confirmLogout()',1)}
+if(at&&at>Date.now())return toast('Logout is already scheduled');
+showModal('⚠️ Log out?','For your security, you will be logged out <b>in 1 hour</b>. Until then you can keep using FinSab, and you can cancel anytime from the Account screen.<br><br>Your entries stay safe on this device and in your cloud account.','Log out in 1 hour','confirmLogout()',1)}
 function confirmLogout(){closeModal();localStorage.setItem(LOKEY,String(Date.now()+3600000));render();
-toast('⏳ Logout 1 ghante me hoga — Account se cancel kar sakte ho')}
-function cancelLogout(){localStorage.removeItem(LOKEY);render();toast('Logout cancel ho gaya ✅')}
+toast('⏳ Logout scheduled in 1 hour — cancel anytime from Account')}
+function cancelLogout(){localStorage.removeItem(LOKEY);render();toast('Logout cancelled ✅')}
 async function doLogout(){localStorage.removeItem(LOKEY);toast('Logging out…');
 try{await Cloud.out()}catch(e){}S.user=null;save();location.reload()}
 function checkLogout(){const at=+localStorage.getItem(LOKEY)||0;
@@ -355,9 +397,9 @@ checkLogout();
 function vMe(){const P=S.pf||{name:'',r:0,lang:''},u=S.user||{},g=REG[P.r]||REG[0];
 const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0),at=+localStorage.getItem(LOKEY)||0;
 const left=at?Math.max(0,Math.ceil((at-Date.now())/60000)):0;
-return (at&&left?'<div class="lobanner">⏳ <b>Logout scheduled hai</b> — lagbhag '+left+' minute me logout ho jayega.<button onclick="cancelLogout()">Logout cancel karo</button></div>':'')+
+return (at&&left?'<div class="lobanner">⏳ <b>Logout scheduled</b> — you will be logged out in about '+left+' minutes.<button onclick="cancelLogout()">Cancel logout</button></div>':'')+
 '<div class="mehero"><div class="av">'+ini(P.name)+'</div><b style="font-size:22px">'+esc(P.name)+'</b><br><small>'+
-(u.m=='Phone'?'📱 '+esc(u.ph):u.m=='Email'?'✉️ '+esc(u.email||'Email se signed in'):u.m?'Signed in with '+esc(u.m):'')+
+(u.m=='Phone'?'📱 '+esc(u.ph):u.m=='Email'?'✉️ '+esc(u.email||'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>✏️ Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.lang)+'</small><i>›</i></div></div>'+
 '<h6>DATA</h6><div class="grp">'+
@@ -370,19 +412,34 @@ document.querySelectorAll('nav button').forEach(b=>b.querySelector('span').inner
 const nav=document.querySelector('nav'),gl=document.createElement('i');gl.className='gl';nav.prepend(gl);
 window._navGl=()=>{const b=nav.querySelector('button.on');if(!b)return;gl.style.left=b.offsetLeft+'px';gl.style.width=b.offsetWidth+'px'};
 addEventListener('resize',()=>window._navGl());
-try{const pos=JSON.parse(localStorage.getItem(KEY+'navpos'));if(pos){nav.style.left=pos.x+'px';nav.style.top=pos.y+'px';nav.style.bottom='auto';nav.style.transform='none'}}catch(e){}
+try{localStorage.removeItem(KEY+'navpos')}catch(e){}
+/* Liquid contents: bar stays fixed; finger slides across tabs, the glass
+   indicator stretches/flows with the finger, icons swell by proximity,
+   release selects the nearest tab with a springy settle. */
 let nd=null;
-nav.addEventListener('pointerdown',e=>{nd={x:e.clientX,y:e.clientY,r:nav.getBoundingClientRect(),moved:false}});
-nav.addEventListener('pointermove',e=>{if(!nd)return;const dx=e.clientX-nd.x,dy=e.clientY-nd.y;
-if(!nd.moved&&Math.hypot(dx,dy)<14)return;nd.moved=true;nav.classList.add('dragging');
-const nx=Math.min(Math.max(6,nd.r.left+dx),innerWidth-nd.r.width-6);
-const ny=Math.min(Math.max(6,nd.r.top+dy),innerHeight-nd.r.height-6);
-nav.style.left=nx+'px';nav.style.top=ny+'px';nav.style.bottom='auto';nav.style.transform='none'});
-const navUp=()=>{if(!nd)return;const was=nd.moved;nd=null;nav.classList.remove('dragging');
-if(was){const r=nav.getBoundingClientRect();
-if(Math.abs(r.left+r.width/2-innerWidth/2)<60){nav.style.left='50%';nav.style.transform='translateX(-50%)'}
-try{localStorage.setItem(KEY+'navpos',JSON.stringify({x:nav.getBoundingClientRect().left,y:nav.getBoundingClientRect().top}))}catch(e){}
-window._navSuppress=Date.now()+350}};
+const navBtns=[...nav.querySelectorAll('button')];
+function navSlide(x){
+  const r=nav.getBoundingClientRect(),bw=r.width/navBtns.length;
+  const cx=Math.min(Math.max(x-r.left,bw/2),r.width-bw/2);
+  const stretch=1+Math.min(.45,Math.abs(cx-(nd?nd.cx:cx))/bw*.35);
+  gl.style.left=(cx-bw*stretch/2+4)+'px';gl.style.width=(bw*stretch-8)+'px';
+  navBtns.forEach((b,i)=>{const d=Math.abs((i+.5)*bw-cx)/bw;
+    const sc=1+Math.max(0,.38-d*.34);
+    b.querySelector('span').style.transform='scale('+sc+') translateY('+(-Math.max(0,3-d*3))+'px)';
+    b.style.color=d<.5?'var(--pr)':''});
+  if(nd)nd.cx=cx;
+}
+nav.addEventListener('pointerdown',e=>{nd={x:e.clientX,cx:null,moved:false};
+  try{nav.setPointerCapture(e.pointerId)}catch(_){}});
+nav.addEventListener('pointermove',e=>{if(!nd)return;
+  if(!nd.moved&&Math.abs(e.clientX-nd.x)<7)return;
+  if(!nd.moved){nd.moved=true;nav.classList.add('sliding');if(window.Cloud&&Cloud.hap)Cloud.hap()}
+  navSlide(e.clientX)});
+const navUp=e=>{if(!nd)return;const was=nd.moved;nd=null;nav.classList.remove('sliding');
+  navBtns.forEach(b=>{b.querySelector('span').style.transform='';b.style.color=''});
+  if(was){const r=nav.getBoundingClientRect(),bw=r.width/navBtns.length;
+    const i=Math.min(navBtns.length-1,Math.max(0,Math.floor((e.clientX-r.left)/bw)));
+    window._navSuppress=Date.now()+350;go(navBtns[i].dataset.t)}};
 nav.addEventListener('pointerup',navUp);nav.addEventListener('pointercancel',navUp);
 nav.addEventListener('click',e=>{if(window._navSuppress&&Date.now()<window._navSuppress){e.stopPropagation();e.preventDefault()}},true);
 const v=$('#v');let w=null;
@@ -398,12 +455,12 @@ async function ask(t,lb){t=t||($('#qi')?$('#qi').value.trim():'');if(!t||busy)re
 const sp=window.claude?await claude.use('sample'):null;chat.push({r:'u',x:lb||t});const a={r:'a',x:'…'};chat.push(a);busy=true;render();scrollTo(0,document.body.scrollHeight);
 if(!sp){a.x='AI assistant is not connected yet.';busy=false;return render()}
 const h=chat.slice(-9,-2).map(m=>(m.r=='u'?'User: ':'AI: ')+m.x).join('\n');
-const pr=`You are the AI assistant inside a money-manager app. Use ONLY the DATA below (currency: ${S.pf.code}, symbol ${CU()}). The user is ${S.pf.name}; use their first name occasionally. Reply in ${S.pf.lang} (Hinglish = Roman-script Hindi mixed with English) unless the user writes in another language. Be warm, concise and specific: use real figures from the data, short bullets with •, and **bold** for key numbers. Never invent data. If data is empty, say so and suggest adding entries. End longer answers with one practical next step.\nDATA: ${ctx()}\nRECENT CHAT:\n${h}\nUSER: ${t}`;
+const pr=`You are the AI assistant inside a money-manager app. Use ONLY the DATA below (currency: ${S.pf.code}, symbol ${CU()}). The user is ${S.pf.name}; use their first name occasionally. Reply in English unless the user writes in another language. Be warm, concise and specific: use real figures from the data, short bullets with •, and **bold** for key numbers. Never invent data. If data is empty, say so and suggest adding entries. End longer answers with one practical next step.\nDATA: ${ctx()}\nRECENT CHAT:\n${h}\nUSER: ${t}`;
 try{await sp(pr,{cache:false,onText:r=>{a.x=r.text;upd(a)}})}catch(e){a.x=e.code=='not_granted'?'AI permission was not granted.':e.code=='rate_limited'?'Too many requests, please wait a moment.':(e.text||'Something went wrong. Please try again.')}
 busy=false;render();scrollTo(0,document.body.scrollHeight)}
 
 function render(f){const m=mt();$('#mn').textContent=new Date(Y,M).toLocaleString('en-IN',{month:'long',year:'numeric'});
-$('#hi').textContent=S.pf?(D.getHours()<12?'Good morning':D.getHours()<18?'Good afternoon':'Good evening')+', '+S.pf.name.split(' ')[0]:'SpendWISE';cnt($('#si'),sm(m,'i'));cnt($('#se'),sm(m,'e'));cnt($('#sb'),sm(m,'i')-sm(m,'e'));
+$('#hitx').textContent=S.pf?(D.getHours()<12?'Good morning':D.getHours()<18?'Good afternoon':'Good evening')+', '+S.pf.name.split(' ')[0] :'FinSab';cnt($('#si'),sm(m,'i'));cnt($('#se'),sm(m,'e'));cnt($('#sb'),sm(m,'i')-sm(m,'e'));
 $('#v').innerHTML={tx:vTx,cal:vCal,st:vSt,bd:vBd,ac:vAc,ai:vAi,me:vMe}[tab]();
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));if(window._navGl)requestAnimationFrame(window._navGl);$('.fab').classList.toggle('hid',tab=='ai'||tab=='me');
 if(f){const e=$('.sr');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
@@ -413,6 +470,10 @@ window.ob = typeof ob === 'function' ? ob : window.ob;
 window.obx = typeof obx === 'function' ? obx : window.obx;
 window.cl = typeof cl === 'function' ? cl : window.cl;
 window.go = typeof go === 'function' ? go : window.go;
+window.render = typeof render === 'function' ? render : window.render;
+window._syncUi=function(st){const t=document.getElementById('sytx'),d=document.getElementById('sy2');if(!t)return;
+t.textContent={synced:'Synced to your cloud account',syncing:'Syncing…',pending:'Sync pending — will retry automatically',error:'Offline — changes will sync when you reconnect',local:'On this device only — sign in to sync'}[st]||'Cloud sync';
+if(d)d.className='sy '+(st=='syncing'?'sync':st=='synced'?'':'off')};
 Object.defineProperty(window, 'OB', { get(){ return OB; }, set(v){ OB = v; }, configurable: true });
 Object.defineProperty(window, 'F', { get(){ return F; }, set(v){ F = v; }, configurable: true });
 Object.defineProperty(window, 'tab', { get(){ return tab; }, set(v){ tab = v; }, configurable: true });

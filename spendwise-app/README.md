@@ -1,4 +1,4 @@
-# SpendWISE – Stable Android APK (Auth-only Firebase)
+# FinSab – Stable Android APK (Auth-only Firebase)
 
 Existing UI, colours, layouts, animations and **localStorage** financial data are preserved.  
 Firestore / cloud database sync has been removed. Firebase is used **only** for authentication.

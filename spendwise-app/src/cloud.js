@@ -1,12 +1,13 @@
 /**
- * SpendWISE – Auth layer (Firebase Authentication only)
+ * FinSab – Auth layer (Firebase Authentication only)
  *
  * Supported:
  *   - Phone Number + OTP  (Capacitor plugin + JS credential)
  *   - Email + Password    (Firebase JS SDK only)
  *
- * NOT used: Google, Apple, Firestore, Realtime Database, Storage
- * All financial data stays in localStorage (key: paisapal1)
+ * Data: offline-first localStorage (key: paisapal1) + Firestore cloud sync
+ * under users/{uid} (profile doc, entries/ and wallets/ subcollections),
+ * last-write-wins per entry id via updatedAt. Guest = local only.
  */
 
 import { initializeApp } from 'firebase/app';
@@ -30,6 +31,8 @@ import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import cfg from './firebase-config.js';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
+import { updateProfile } from 'firebase/auth';
 
 const isPlaceholder =
   !cfg ||
@@ -39,12 +42,13 @@ const isPlaceholder =
 
 if (isPlaceholder) {
   console.error(
-    '[SpendWISE] Firebase config is incomplete. Edit src/firebase-config.js with your Web app credentials from Firebase Console.'
+    '[FinSab] Firebase config is incomplete. Edit src/firebase-config.js with your Web app credentials from Firebase Console.'
   );
 }
 
 let app = null;
 let auth = null;
+let db = null;
 
 try {
   if (!isPlaceholder) {
@@ -52,9 +56,10 @@ try {
     // Capacitor WebView: default IndexedDB persistence is unreliable and
     // silently drops the session, so use localStorage persistence.
     auth = initializeAuth(app, { persistence: browserLocalPersistence });
+    try { db = getFirestore(app); } catch (_) { db = null; }
   }
 } catch (e) {
-  console.error('[SpendWISE] Firebase initializeApp failed:', e && e.message ? e.message : e);
+  console.error('[FinSab] Firebase initializeApp failed:', e && e.message ? e.message : e);
   auth = null;
 }
 
@@ -107,12 +112,117 @@ function mapAuthError(e) {
   if (/captcha|recaptcha/i.test(s))
     return 'Verification check failed. Check internet and try again';
   if (/timeout/i.test(s))
-    return 'Code bhejne me time lag raha hai. Network check karke dobara try karo';
+    return 'Sending the code is taking too long. Check your network and try again';
   if (/operation-not-allowed/i.test(s))
     return 'This sign-in method is disabled in Firebase Console';
   if (/app-not-authorized|invalid-app-credential|missing-client/i.test(s))
     return 'Android app not authorised. Add SHA-1 and google-services.json in Firebase Console';
   return 'Sign-in failed. Check internet and try again';
+}
+
+
+/* ---------------- Firestore cloud sync (offline-first) ---------------- */
+let syncState = 'local'; // local | syncing | synced | pending | error
+let pushTimer = null;
+let syncing = false;
+const HASH_KEY = 'finsabSyncHashes';
+function setSync(state) {
+  syncState = state;
+  const e = document.getElementById('sy');
+  if (e) e.className = 'sy ' + (state === 'syncing' ? 'sync' : state === 'synced' ? '' : 'off');
+  if (typeof window._syncUi === 'function') { try { window._syncUi(state); } catch (_) {} }
+}
+function hashes() { try { return JSON.parse(localStorage.getItem(HASH_KEY)) || {}; } catch (_) { return {}; } }
+function saveHashes(h) { try { localStorage.setItem(HASH_KEY, JSON.stringify(h)); } catch (_) {} }
+const hashOf = (o) => { const c = { ...o }; delete c.updatedAt; return JSON.stringify(c); };
+function uidNow() { return auth && auth.currentUser ? auth.currentUser.uid : null; }
+
+async function pullCloud() {
+  const uid = uidNow(); if (!uid || !db || !window.S) return;
+  const S = window.S;
+  const [profSnap, entSnap, walSnap] = await Promise.all([
+    getDoc(doc(db, 'users', uid)),
+    getDocs(collection(db, 'users', uid, 'entries')),
+    getDocs(collection(db, 'users', uid, 'wallets'))
+  ]);
+  const h = hashes();
+  entSnap.forEach((d) => {
+    const remote = d.data(); const local = S.tx.find((t) => t.id === d.id);
+    if (!local) { S.tx.push({ ...remote, id: d.id }); }
+    else if ((remote.updatedAt || 0) > (local.updatedAt || 0)) { Object.assign(local, remote, { id: d.id }); }
+    const cur = S.tx.find((t) => t.id === d.id); if (cur) h['e:' + d.id] = hashOf(cur);
+  });
+  walSnap.forEach((d) => {
+    const remote = d.data(); const local = S.acc.find((a) => a.id === d.id);
+    if (!local) S.acc.push({ ...remote, id: d.id });
+    else if ((remote.updatedAt || 0) > (local.updatedAt || 0)) Object.assign(local, remote, { id: d.id });
+    const cur = S.acc.find((a) => a.id === d.id); if (cur) h['w:' + d.id] = hashOf(cur);
+  });
+  if (profSnap.exists()) {
+    const p = profSnap.data();
+    if ((p.updatedAt || 0) > (S.pfUpdatedAt || 0)) {
+      if (p.profile) S.pf = { ...(S.pf || {}), ...p.profile };
+      if (p.bud) S.bud = p.bud;
+      if (typeof p.tb === 'number') S.tb = p.tb;
+      if (p.cats) S.cats = p.cats;
+      S.pfUpdatedAt = p.updatedAt || 0;
+    }
+  }
+  saveHashes(h);
+  try { localStorage.setItem('paisapal1', JSON.stringify(S)); } catch (_) {}
+  if (typeof window.render === 'function') window.render();
+}
+
+async function pushCloud() {
+  const uid = uidNow();
+  if (!uid || !db || !window.S || syncing) { if (!uid) setSync('local'); return; }
+  syncing = true; setSync('syncing');
+  try {
+    const S = window.S; const h = hashes(); const now = Date.now(); const jobs = [];
+    const seen = new Set();
+    for (const t of S.tx) {
+      seen.add('e:' + t.id);
+      if (h['e:' + t.id] !== hashOf(t)) {
+        t.updatedAt = Math.max(now, (t.updatedAt || 0) + 1);
+        jobs.push(setDoc(doc(db, 'users', uid, 'entries', t.id), { ...t }).then(() => { h['e:' + t.id] = hashOf(t); }));
+      }
+    }
+    for (const a of S.acc) {
+      seen.add('w:' + a.id);
+      if (h['w:' + a.id] !== hashOf(a)) {
+        a.updatedAt = Math.max(now, (a.updatedAt || 0) + 1);
+        jobs.push(setDoc(doc(db, 'users', uid, 'wallets', a.id), { ...a }).then(() => { h['w:' + a.id] = hashOf(a); }));
+      }
+    }
+    for (const k of Object.keys(h)) {
+      if (!seen.has(k)) {
+        const [kind, id] = [k.slice(0, 1), k.slice(2)];
+        jobs.push(deleteDoc(doc(db, 'users', uid, kind === 'e' ? 'entries' : 'wallets', id)).then(() => { delete h[k]; }));
+      }
+    }
+    S.pfUpdatedAt = Math.max(now, (S.pfUpdatedAt || 0) + 1);
+    jobs.push(setDoc(doc(db, 'users', uid), {
+      profile: S.pf || null, bud: S.bud || {}, tb: S.tb || 0, cats: S.cats || null,
+      email: (auth.currentUser && auth.currentUser.email) || null,
+      phone: (auth.currentUser && auth.currentUser.phoneNumber) || null,
+      updatedAt: S.pfUpdatedAt
+    }, { merge: true }));
+    await Promise.all(jobs);
+    saveHashes(h);
+    try { localStorage.setItem('paisapal1', JSON.stringify(S)); } catch (_) {}
+    setSync('synced');
+  } catch (e) {
+    console.warn('[FinSab] Cloud sync pending:', e && (e.code || e.message));
+    setSync(navigator.onLine ? 'pending' : 'error');
+  } finally { syncing = false; }
+}
+
+async function startSync() {
+  if (!uidNow()) { setSync('local'); return; }
+  if (!db) { setSync('pending'); return; }
+  setSync('syncing');
+  try { await pullCloud(); } catch (e) { console.warn('[FinSab] Cloud pull failed:', e && (e.code || e.message)); setSync('pending'); return; }
+  await pushCloud();
 }
 
 const Cloud = {
@@ -224,11 +334,23 @@ const Cloud = {
     throw new Error('Apple Sign-In is not configured. Please use Phone or Email.');
   },
 
-  start() {
-    return Promise.resolve();
+  async start() { await startSync(); },
+
+  push() {
+    if (!uidNow()) { setSync('local'); return; }
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { pushCloud(); }, 1200);
   },
 
-  push() {},
+  syncNow() { return startSync(); },
+  syncState() { return syncState; },
+
+  async saveProfile(profile) {
+    if (auth && auth.currentUser && profile && profile.name) {
+      try { await updateProfile(auth.currentUser, { displayName: profile.name }); } catch (_) {}
+    }
+    await pushCloud();
+  },
 
   async out() {
     outing = true;
@@ -242,16 +364,16 @@ const Cloud = {
   async exp(csv) {
     if (nat) {
       const r = await Filesystem.writeFile({
-        path: 'spendwise.csv',
+        path: 'finsab.csv',
         data: csv,
         directory: Directory.Cache,
         encoding: Encoding.UTF8
       });
-      await Share.share({ title: 'SpendWISE export', url: r.uri });
+      await Share.share({ title: 'FinSab export', url: r.uri });
     } else {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'spendwise.csv';
+      a.download = 'finsab.csv';
       a.click();
     }
   },
@@ -312,7 +434,7 @@ window.Cloud = Cloud;
 if (auth) {
   let sawUser = false;
   onAuthStateChanged(auth, (u) => {
-    if (u) { sawUser = true; return; }
+    if (u) { sawUser = true; startSync(); return; }
     // Only force re-login if we had a live Firebase session this run and it
     // ended. An initial null (restore race / persistence delay) must not
     // wipe the locally saved user and bounce back to the login screen.
@@ -338,11 +460,14 @@ if (nat) {
     const o = document.getElementById('ob');
     if (o && o.style.display === 'block') {
       const OB = window.OB;
-      if (OB && (OB.s === 2 || OB.s === 3 || OB.s === 4)) {
-        OB.s = OB.s === 4 ? 1 : OB.s - 1;
-        window.ob();
-      } else if (OB && OB.s === 1 && !(window.S && window.S.pf)) {
+      if (OB && (OB.s === 1 || OB.s === 2)) {
         OB.s = 0;
+        window.ob();
+      } else if (OB && OB.s === 3) {
+        OB.s = 2;
+        window.ob();
+      } else if (OB && OB.s === 4) {
+        OB.s = 3;
         window.ob();
       } else if (OB && OB.s === 5 && window.S && window.S.pf && window.S.user) {
         if (typeof window.obx === 'function') window.obx();
@@ -370,7 +495,7 @@ const sy = () => {
   if (e) e.className = 'sy ' + (navigator.onLine ? '' : 'off');
 };
 if (typeof addEventListener === 'function') {
-  addEventListener('online', sy);
+  addEventListener('online', () => { sy(); if (uidNow()) startSync(); });
   addEventListener('offline', sy);
   sy();
 }

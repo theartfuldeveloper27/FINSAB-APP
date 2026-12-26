@@ -1,6 +1,6 @@
 {
   "appId": "finsab.app",
-  "appName": "SpendWISE",
+  "appName": "FinSab",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
@@ -8,7 +8,9 @@
   "plugins": {
     "FirebaseAuthentication": {
       "skipNativeAuth": true,
-      "providers": ["phone"]
+      "providers": [
+        "phone"
+      ]
     }
   },
   "android": {
