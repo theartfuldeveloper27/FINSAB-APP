@@ -159,11 +159,22 @@ body::before{transition:background .4s}body.acct::before{background:var(--bg)}
 .av{overflow:hidden;position:relative}
 .avwrap{text-align:center;margin:6px 0 2px}
 .avwrap .av{margin:10px auto 8px;cursor:pointer}
-.avbadge{position:absolute;right:2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;display:grid;place-items:center;font-size:15px;border:3px solid var(--bg)}
 .hav{width:34px;height:34px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;background:rgba(255,255,255,.25);color:#fff;font-weight:700;font-size:13px;vertical-align:middle;margin-right:8px;cursor:pointer}
+
+/* header alignment fix */
+.tp{gap:10px}
+#hi{flex:1 1 auto;min-width:0}
+#hi img{flex:none}
+#hitx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpacts{display:flex;align-items:center;gap:8px;flex:none}
+.havwrap{position:relative;display:inline-flex;flex:none}
+.hav{margin-right:0}
+.havwrap .sy{position:absolute;right:-1px;bottom:-1px;margin:0;width:10px;height:10px;border:2px solid var(--pr);box-sizing:content-box;z-index:1}
+.havwrap:has(#hav[style*="display:none"]) .sy{display:none}
+.thbtn{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:16px;line-height:1}
 </style></head><body>
 <header>
- <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i><button onclick="th()" aria-label="Theme">🌓</button></span></div>
+ <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span class="tpacts"><span class="havwrap"><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i></span><button class="thbtn" onclick="th()" aria-label="Theme">🌓</button></span></div>
  <div class="mnr"><button onclick="mv(-1)">‹</button><b id="mn"></b><button onclick="mv(1)">›</button></div>
  <div class="hero"><small>Balance this month</small><b id="sb"></b></div><div class="pills"><div>↓ Income<b id="si"></b></div><div>↑ Expense<b id="se"></b></div></div>
 </header>
@@ -377,7 +388,7 @@ const obs=[
 return `<div class="obx au"><div class="brand"><img src="/logo.png" alt="FinSab logo"><b>Fin<i>Sab</i></b></div>
 <h1>${E?'Edit profile':'Set up your profile'}</h1><p class="mu">${E?'Update your details below. Changes save to your account and sync to the cloud.':'Tell us a little about yourself to finish setting up FinSab.'}</p>
 <div class="stepbar"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-<div class="avwrap"><div class="av" id="av" onclick="document.getElementById('pfphoto').click()" title="Change profile photo">${OB.photo?`<img src="${OB.photo}" alt="Profile photo">`:ini(OB.n||'F')}<span class="avbadge">📷</span></div>
+<div class="avwrap"><div class="av" id="av" onclick="document.getElementById('pfphoto').click()" title="Change profile photo">${OB.photo?`<img src="${OB.photo}" alt="Profile photo">`:ini(OB.n||'F')}</div>
 <input id="pfphoto" type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)">
 <button class="ghost" style="width:auto;padding:4px 10px" onclick="document.getElementById('pfphoto').click()">${OB.photo?'Change photo':'Add profile photo'}</button>${OB.photo?'<button class="ghost" style="width:auto;padding:4px 10px;color:var(--exp)" onclick="OB.photo=\'\';ob()">Remove photo</button>':''}</div>
 <h6 style="margin-left:0">YOUR DETAILS</h6>
@@ -494,7 +505,7 @@ function vMe(){const P=S.pf||{name:'',r:0,lang:''},u=S.user||{},g=REG[P.r]||REG[
 const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0),at=+localStorage.getItem(LOKEY)||0;
 const left=at?Math.max(0,Math.ceil((at-Date.now())/60000)):0;
 return (at&&left?'<div class="lobanner">⏳ <b>Logout scheduled</b> — you will be logged out in about '+left+' minutes.<button onclick="cancelLogout()">Cancel logout</button></div>':'')+
-'<div class="mehero"><div class="av" onclick="document.getElementById(\'mephoto\').click()" title="Change profile photo" style="cursor:pointer">'+(P.photo?'<img src="'+P.photo+'" alt="Profile photo">':ini(P.name))+'<span class="avbadge">📷</span></div><input id="mephoto" type="file" accept="image/*" style="display:none" onchange="setPhotoDirect(this)"><b style="font-size:22px">'+esc(P.name)+'</b><br><small>'+
+'<div class="mehero"><div class="av" onclick="document.getElementById(\'mephoto\').click()" title="Change profile photo" style="cursor:pointer">'+(P.photo?'<img src="'+P.photo+'" alt="Profile photo">':ini(P.name))+'</div><input id="mephoto" type="file" accept="image/*" style="display:none" onchange="setPhotoDirect(this)"><b style="font-size:22px">'+esc(P.name)+'</b><br><small>'+
 (u.m=='Phone'?'📱 '+esc(u.ph):u.m=='Email'?'✉️ '+esc(u.email||'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>✏️ Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
