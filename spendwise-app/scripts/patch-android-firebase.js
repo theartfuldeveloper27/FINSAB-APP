@@ -197,7 +197,7 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
   const fgSrc = path.join(root, 'assets', 'icon-foreground.png');
   const iconSrc = path.join(root, 'assets', 'icon-only.png');
   if (exists(res) && exists(fgSrc)) {
-    // Adaptive icon: violet background + logo foreground
+    // Adaptive icon: charcoal background + logo foreground
     const anydpi = path.join(res, 'mipmap-anydpi-v26');
     fs.mkdirSync(anydpi, { recursive: true });
     const adaptive = `<?xml version="1.0" encoding="utf-8"?>
@@ -211,7 +211,7 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
     const values = path.join(res, 'values');
     fs.mkdirSync(values, { recursive: true });
     fs.writeFileSync(path.join(values, 'ic_launcher_background.xml'),
-      '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#6C4DFF</color></resources>\n');
+      '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#20202E</color></resources>\n');
     // Density buckets: foreground (432 base) + legacy icon (192 base)
     const dens = [['mdpi', 108, 48], ['hdpi', 162, 72], ['xhdpi', 216, 96], ['xxhdpi', 324, 144], ['xxxhdpi', 432, 192]];
     for (const [d] of dens) {
