@@ -11,7 +11,9 @@
 
 import { initializeApp } from 'firebase/app';
 import {
-  getAuth,
+  initializeAuth,
+  browserLocalPersistence,
+  sendPasswordResetEmail,
   signInWithCredential,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -47,7 +49,9 @@ let auth = null;
 try {
   if (!isPlaceholder) {
     app = initializeApp(cfg);
-    auth = getAuth(app);
+    // Capacitor WebView: default IndexedDB persistence is unreliable and
+    // silently drops the session, so use localStorage persistence.
+    auth = initializeAuth(app, { persistence: browserLocalPersistence });
   }
 } catch (e) {
   console.error('[SpendWISE] Firebase initializeApp failed:', e && e.message ? e.message : e);
@@ -55,6 +59,7 @@ try {
 }
 
 let vid = '';
+let phoneAutoVerified = false;
 let rv = null;
 let outing = false;
 const nat = Capacitor.isNativePlatform();
@@ -97,6 +102,12 @@ function mapAuthError(e) {
   if (/invalid-verification-code|invalid-code/i.test(s)) return 'Wrong code, try again';
   if (/session-expired|code-expired/i.test(s)) return 'Code expired. Request a new one';
   if (/missing-verification|no verification/i.test(s)) return 'Request a new code first';
+  if (/quota-exceeded|billing/i.test(s))
+    return 'SMS quota finished for now. Try email login, or try again later';
+  if (/captcha|recaptcha/i.test(s))
+    return 'Verification check failed. Check internet and try again';
+  if (/timeout/i.test(s))
+    return 'Code bhejne me time lag raha hai. Network check karke dobara try karo';
   if (/operation-not-allowed/i.test(s))
     return 'This sign-in method is disabled in Firebase Console';
   if (/app-not-authorized|invalid-app-credential|missing-client/i.test(s))
@@ -137,6 +148,21 @@ const Cloud = {
         phoneHandles.push(sentHandle);
 
         try {
+          const doneHandle = await FA.addListener('phoneVerificationCompleted', async (e) => {
+            // Instant verification / SMS auto-retrieval: no code entry needed.
+            try {
+              const cred = e && e.credential;
+              if (cred && cred.verificationId && cred.verificationCode) {
+                await signInWithCredential(auth, PhoneAuthProvider.credential(cred.verificationId, cred.verificationCode));
+                phoneAutoVerified = true;
+                done(resolve, { auto: true });
+              }
+            } catch (_) {}
+          });
+          phoneHandles.push(doneHandle);
+        } catch (_) {}
+
+        try {
           const failHandle = await FA.addListener('phoneVerificationFailed', (e) => {
             const msg = (e && (e.message || e.code)) || 'Phone verification failed';
             done(reject, new Error(msg));
@@ -158,6 +184,7 @@ const Cloud = {
           options.recaptchaVerifier = rv;
         }
 
+        setTimeout(() => done(reject, new Error('timeout')), 90000);
         await FA.signInWithPhoneNumber(options);
       } catch (e) {
         done(reject, e);
@@ -167,6 +194,7 @@ const Cloud = {
 
   async verify(code, ph) {
     requireAuth();
+    if (phoneAutoVerified) { phoneAutoVerified = false; return { m: 'Phone', ph: ph || '' }; }
     if (!vid) throw new Error('No verification ID – request a new code');
     const c = String(code || '').replace(/\D/g, '');
     if (c.length < 6) throw new Error('Enter the 6-digit code');
@@ -177,14 +205,19 @@ const Cloud = {
 
   async emailSignIn(email, password) {
     requireAuth();
-    const cred = await signInWithEmailAndPassword(auth, String(email).trim(), password);
+    const cred = await signInWithEmailAndPassword(auth, String(email).trim().toLowerCase(), password);
     return { m: 'Email', email: cred.user.email };
   },
 
   async emailRegister(email, password) {
     requireAuth();
-    const cred = await createUserWithEmailAndPassword(auth, String(email).trim(), password);
+    const cred = await createUserWithEmailAndPassword(auth, String(email).trim().toLowerCase(), password);
     return { m: 'Email', email: cred.user.email };
+  },
+
+  async emailReset(email) {
+    requireAuth();
+    await sendPasswordResetEmail(auth, String(email).trim().toLowerCase());
   },
 
   async apple() {
@@ -223,6 +256,46 @@ const Cloud = {
     }
   },
 
+  async shareFile(name, data, isBase64) {
+    if (nat) {
+      const r = await Filesystem.writeFile({
+        path: name,
+        data,
+        directory: Directory.Cache,
+        ...(isBase64 ? {} : { encoding: Encoding.UTF8 })
+      });
+      await Share.share({ title: 'FinSab export', url: r.uri });
+    } else {
+      const bytes = isBase64
+        ? Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+        : data;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      }));
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  },
+
+  async exportExcel(rows) {
+    const XLSX = await import('xlsx');
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 28 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'FinSab');
+    const b64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+    await Cloud.shareFile('FinSab-data.xlsx', b64, true);
+  },
+
+  async parseSheet(arrayBuffer) {
+    const XLSX = await import('xlsx');
+    const wb = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    return XLSX.utils.sheet_to_json(ws, { defval: '', raw: true });
+  },
+
   hap() {
     if (nat) {
       Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
@@ -237,8 +310,13 @@ const Cloud = {
 window.Cloud = Cloud;
 
 if (auth) {
+  let sawUser = false;
   onAuthStateChanged(auth, (u) => {
-    if (!u && window.S && window.S.user && !outing) {
+    if (u) { sawUser = true; return; }
+    // Only force re-login if we had a live Firebase session this run and it
+    // ended. An initial null (restore race / persistence delay) must not
+    // wipe the locally saved user and bounce back to the login screen.
+    if (!u && sawUser && window.S && window.S.user && !outing) {
       window.S.user = null;
       try {
         localStorage.setItem('paisapal1', JSON.stringify(window.S));

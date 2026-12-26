@@ -151,4 +151,41 @@ if (exists(vars)) {
   }
 }
 
+// 5) Fixed debug signing key — CRITICAL for Phone Auth.
+// CI runners generate a fresh debug keystore each run, so the SHA-1 keeps
+// changing and Firebase rejects OTP (app-not-authorized). Signing every
+// debug build with the committed finsab-debug.keystore keeps one stable
+// SHA-1 that can be registered once in Firebase Console.
+const ksSrc = path.join(root, 'finsab-debug.keystore');
+const ksDst = path.join(android, 'app', 'finsab-debug.keystore');
+if (exists(ksSrc) && exists(appGradleGroovy)) {
+  fs.copyFileSync(ksSrc, ksDst);
+  let g = read(appGradleGroovy);
+  if (!g.includes('finsab-debug.keystore')) {
+    const signing = `
+    signingConfigs {
+        debug {
+            storeFile file('finsab-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+`;
+    if (g.includes('buildTypes {')) {
+      g = g.replace(/buildTypes\s*\{/, signing + '    buildTypes {');
+      g = g.replace(/(buildTypes\s*\{\s*debug\s*\{)/, '$1\n            signingConfig signingConfigs.debug');
+      if (!g.includes('signingConfig signingConfigs.debug')) {
+        g = g.replace(/buildTypes\s*\{/, 'buildTypes {\n        debug {\n            signingConfig signingConfigs.debug\n        }');
+      }
+    } else {
+      g = g.replace(/android\s*\{/, 'android {' + signing);
+    }
+    write(appGradleGroovy, g);
+    console.log('Fixed debug signing key configured (stable SHA-1 for Phone Auth)');
+  }
+} else {
+  console.warn('WARNING: finsab-debug.keystore missing — Phone Auth SHA-1 will change every CI build');
+}
+
 console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).');
