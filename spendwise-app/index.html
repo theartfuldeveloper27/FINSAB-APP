@@ -446,7 +446,10 @@ const go=t=>{window.Cloud&&Cloud.hap&&Cloud.hap();if(t===tab){scrollTo({top:0,be
 const dir=TABORD.indexOf(t)>TABORD.indexOf(tab)?'pgR':'pgL';tab=t;window._lim=40;render();scrollTo(0,0);
 const v=$('#v');v.classList.remove('pgR','pgL');void v.offsetWidth;v.classList.add(dir);pg();
 setTimeout(()=>v.classList.remove(dir),340)};
-function mv(d){M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}sd=null;render();
+function mv(d){const nY=Y+Math.floor((M+d)/12),nM=((M+d)%12+12)%12;
+const now=new Date(),diff=(now.getFullYear()-nY)*12+(now.getMonth()-nM);
+if(diff>12&&!isPremium()){historyLock();return}
+M=nM;Y=nY;sd=null;render();
 const v=$('#v'),dir=d>0?'pgR':'pgL';v.classList.remove('pgR','pgL');void v.offsetWidth;v.classList.add(dir);pg();
 setTimeout(()=>v.classList.remove(dir),460)}
 
@@ -457,9 +460,14 @@ const ks=Object.keys(g).sort().reverse();return ks.slice(0,window._lim||40).map(
 function tagPick(i){const g=allTags()[i];window.tagF=window.tagF==g?'':g;render()}
 const allTags=()=>[...new Set(S.tx.flatMap(t=>t.tg||[]))].sort();
 const txi=()=>{const searching=!!(q||window.tagF);let it=(searching?S.tx.slice().sort((a,b)=>a.d<b.d?1:-1):mt()).filter(t=>fl=='all'||t.t==fl);
+let lockedNote='';
+if(searching&&!isPremium()){const cut=new Date();cut.setFullYear(cut.getFullYear()-1);
+const cutS=cut.toISOString().slice(0,10);const before=it.length;
+it=it.filter(t=>t.d>=cutS);
+if(it.length<before)lockedNote='<div class="card pd" style="text-align:center">👑 <b>'+(before-it.length)+' older result'+(before-it.length==1?'':'s')+' locked</b><br><small class="mu">History older than 1 year is Premium (Coming Soon). Your data is safe.</small><br><button class="bt" style="margin-top:10px" onclick="premiumSheet()">See FinSab Premium</button></div>'}
 if(window.tagF)it=it.filter(t=>(t.tg||[]).includes(window.tagF));
 if(q){const s=q.toLowerCase();it=it.filter(t=>((t.c||'')+' '+(t.n||'')+' '+(t.tg||[]).join(' ')+' '+an(t.ac)+' '+t.a).toLowerCase().includes(s))}
-return (searching?'<p class="mu" style="margin:2px 2px 8px">🔎 '+it.length+' result'+(it.length==1?'':'s')+' across all months</p>':'')+list(it)};
+return (searching?'<p class="mu" style="margin:2px 2px 8px">🔎 '+it.length+' result'+(it.length==1?'':'s')+(isPremium()?' across all months':' in the last 12 months')+'</p>':'')+lockedNote+list(it)};
 const SCANIC='<svg class="scanic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M3.5 12h17" stroke="#ffb830"/><path d="M7 8.5h3M7 15.5h3M14 8.5h3M14 15.5h3" stroke-width="1.7"/></svg>';
 const vTx=()=>`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="bt" style="flex:1" onclick="document.getElementById('rcpt').click()">${SCANIC}Scan receipt</button><button class="bt" style="flex:1" onclick="pasteSheet()">📋 Paste bank message</button></div><input id="rcpt" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanReceipt(this)"><input class="sr" placeholder="🔍 Search all entries, notes, tags…" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div>${quickAdd()}${allTags().length?`<div class="chips">${allTags().map(g=>`<button class="ch ${window.tagF==g?'on':''}" onclick="tagPick(${allTags().indexOf(g)})">#${esc(g)}</button>`).join('')}</div>`:''}<div id="tl">${txi()}</div>`;
 
@@ -895,7 +903,7 @@ pl.style.opacity=0;pl.style.transform='translate(-50%,-60px)';
 if(dy>52){render();pg();if(window.Cloud&&Cloud.syncNow)Cloud.syncNow();toast('Refreshed ✨')}});
 v.addEventListener('touchend',()=>{if(!w)return;const r=w.r;r.style.transition='';if(w.dx<-110){r.style.transform='translateX(-110%)';r.style.opacity=0;const id=r.dataset.id;setTimeout(()=>rmTx(id),230)}else r.style.transform='';w=null});pg()}
 /* AI */
-const vAi=()=>`${vInsights()}<div class="card pd"><b>✨ AI Assistant</b> <span class="aibadge"><i></i>Connected · Free</span><small class="mu" style="margin:4px 0 8px;display:block">Ask anything about your money — answers use your real numbers.</small><button class="bt" onclick="ask('Write a clear summary of this month: total income and expense, top categories with percentages, budget status, and 3 specific saving tips.','📝 '+ym()+' summary')">📝 Summarize my month</button><div class="chips">${['Where did my money go?','How can I save more?','Am I overspending?','Compare with last month','Which expenses can I cut?','Give me a saving plan'].map(s=>`<button class="ch" onclick="ask(this.textContent)">${s}</button>`).join('')}</div><div class="privnote">🔒 Privacy: only summary numbers (totals, category amounts, budgets, goals) are sent to the AI. Your name, email, phone and personal notes are never sent.</div></div><div id="ch">${chat.map(m=>`<div class="mg ${m.r}">${m.r=='a'?(m.x=='__typing'?'<span class="typing"><i></i><i></i><i></i></span>':md(m.x)):esc(m.x)}</div>`).join('')}</div><div class="ask"><input id="qi" placeholder="Ask anything about your money…" onkeydown="if(event.key=='Enter')ask()" aria-label="Ask AI"><button class="bt" onclick="ask()" aria-label="Send">➤</button></div>`;
+const vAi=()=>`${vInsights()}<div class="card pd"><b>✨ AI Assistant</b> <span class="aibadge"><i></i>Connected · Free</span><small class="mu" style="margin:4px 0 8px;display:block">Ask anything about your money — answers use your real numbers.</small><button class="bt" style="margin-bottom:8px;background:linear-gradient(135deg,#20202e,#8a6d1f)" onclick="deepReport()">👑 AI Deep Report ${isPremium()?'':'· Premium'}</button><button class="bt" onclick="ask('Write a clear summary of this month: total income and expense, top categories with percentages, budget status, and 3 specific saving tips.','📝 '+ym()+' summary')">📝 Summarize my month</button><div class="chips">${['Where did my money go?','How can I save more?','Am I overspending?','Compare with last month','Which expenses can I cut?','Give me a saving plan'].map(s=>`<button class="ch" onclick="ask(this.textContent)">${s}</button>`).join('')}</div><div class="privnote">🔒 Privacy: only summary numbers (totals, category amounts, budgets, goals) are sent to the AI. Your name, email, phone and personal notes are never sent.</div></div><div id="ch">${chat.map(m=>`<div class="mg ${m.r}">${m.r=='a'?(m.x=='__typing'?'<span class="typing"><i></i><i></i><i></i></span>':md(m.x)):esc(m.x)}</div>`).join('')}</div><div class="ask"><input id="qi" placeholder="Ask anything about your money…" onkeydown="if(event.key=='Enter')ask()" aria-label="Ask AI"><button class="bt" onclick="ask()" aria-label="Send">➤</button></div>`;
 function ctx(){const m=mt(),by={};m.filter(t=>t.t=='e').forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
 const pd=new Date(Y,M-1,1),pm=S.tx.filter(t=>t.d.startsWith(pd.getFullYear()+'-'+p(pd.getMonth()+1))),pb={};
 pm.filter(t=>t.t=='e').forEach(t=>pb[t.c]=(pb[t.c]||0)+t.a);
@@ -968,7 +976,9 @@ function render(f){document.body.classList.toggle('acct',tab=='me');const m=mt()
 $('#hitx').textContent=S.pf?(D.getHours()<12?'Good morning':D.getHours()<18?'Good afternoon':'Good evening')+', '+S.pf.name.split(' ')[0] :'FinSab';cnt($('#si'),sm(m,'i'));cnt($('#se'),sm(m,'e'));cnt($('#sb'),sm(m,'i')-sm(m,'e'));
 const hav=$('#hav');if(hav){if(S.pf&&S.pf.photo){hav.innerHTML='<img src="'+S.pf.photo+'" alt="Profile photo">';hav.style.display='inline-grid'}
 else if(S.pf&&S.pf.name){hav.textContent=ini(S.pf.name);hav.style.display='inline-grid'}else hav.style.display='none'}
-$('#v').innerHTML={tx:vTx,cal:vCal,st:vSt,bd:vBd,ac:vAc,ai:vAi,me:vMe}[tab]();
+$('#v').innerHTML=(historyLocked()&&['tx','cal','st','bd'].includes(tab))
+?'<div class="card pd" style="text-align:center;padding:34px 20px"><div style="font-size:46px">👑</div><h3 style="margin:10px 0 6px">Premium history</h3><p class="mu">This month is older than 1 year. Your data is safe and unlocks with FinSab Premium (Coming Soon). Your last 12 months are always free.</p><button class="bt" style="margin-top:16px" onclick="premiumSheet()">See FinSab Premium</button><button class="ghost" onclick="Y=new Date().getFullYear();M=new Date().getMonth();render()">Back to this month</button></div>'
+:{tx:vTx,cal:vCal,st:vSt,bd:vBd,ac:vAc,ai:vAi,me:vMe}[tab]();
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));if(window._navGl)requestAnimationFrame(window._navGl);$('.fab').classList.toggle('hid',tab=='ai'||tab=='me');
 if(f){const e=$('.sr');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
 
@@ -1274,7 +1284,7 @@ function vPremiumRows(){const cur=premPlan();
 return '<h6>FINSAB PREMIUM</h6><div class="grp">'+
 '<div class="lr" onclick="premiumSheet()"><span>👑 FinSab Premium<small class="mu" style="display:block">'+
 (isPremium()?cur.name+' plan · '+cur.gb+' GB cloud storage'+(cur.id=='lifetime'?' · forever':' · expires '+new Date(prem().expiry).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))
-:'Themes, up to 10 GB cloud storage, priority AI — from ₹299/month')+'</small></span><i>›</i></div></div>'+
+:'Coming Soon · Themes, up to 10 GB cloud storage, priority AI — from ₹299/month')+'</small></span><i>›</i></div></div>'+
 '<h6>APP THEME</h6><div class="card pd"><div class="themegrid">'+
 THEMES.map(t=>`<button class="themecard ${(S.set.theme||'default')==t.id?'on':''}" onclick="pickTheme('${t.id}')">${!t.free&&!isPremium()?'<span class="lock">👑</span>':''}<span class="sw" style="display:block;background:${t.sw}"></span>${t.name}${t.free?'<br><small class="mu">Free</small>':''}</button>`).join('')+
 '</div><small class="mu" style="display:block;margin-top:8px">Premium themes unlock with any Premium plan.</small></div>'}
@@ -1305,9 +1315,9 @@ row('✨','AI key (optional)','Your own free Gemini key for priority AI answers,
    payment (server/webhook verification to be wired with the gateway). */
 const PAYCFG={upiId:'',razorpayKey:'',payeeName:'FinSab'};
 const PLANS=[
- {id:'monthly',name:'Monthly',price:299,per:'/month',gb:1,days:30,tag:''},
- {id:'yearly',name:'Yearly',price:1999,per:'/year',gb:5,days:365,tag:'MOST POPULAR'},
- {id:'lifetime',name:'Lifetime',price:4999,per:'one-time',gb:10,days:0,tag:'BEST VALUE'}];
+ {id:'monthly',name:'Monthly',price:299,per:'/month',gb:1,days:30,tag:'COMING SOON'},
+ {id:'yearly',name:'Yearly',price:1999,per:'/year',gb:5,days:365,tag:'COMING SOON'},
+ {id:'lifetime',name:'Lifetime',price:4999,per:'one-time',gb:10,days:0,tag:'COMING SOON'}];
 const THEMES=[
  {id:'default',name:'FinSab Violet',free:true,sw:'linear-gradient(135deg,#5856d6,#7d7aff)'},
  {id:'emerald',name:'Emerald Gold',sw:'linear-gradient(135deg,#0b7a55,#ffb830)'},
@@ -1335,12 +1345,12 @@ const quotaGb=cur?cur.gb:0,quota=quotaGb*1073741824;
 const pct=quota?Math.min(100,used/quota*100):0;
 $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp">
 <div class="premhero"><span class="crown">👑</span><b style="font-size:26px">FinSab Premium</b>
-<div style="opacity:.92;margin-top:4px">${isPremium()?'You are Premium — '+cur.name+(p.plan=='lifetime'?' · forever':' · renews/expires '+new Date(p.expiry).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})):'Premium themes, big cloud storage, priority AI'}</div></div>
+<div style="opacity:.92;margin-top:4px">${isPremium()?'You are Premium — '+cur.name+(p.plan=='lifetime'?' · forever':' · renews/expires '+new Date(p.expiry).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})):'Premium themes, big cloud storage, priority AI — <b>Coming Soon</b>'}</div></div>
 ${PLANS.map((pl,i)=>`<div class="plancard ${pl.id=='yearly'?'best':''}" style="animation-delay:${i*90}ms">${pl.tag?`<span class="tag">${pl.tag}</span>`:''}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:18px">${pl.name}</b>
-<div class="mu">☁️ ${pl.gb} GB FinSab Cloud Storage · 🎨 All premium themes · ✨ Priority AI</div></div>
+<div class="mu">☁️ ${pl.gb} GB Cloud Storage · 🎨 Premium themes · ✨ Priority AI · 🕰️ Full history · 🚀 Early access</div></div>
 <div style="text-align:right"><span class="price">₹${pl.price.toLocaleString('en-IN')}</span><div class="mu">${pl.per}</div></div></div>
-<button class="bt" style="margin-top:12px" onclick="subscribe('${pl.id}')">${isPremium()&&p.plan==pl.id?'✅ Current plan':'Subscribe · ₹'+pl.price.toLocaleString('en-IN')}</button></div>`).join('')}
+<button class="bt" style="margin-top:12px" onclick="subscribe('${pl.id}')">${isPremium()&&p.plan==pl.id?'✅ Current plan':'🔜 Coming Soon · ₹'+pl.price.toLocaleString('en-IN')}</button></div>`).join('')}
 <div class="card pd"><b>☁️ FinSab Cloud Storage</b>
 ${quota?`<div class="bar"><i style="width:${Math.max(pct,.4)}%;background:linear-gradient(90deg,#d4a017,#ffb830)"></i></div>
 <small class="mu">${fmtBytes(used)} of ${quotaGb} GB used (${pct<.1?'<0.1':pct.toFixed(1)}%) — entries, wallets, goals, profile and backups.</small>`
@@ -1351,6 +1361,11 @@ ${quota?`<div class="bar"><i style="width:${Math.max(pct,.4)}%;background:linear
 <tr><td>Cloud storage</td><td>Basic sync</td><td>1 GB</td><td>5 GB</td><td>10 GB</td></tr>
 <tr><td>Premium themes</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
 <tr><td>AI assistant</td><td>✅</td><td>Priority</td><td>Priority</td><td>Priority</td></tr>
+<tr><td>History older than 1 year</td><td>🔒</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Advanced AI deep reports</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Premium widget styles</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Priority support</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Early access to new features</td><td>—</td><td>✅</td><td>✅</td><td>✅</td></tr>
 <tr><td>Advanced reports</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
 <tr><td>Price</td><td>₹0</td><td>₹299/mo</td><td>₹1,999/yr</td><td>₹4,999 once</td></tr></table>
 <small class="mu" style="display:block;margin-top:8px">Everything you already use stays free. Premium adds themes, storage and priority AI.</small></div>
@@ -1359,7 +1374,7 @@ $('#sh').className='ni'}
 function subscribe(id){const pl=PLANS.find(x=>x.id==id);if(!pl)return;
 if(isPremium()&&prem().plan==id)return toast('✅ This is already your current plan');
 if(!PAYCFG.upiId&&!PAYCFG.razorpayKey){
-showModal('👑 Payments launching soon','FinSab Premium ('+pl.name+' · ₹'+pl.price.toLocaleString('en-IN')+') is almost here. Online payment is being set up — no money will be taken until it is ready. Your free features keep working as always.','Got it','closeModal()');return}
+showModal('👑 Coming Soon','FinSab Premium ('+pl.name+' · ₹'+pl.price.toLocaleString('en-IN')+') is coming soon. Payments are not open yet — no money will be taken until launch. Your free features keep working as always.','Got it','closeModal()');return}
 if(PAYCFG.razorpayKey){const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';
 sc.onload=()=>{const rz=new Razorpay({key:PAYCFG.razorpayKey,amount:pl.price*100,currency:'INR',
 name:'FinSab Premium',description:pl.name+' plan',
@@ -1368,6 +1383,14 @@ sc.onerror=()=>toast('Could not open checkout — check your internet');document
 const url='upi://pay?pa='+encodeURIComponent(PAYCFG.upiId)+'&pn='+encodeURIComponent(PAYCFG.payeeName)+
 '&am='+pl.price+'&cu=INR&tn='+encodeURIComponent('FinSab Premium '+pl.name);
 showModal('💳 Pay with UPI','Pay <b>₹'+pl.price.toLocaleString('en-IN')+'</b> for FinSab Premium '+pl.name+' using any UPI app. Premium activates after payment verification.','Open UPI app','closeModal();location.href=\''+url+'\'')}
+
+/* ---- History gate: viewing data older than 1 year is Premium.
+   Data is NEVER deleted — only the view is locked for free users. ---- */
+const monthDiff=()=>{const n=new Date();return (n.getFullYear()-Y)*12+(n.getMonth()-M)};
+const historyLocked=()=>monthDiff()>12&&!isPremium();
+function historyLock(){showModal('👑 Premium history','Entries older than 1 year are part of <b>FinSab Premium</b> (Coming Soon).<br><br>Your old data is completely safe — nothing is deleted. It unlocks with Premium, and your last 12 months are always free.','See Premium','closeModal();premiumSheet()')}
+function deepReport(){if(!isPremium()){toast('👑 AI Deep Report is a Premium feature — Coming Soon');premiumSheet();return}
+ask('Write a deep financial report: income vs expense trend, top categories with percentages, budget health, savings rate, unusual spending, and a concrete 30-day saving plan with exact amounts.','👑 AI Deep Report')}
 /* ---- Connect mobile number (email accounts) ---- */
 function linkedPhone(){const cu=window.Cloud&&Cloud.currentUser?Cloud.currentUser():null;
 return (cu&&cu.phone)||(S.user&&S.user.phone)||''}
