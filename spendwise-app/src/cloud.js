@@ -23,6 +23,7 @@ import {
   signOut,
   onAuthStateChanged,
   linkWithCredential,
+  updatePhoneNumber,
   sendEmailVerification
 } from 'firebase/auth';
 import { FirebaseAuthentication as FA } from '@capacitor-firebase/authentication';
@@ -104,35 +105,43 @@ function requireAuth() {
 }
 
 function mapAuthError(e) {
-  const code = (e && (e.code || e.message)) || '';
-  const s = String(code);
+  const code = String((e && e.code) || '');
+  const msg = String((e && e.message) || e || '');
+  const s = code + ' ' + msg;
+  try { console.warn('[FinSab] auth error:', code || msg); } catch (_) {}
   if (/cancel|closed|popup-closed|user-cancelled/i.test(s)) return 'Sign-in cancelled';
   if (/invalid-email/i.test(s)) return 'Enter a valid email address';
   if (/wrong-password|invalid-credential|user-not-found|INVALID_LOGIN_CREDENTIALS/i.test(s))
     return 'Wrong email or password';
   if (/email-already-in-use/i.test(s)) return 'This email is already registered – try Sign in';
   if (/weak-password/i.test(s)) return 'Password must be at least 6 characters';
-  if (/requires-recent-login/i.test(s)) return 'Sign in again to change your password';
-  if (/too-many-requests/i.test(s)) return 'Too many attempts. Please wait a moment';
-  if (/network|unavailable|offline/i.test(s)) return 'Network error. Check your connection';
-  if (/invalid-phone|missing-phone/i.test(s)) return 'Enter a valid phone number with country code';
+  if (/requires-recent-login/i.test(s)) return 'Sign in again to continue';
+  if (/user-disabled/i.test(s)) return 'This account has been disabled. Contact support';
+  if (/too-many-requests|too-many-attempts|blocked all requests/i.test(s))
+    return 'Too many attempts from this device. Please wait a while and try again';
+  if (/invalid-phone|missing-phone|invalid-phone-number/i.test(s)) return 'Enter a valid phone number with country code';
   if (/invalid-verification-code|invalid-code/i.test(s)) return 'Wrong code, try again';
-  if (/session-expired|code-expired/i.test(s)) return 'Code expired. Request a new one';
+  if (/session-expired|code-expired|expired.*code/i.test(s)) return 'Code expired. Request a new one';
   if (/missing-verification|no verification/i.test(s)) return 'Request a new code first';
-  if (/quota-exceeded|billing/i.test(s))
-    return 'SMS quota finished for now. Try email login, or try again later';
+  if (/quota-exceeded|billing-not-enabled|billing/i.test(s))
+    return 'Daily SMS limit reached. Try email sign-in, or try again tomorrow';
+  if (/app-not-authorized|invalid-app-credential|missing-client|not authorized|sha|fingerprint/i.test(s))
+    return 'This app build is not authorised for phone sign-in yet (Firebase SHA setup). Please use email sign-in';
+  if (/play.?integrity|integrity.*(fail|token)|safetynet/i.test(s))
+    return 'Google could not verify this device (Play Integrity). Update Google Play services, or use email sign-in';
   if (/captcha|recaptcha/i.test(s))
-    return 'Verification check failed. Check internet and try again';
-  if (/timeout/i.test(s))
-    return 'Sending the code is taking too long. Check your network and try again';
+    return 'The verification check could not finish. Try again, or use email sign-in';
+  if (/operation-not-allowed/i.test(s))
+    return 'Phone sign-in is not enabled for FinSab yet. Please use email sign-in';
   if (/credential-already-in-use|phone-number-already-exists|account-exists-with-different/i.test(s))
     return 'This mobile number is already linked to another FinSab account';
   if (/provider-already-linked/i.test(s)) return 'A mobile number is already connected to this account';
-  if (/operation-not-allowed/i.test(s))
-    return 'This sign-in method is disabled in Firebase Console';
-  if (/app-not-authorized|invalid-app-credential|missing-client/i.test(s))
-    return 'Android app not authorised. Add SHA-1 and google-services.json in Firebase Console';
-  return 'Sign-in failed. Check internet and try again';
+  if (/network|unavailable|offline|failed to fetch/i.test(s)) return 'Network error. Check your connection and try again';
+  if (/timeout/i.test(s)) return 'Sending the code took too long. Please try again';
+  if (/internal-error/i.test(s)) return 'Firebase had a temporary problem. Please try again in a moment';
+  const clean = code.replace(/^auth\//, '').replace(/-/g, ' ');
+  return clean ? 'Something went wrong (' + clean + '). Please try again'
+               : 'Something went wrong. Please try again';
 }
 
 
@@ -186,6 +195,16 @@ async function pullCloud() {
   });
   if (profSnap.exists()) {
     const p = profSnap.data();
+    try {
+      const epoch = p.sessionEpoch || 0;
+      const myAt = +localStorage.getItem('finsabSessionAt') || 0;
+      let dev = localStorage.getItem('finsabDeviceId');
+      if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('finsabDeviceId', dev); }
+      if (epoch && !myAt) localStorage.setItem('finsabSessionAt', String(Date.now()));
+      else if (epoch && myAt && epoch > myAt && p.sessionDevice !== dev) {
+        if (typeof window.__revokedLogout === 'function') { window.__revokedLogout(); return; }
+      }
+    } catch (_) {}
     // Returning user: restore app-lock PIN + guide flag from the cloud even
     // if local timestamps tie, so they are never asked to set a new PIN.
     if (p.settings) {
@@ -279,7 +298,7 @@ async function startSync() {
 
 const Cloud = {
   async sendCode(num, opts) {
-    linkMode = !!(opts && opts.link); linkCred = null;
+    linkMode = !!(opts && opts.link); linkCred = null; phoneAutoVerified = false;
     requireAuth();
     const phoneNumber = String(num || '').trim();
     if (!phoneNumber || phoneNumber.length < 8) {
@@ -329,7 +348,9 @@ const Cloud = {
         try {
           const failHandle = await FA.addListener('phoneVerificationFailed', (e) => {
             const msg = (e && (e.message || e.code)) || 'Phone verification failed';
-            done(reject, new Error(msg));
+            try { Cloud.logError('phoneVerificationFailed: ' + msg, ''); } catch (_) {}
+            const err = new Error(msg); if (e && e.code) err.code = e.code;
+            done(reject, err);
           });
           phoneHandles.push(failHandle);
         } catch (_) {}
@@ -349,7 +370,8 @@ const Cloud = {
         }
 
         setTimeout(() => done(reject, new Error('timeout')), 90000);
-        await FA.signInWithPhoneNumber(options);
+        const res = await FA.signInWithPhoneNumber(options);
+        if (!settled && res && res.verificationId) { vid = res.verificationId; done(resolve); }
       } catch (e) {
         done(reject, e);
       }
@@ -370,8 +392,16 @@ const Cloud = {
         credential = PhoneAuthProvider.credential(vid, c);
       }
       phoneAutoVerified = false; linkCred = null; vid = ''; linkMode = false;
-      const res = await linkWithCredential(u, credential);
-      return { m: 'Phone', ph: res.user.phoneNumber || ph || '', uid: res.user.uid, linked: true };
+      try {
+        const res = await linkWithCredential(u, credential);
+        return { m: 'Phone', ph: res.user.phoneNumber || ph || '', uid: res.user.uid, linked: true };
+      } catch (e) {
+        if (/provider-already-linked/i.test(String((e && (e.code || e.message)) || ''))) {
+          await updatePhoneNumber(u, credential);
+          return { m: 'Phone', ph: u.phoneNumber || ph || '', uid: u.uid, linked: true };
+        }
+        throw e;
+      }
     }
     if (phoneAutoVerified) { phoneAutoVerified = false; const u = auth.currentUser; return { m: 'Phone', ph: ph || '', uid: u ? u.uid : '', name: (u && u.displayName) || '', isNew: false }; }
     if (!vid) throw new Error('No verification ID – request a new code');
@@ -676,7 +706,7 @@ const Cloud = {
       const q = JSON.parse(localStorage.getItem('finsabErrors') || '[]');
       q.push({ message: String(message || '').slice(0, 300),
                stack: String(stack || '').slice(0, 1200),
-               version: '1.3.0', at: Date.now(),
+               version: '1.5.2', at: Date.now(),
                ua: (navigator.userAgent || '').slice(0, 120) });
       localStorage.setItem('finsabErrors', JSON.stringify(q.slice(-30)));
     } catch (_) {}
@@ -717,6 +747,31 @@ const Cloud = {
   async secureScreen(on) {
     if (!nat) return;
     try { await FinNative.setSecure({ on: !!on }); } catch (_) {}
+  },
+
+  async resendVerification() {
+    requireAuth();
+    const u = auth.currentUser;
+    if (!u) throw new Error('Sign in again to verify your email');
+    if (!u.email) throw new Error('This account has no email address');
+    await u.reload();
+    if (u.emailVerified) return { already: true };
+    await sendEmailVerification(u);
+    return { sent: true };
+  },
+
+  async refreshUser() {
+    if (!auth || !auth.currentUser) return null;
+    try { await auth.currentUser.reload(); } catch (_) {}
+    return Cloud.currentUser();
+  },
+
+  async revokeAllSessions() {
+    const uid = uidNow(); if (!uid || !db) return;
+    let dev = localStorage.getItem('finsabDeviceId');
+    if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('finsabDeviceId', dev); }
+    await setDoc(doc(db, 'users', uid),
+      { sessionEpoch: Date.now(), sessionDevice: dev }, { merge: true });
   },
 
   err(e) {

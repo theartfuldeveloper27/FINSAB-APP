@@ -380,7 +380,9 @@ nav{transform:translateX(-50%) translateZ(0);will-change:transform;contain:layou
 .qa button:active{transform:scale(.95)}
 .cd.heat1{background:#ef5a6f14}.cd.heat2{background:#ef5a6f2b}.cd.heat3{background:#ef5a6f47}.cd.heat4{background:#ef5a6f6b;color:#fff}
 .cd.heat4 u{color:#fff!important}
-.trend{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:8px}
+.trend{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:8px;position:relative;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+.trendtip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:#20202e;color:#fff;border-radius:12px;padding:7px 11px;font-size:12px;line-height:1.45;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.trendtip.show{opacity:1}.trend div.on i{filter:brightness(1.25);outline:2px solid var(--pr2);outline-offset:1px}.trend div.on small{color:var(--pr);font-weight:700}
 .trend div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
 .trend i{display:block;width:70%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--pr2),var(--pr));animation:barUp .7s cubic-bezier(.2,.9,.3,1) both;min-height:3px}
 .trend i.neg{background:linear-gradient(180deg,#ff8a5c,var(--exp))}
@@ -490,23 +492,24 @@ M=nM;Y=nY;sd=null;render();
 const v=$('#v'),dir=d>0?'pgR':'pgL';v.classList.remove('pgR','pgL');void v.offsetWidth;v.classList.add(dir);pg();
 setTimeout(()=>v.classList.remove(dir),460)}
 
-const row=t=>{const tr=t.t=='t';return `<div class="r" data-id="${t.id}" onclick="ed('${t.id}')"><span class="ic">${tr?ic('repeat'):em(t.t,t.c)}</span><div class="rm"><b>${tr?'Transfer':esc(t.c)}</b><small>${esc(t.n||'')}${t.n?' · ':''}${(t.tg||[]).map(g=>'<span class="tagchip">#'+esc(g)+'</span> ').join('')}${tr?esc(an(t.ac))+' → '+esc(an(t.to)):esc(an(t.ac))}</small></div><b class="${t.t=='i'?'gi':t.t=='e'?'ge':''}">${t.t=='e'?'−':t.t=='i'?'+':''}${R(t.a)}</b></div>`};
+const tagsOf=t=>Array.isArray(t.tg)?t.tg:(t.tg?String(t.tg).split(',').map(x=>x.trim()).filter(Boolean):[]);
+const row=t=>{const tr=t.t=='t';return `<div class="r" data-id="${t.id}" onclick="ed('${t.id}')"><span class="ic">${tr?ic('repeat'):em(t.t,t.c)}</span><div class="rm"><b>${tr?'Transfer':esc(t.c)}</b><small>${esc(t.n||'')}${t.n?' · ':''}${tagsOf(t).map(g=>'<span class="tagchip">#'+esc(g)+'</span> ').join('')}${tr?esc(an(t.ac))+' → '+esc(an(t.to)):esc(an(t.ac))}</small></div><b class="${t.t=='i'?'gi':t.t=='e'?'ge':''}">${t.t=='e'?'−':t.t=='i'?'+':''}${R(t.a)}</b></div>`};
 function list(items){if(!items.length)return '<p class="em">No entries yet. Tap ＋ to add your first one!</p>';const g={};items.forEach(t=>(g[t.d]=g[t.d]||[]).push(t));
 const ks=Object.keys(g).sort().reverse();return ks.slice(0,window._lim||40).map(d=>{const a=g[d],i=sm(a,'i'),e=sm(a,'e');return `<div class="card"><div class="gh"><b>${new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'})}</b><span><u class="gi">${i?R(i):''}</u> <u class="ge">${e?R(e):''}</u></span></div>${a.map(row).join('')}</div>`}).join('')+(ks.length>(window._lim||40)?'<button class="bt" style="margin:4px 0 14px" onclick="window._lim=(window._lim||40)+40;render()">Show more</button>':'')}
 
 function tagPick(i){const g=allTags()[i];window.tagF=window.tagF==g?'':g;render()}
-const allTags=()=>[...new Set(S.tx.flatMap(t=>t.tg||[]))].sort();
+const allTags=()=>[...new Set(S.tx.flatMap(t=>tagsOf(t)))].sort();
 const txi=()=>{const searching=!!(q||window.tagF);let it=(searching?S.tx.slice().sort((a,b)=>a.d<b.d?1:-1):mt()).filter(t=>fl=='all'||t.t==fl);
 let lockedNote='';
 if(searching&&!isPremium()){const cut=new Date();cut.setFullYear(cut.getFullYear()-1);
 const cutS=cut.toISOString().slice(0,10);const before=it.length;
 it=it.filter(t=>t.d>=cutS);
 if(it.length<before)lockedNote='<div class="card pd" style="text-align:center"><b>'+(before-it.length)+' older result'+(before-it.length==1?'':'s')+' locked</b><br><small class="mu">History older than 1 year is Premium (Coming Soon). Your data is safe.</small><br><button class="bt" style="margin-top:10px" onclick="premiumSheet()">See FinSab Premium</button></div>'}
-if(window.tagF)it=it.filter(t=>(t.tg||[]).includes(window.tagF));
-if(q){const s=q.toLowerCase();it=it.filter(t=>((t.c||'')+' '+(t.n||'')+' '+(t.tg||[]).join(' ')+' '+an(t.ac)+' '+t.a).toLowerCase().includes(s))}
+if(window.tagF)it=it.filter(t=>tagsOf(t).includes(window.tagF));
+if(q){const s=q.toLowerCase();it=it.filter(t=>((t.c||'')+' '+(t.n||'')+' '+tagsOf(t).join(' ')+' '+an(t.ac)+' '+t.a).toLowerCase().includes(s))}
 return (searching?'<p class="mu" style="margin:2px 2px 8px">'+it.length+' result'+(it.length==1?'':'s')+(isPremium()?' across all months':' in the last 12 months')+'</p>':'')+lockedNote+list(it)};
 const SCANIC='<svg class="scanic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M3.5 12h17" stroke="#ffb830"/><path d="M7 8.5h3M7 15.5h3M14 8.5h3M14 15.5h3" stroke-width="1.7"/></svg>';
-const vTx=()=>`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="bt" style="flex:1" onclick="document.getElementById('rcpt').click()">${SCANIC}Scan receipt</button><button class="bt" style="flex:1" onclick="pasteSheet()">Paste bank message</button></div><input id="rcpt" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanReceipt(this)"><input class="sr" placeholder="Search all entries, notes, tags…" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div>${quickAdd()}${allTags().length?`<div class="chips">${allTags().map(g=>`<button class="ch ${window.tagF==g?'on':''}" onclick="tagPick(${allTags().indexOf(g)})">#${esc(g)}</button>`).join('')}</div>`:''}<div id="tl">${txi()}</div>`;
+const vTx=()=>`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="ch" style="flex:1;padding:7px 10px;font-size:13px" onclick="document.getElementById('rcpt').click()">${SCANIC}Scan receipt</button><button class="ch" style="flex:1;padding:7px 10px;font-size:13px" onclick="pasteSheet()">Paste bank message</button></div><input id="rcpt" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanReceipt(this)"><input class="sr" placeholder="Search all entries, notes, tags…" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const e=$('#tl');if(e)e.innerHTML=txi()},140)"><div class="chips">${[['all','All'],['e','Expense'],['i','Income'],['t','Transfer']].map(([k,l])=>`<button class="ch ${fl==k?'on':''}" onclick="fl='${k}';render()">${l}</button>`).join('')}</div>${quickAdd()}${allTags().length?`<div class="chips">${allTags().map(g=>`<button class="ch ${window.tagF==g?'on':''}" onclick="tagPick(${allTags().indexOf(g)})">#${esc(g)}</button>`).join('')}</div>`:''}<div id="tl">${txi()}</div>`;
 
 function vCal(){const f=new Date(Y,M,1).getDay(),n=new Date(Y,M+1,0).getDate();let h='<div class="cg">'+'SMTWTFS'.split('').map(d=>`<b>${d}</b>`).join('');
 for(let i=0;i<f;i++)h+='<i></i>';
@@ -533,7 +536,7 @@ return `<div class="card pd"><small class="mu">Net balance</small><b style="font
 `<div class="card pd"><b>New account</b><input id="an" class="in" placeholder="Name (Bank, UPI, Wallet...)"><input id="ab" class="in" type="number" inputmode="decimal" placeholder="Opening balance"><button class="bt" onclick="addAc()">Add account</button></div>`+
 ''}
 function addAc(){const n=$('#an').value.trim(),b=parseFloat($('#ab').value)||0;if(!n)return toast('Enter a name');S.acc.push({id:uid(),n,b});save();render()}
-function delAc(id){if(S.tx.some(t=>t.ac==id||t.to==id))return toast('This account has entries');if(S.acc.length<2)return toast('Keep at least one account');S.acc=S.acc.filter(a=>a.id!=id);save();render()}
+function delAc(id){closeModal();cl();if(S.tx.some(t=>t.ac==id||t.to==id))return toast('This wallet has entries, so it cannot be deleted');if(S.acc.length<2)return toast('Keep at least one wallet');S.acc=S.acc.filter(a=>a.id!=id);save();render();toast('Wallet deleted')}
 function edAc(id){const a=S.acc.find(x=>x.id==id);if(!a)return;F={wallet:id};
 $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">Manage wallet</b>
 <div class="fld"><label for="wan">Wallet name</label><input id="wan" class="in" value="${esc(a.n)}"></div>
@@ -544,7 +547,7 @@ const sh=$('#sh');sh.classList.remove('out');sh.classList.add('ni')}
 function saveAc(id){const a=S.acc.find(x=>x.id==id),n=$('#wan').value.trim();if(!n)return toast('Enter a wallet name');
 a.n=n;a.b=parseFloat($('#wab').value)||0;save();cl();render();toast('Wallet updated ')}
 function askDelAc(id){const a=S.acc.find(x=>x.id==id);
-showModal('Delete wallet?','“'+esc(a?a.n:'')+'” will be removed from your wallets.','Delete wallet',"cl();delAc('"+id+"')",1)}
+showModal('Delete wallet?','“'+esc(a?a.n:'')+'” will be removed from your wallets.','Delete wallet',"closeModal();cl();delAc('"+id+"')",1)}
 async function ex(){busyToast('Preparing your Excel file…');const rows=S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).map(t=>({Date:t.d,Type:t.t=='i'?'Income':t.t=='e'?'Expense':'Transfer',Category:t.c||'',Amount:t.a,Account:an(t.ac),Note:t.n||''}));
 try{await Cloud.exportExcel(rows);toast('Excel file ready ')}catch(e){toast('Export failed — please try again')}}
 /* ---- Excel/CSV import with smart column mapping ---- */
@@ -605,7 +608,7 @@ impRows=null;save();render();toast(added+' entries imported ')}
 
 /* add / edit sheet */
 function nw(t){F={id:null,t:t||'e',d:sd||td(),a:'',c:'',ac:S.acc[0].id,to:(S.acc[1]||S.acc[0]).id,n:'',tg:''};sheet();setTimeout(()=>$('#am')&&$('#am').focus({preventScroll:true}),60)}
-function ed(id){const t=S.tx.find(x=>x.id==id);F={...t,a:String(t.a),c:t.c||'',n:t.n||'',tg:(t.tg||[]).join(', '),to:t.to||(S.acc[1]||S.acc[0]).id};sheet()}
+function ed(id){const t=S.tx.find(x=>x.id==id);F={...t,a:String(t.a),c:t.c||'',n:t.n||'',tg:tagsOf(t).join(', '),to:t.to||(S.acc[1]||S.acc[0]).id};sheet()}
 const cl=()=>{F=null;const s=$('#sh');s.classList.add('out');setTimeout(()=>{if(!F){s.innerHTML='';s.className=''}},270)};
 const pick=i=>{F.c=S.cats[F.t][i][1];sheet()};
 function addCat(v){v=v.trim();if(!v||F.t=='t')return;if(!S.cats[F.t].some(c=>c[1]==v))S.cats[F.t].push(['',v]);F.c=v;save();sheet()}
@@ -654,18 +657,14 @@ APL='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d
 CC=['+91','+1','+44','+971','+61','+65','+81','+49','+92','+880','+977','+94','+966','+974','+965','+60','+62','+63','+27','+234','+55','+52','+86','+82','+41','+64'];
 const obs=[
 ()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['','Track everything','Expenses, income and transfers in seconds'],['','Synced & safe','Your data backed up to your cloud account'],['','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=7;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
-()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Set up FinSab in under a minute. Your data syncs securely to your account.</p>
-<div class="stepbar"><i class="on"></i><i class="on"></i><i></i></div>
-<h6 style="margin-left:0">YOUR DETAILS</h6>
-<div class="fld"><label for="cn">Full name</label><input id="cn" class="in" autocomplete="name" placeholder="e.g. Aniruddh Saxena" value="${esc(OB.n||'')}"><p class="err" id="e-cn"></p></div>
-<div class="fld"><label for="ccountry">Country</label><select id="ccountry" class="in" onchange="OB.r=+this.value;OB.c=REG[OB.r][4];OB.cur=REG[OB.r][3];ob()">${REG.map((x,i)=>`<option value="${i}" ${OB.r==i?'selected':''}>${x[0]} (${x[4]})</option>`).join('')}</select></div>
-<div class="fld"><label for="cphone">Phone number</label><div class="grp ph"><select id="cdial" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="cphone" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}"></div><p class="err" id="e-cphone"></p></div>
-<h6 style="margin-left:0">SIGN-IN DETAILS</h6>
-<div class="fld"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"><p class="err" id="e-cem"></p></div>
+()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Just your email and a password. You can add your name and photo later in Edit profile.</p>
+<div class="fld" style="margin-top:14px"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"><p class="err" id="e-cem"></p></div>
 <div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters" value="${esc(OB.pw||'')}"><p class="err" id="e-cpw"></p></div>
-<h6 style="margin-left:0">MONEY PREFERENCES</h6>
+<div class="fld"><label for="ccountry">Country</label><select id="ccountry" class="in" onchange="OB.r=+this.value;OB.c=REG[OB.r][4];OB.cur=REG[OB.r][3];OB.em=document.getElementById('cem').value;ob()">${REG.map((x,i)=>`<option value="${i}" ${OB.r==i?'selected':''}>${x[0]}</option>`).join('')}</select></div>
 <div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
-<div class="autonote"><span style="font-size:20px"></span><div><b>Automatic expense tracking</b><br>No permission needed. When a bank/UPI <b>transaction SMS</b> arrives, Google shows a small prompt — tap <b>Allow</b> once and FinSab adds the expense automatically, no typing. Your personal messages are never read or uploaded. You can also share any bank message to FinSab, or paste it in the app. Turn this off anytime in Account settings.<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="csms" checked style="width:20px;height:20px"> Turn on automatic expense tracking</label></div></div>
+<label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;margin-top:10px;font-weight:600;font-size:14px"><input type="checkbox" id="csms" checked style="width:20px;height:20px"> Turn on automatic expense tracking</label>
+<small class="mu" style="display:block;margin:4px 2px 0">No permission needed — tap Allow on Google's prompt when a bank transaction SMS arrives. Personal messages are never read.</small>
+<p class="mu" style="text-align:center;font-size:12.5px;margin:14px 8px 0">By creating an account you agree to our <a href="#" onclick="policyDoc('terms');return false">Terms of Service</a>, <a href="#" onclick="policyDoc('privacy');return false">Privacy Policy</a> and <a href="#" onclick="policyDoc('agreement');return false">User Agreement</a>.</p>
 <div class="bot"><button class="bt" id="cabtn" onclick="createAccount()">Create account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`},
 ()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p>
 <div class="fld" style="margin-top:14px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
@@ -752,6 +751,14 @@ ok=ferr('cpw2',pw2!==pw?'Passwords do not match':'')&&ok}
 if(!ok)return toast('Please fix the highlighted fields');
 OB.n=n;OB.c=dial;OB.pn=ph;
 const data={n,dial,ph,em,r,cur,opw,pw,pwChange};
+const verifiedPh=(typeof linkedPhone=='function')?linkedPhone():'';
+if(ph&&dial+ph!==verifiedPh){window._pendingProfile=data;
+const d=document.createElement('div');d.className='mdl';d.id='mdl';
+d.innerHTML='<div class="bx"><h3>Verify your mobile number</h3><p>For your security, a new mobile number must be verified with an OTP before it is saved to your profile.</p>'+
+'<button class="bt" onclick="verifyPhoneForProfile()">Send OTP and verify</button>'+
+'<button class="ghost" onclick="saveProfileWithoutPhone()">Save other changes without the number</button>'+
+'<button class="ghost" onclick="closeModal()">Cancel</button></div>';
+d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d);return}
 if(pwChange&&S.set&&S.set.pinHash){/* confirm with app PIN before completing */
   window._pwPending=data;
   showModal('Confirm with your PIN','Enter your 4-digit app PIN to confirm the password change.'+
@@ -760,6 +767,10 @@ if(pwChange&&S.set&&S.set.pinHash){/* confirm with app PIN before completing */
   'Confirm','pinConfirmPw()');
   setTimeout(()=>{const e=$('#pwcpin');e&&e.focus({preventScroll:true})},80);return}
 doSaveProfile(data)}
+function verifyPhoneForProfile(){const d=window._pendingProfile;closeModal();if(!d)return;
+connectMobileSheet(d.dial,d.ph)}
+function saveProfileWithoutPhone(){const d=window._pendingProfile;window._pendingProfile=null;closeModal();
+if(!d)return;d.ph='';OB.pn='';doSaveProfile(d)}
 async function pinConfirmPw(){const v=($('#pwcpin')||{}).value||'';
 if(v.length<4)return toast('Enter your 4-digit PIN');
 if(await verifyPin(v)){closeModal();const d=window._pwPending;window._pwPending=null;if(d)doSaveProfile(d)}
@@ -778,23 +789,24 @@ if(window.Cloud&&Cloud.saveProfile){try{await Cloud.saveProfile(S.pf)}catch(e){}
 OB.b=0;clearBusy();pfStore(S.user&&S.user.uid);obx();render();toast('Profile saved '+pwMsg);
 if(window._newPhoneUser){window._newPhoneUser=false;S.set.isNewAccount=true;save();confetti(50);maybeGuide(true)}}
 async function createAccount(){if(OB.b)return;
-const n=$('#cn').value.trim(),dial=$('#cdial').value,ph=$('#cphone').value.replace(/\D/g,''),em=$('#cem').value.trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
+const em=$('#cem').value.trim().toLowerCase(),pw=$('#cpw').value,r=REG[OB.r]||REG[0],cur=OB.cur||r[3];
 let ok=true;
-ok=ferr('cn',n.length<2?'Please enter your full name':'')&&ok;
-ok=ferr('cphone',ph.length<7||ph.length>12?'Enter a valid phone number':'')&&ok;
 ok=ferr('cem',!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Enter a valid email address':'')&&ok;
 ok=ferr('cpw',pw.length<6?'Password must be at least 6 characters':'')&&ok;
 if(!ok)return toast('Please fix the highlighted fields');
-OB.n=n;OB.c=dial;OB.pn=ph;OB.em=em;OB.pw=pw;OB.b=1;
+const base=em.split('@')[0].replace(/[._-]+/g,' ').replace(/\d+/g,'').trim();
+const n=base?base.replace(/\b\w/g,c=>c.toUpperCase()):'FinSab user';
+OB.n=n;OB.em=em;OB.pw=pw;OB.b=1;
 const btn=$('#cabtn');setBusy(btn,'Creating your account…')
 const curReg=REG.find(x=>x[3]==cur)||r;
-S.pf={name:n,r:OB.r,country:r[0],phone:dial+ph,cur:curReg[1],loc:curReg[2],code:cur,lang:'English'};
+S.pf={name:n,r:OB.r,country:r[0],phone:'',cur:curReg[1],loc:curReg[2],code:cur,lang:'English'};
 S.set.autoSms=!!($('#csms')&&$('#csms').checked);
 try{const u=await Cloud.emailRegister(em,pw);S.user=u;save();
+try{localStorage.setItem('finsabSessionAt',String(Date.now()))}catch(e){}
 if(window.Cloud&&Cloud.saveProfile)await Cloud.saveProfile(S.pf);
 OB.b=0;S.set.isNewAccount=true;save();obx();render();confetti(50);toast('Welcome to FinSab, '+n.split(' ')[0]+' ');maybeGuide(true);
-if(S.set.autoSms){Cloud.autoSetEnabled(true);const r=await Cloud.autoStart();if(r.native)setTimeout(()=>toast('Auto-add is on — when a bank SMS comes, tap Allow on Google\'s prompt and the expense adds itself'),600)}
-Cloud.notifyPermission().then(ok=>{S.set.notif=ok;saveSet()})}
+if(S.set.autoSms){Cloud.autoSetEnabled(true);const rr=await Cloud.autoStart();if(rr.native)setTimeout(()=>toast('Auto-add is on — when a bank SMS comes, tap Allow on Google\'s prompt and the expense adds itself'),600)}
+Cloud.notifyPermission().then(ok2=>{S.set.notif=ok2;saveSet()})}
 catch(e){OB.b=0;clearBusy(btn,'Create account');toast(erm(e))}}
 async function emailAuth(register){const em=(($('#em')||{}).value||'').trim(),pw=($('#pw')||{}).value||'';if(!em||!em.includes('@'))return toast('Enter a valid email address');if(!pw||pw.length<6)return toast('Password must be at least 6 characters');if(OB.b)return;OB.b=1;OB.em=em;OB.pw=pw;
 const btns=document.querySelectorAll('#ob .bt,#ob .ghost');btns.forEach(b=>b.disabled=true);
@@ -829,7 +841,7 @@ OB.vt=(OB.vt||0)+1;if(OB.vt>5)return toast('Too many wrong attempts. Request a n
 OB.b=1;setBusy(document.querySelector('#ob .bt'),'Verifying…');Cloud.verify(v,OB.c+' '+OB.pn).then(fin).catch(e=>{if(OB)OB.b=0;clearBusy(document.querySelector('#ob .bt'),'Verify and sign in');toast(erm(e))})}
 const PFKEY=KEY+'profiles';
 function pfStore(uid){try{const m=JSON.parse(localStorage.getItem(PFKEY)||'{}');if(uid&&S.pf){m[uid]=S.pf;localStorage.setItem(PFKEY,JSON.stringify(m))}return m}catch(e){return{}}}
-async function fin(u){S.user=u;save();await Cloud.start();
+async function fin(u){S.user=u;save();try{localStorage.setItem('finsabSessionAt',String(Date.now()))}catch(e){}await Cloud.start();
 /* Restore profile: cloud pull (in Cloud.start) -> this device's saved
    profile for this uid -> Firebase displayName -> email name. An existing
    account must NEVER land on an empty "Set up your profile" form. */
@@ -849,10 +861,10 @@ if(S.pf){pfStore(uid2);
 else{/* genuinely new phone user with no name anywhere */
   window._newPhoneUser=true;OB.n=(u&&u.name)||'';OB.s=5;ob()}}
 function sel(k,v,e){OB[k]=v;e.parentNode.querySelectorAll('i').forEach(x=>x.remove());e.insertAdjacentHTML('beforeend','<i></i>')}
-function showModal(title,body,btn,fn,danger){const d=document.createElement('div');d.className='mdl';d.id='mdl';
+function showModal(title,body,btn,fn,danger){document.querySelectorAll('.mdl').forEach(x=>x.remove());const d=document.createElement('div');d.className='mdl';d.id='mdl';
 d.innerHTML='<div class="bx"><h3>'+title+'</h3><p>'+body+'</p><button class="bt '+(danger?'danger':'')+'" onclick="'+fn+'">'+btn+'</button><button class="ghost" onclick="closeModal()">Cancel</button></div>';
 d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
-function closeModal(){const d=$('#mdl');if(d)d.remove()}
+function closeModal(){document.querySelectorAll('.mdl').forEach(x=>x.remove())}
 /* ---- Legal documents ---- */
 const POLICIES={
 privacy:{t:'Privacy Policy',b:`<p><b>Last updated: 26 December 2026</b></p>
@@ -918,8 +930,19 @@ el.onclick=e=>{if(e.target===el)closeModal()};document.body.appendChild(el)}
 
 const LOKEY=KEY+'logoutAt';
 function lo(){const at=+localStorage.getItem(LOKEY)||0;
-if(at&&at>Date.now())return toast('Logout is already scheduled');
-showModal('Log out?','For your security, you will be logged out <b>in 15 minutes</b>. Until then you can keep using FinSab, and you can cancel anytime from the Account screen.<br><br>Your entries stay safe on this device and in your cloud account.','Log out in 15 minutes','confirmLogout()',1)}
+const sched=at&&at>Date.now();
+const d=document.createElement('div');d.className='mdl';d.id='mdl';
+d.innerHTML='<div class="bx"><h3>Log out?</h3><p>Your entries stay safe in your cloud account.</p>'+
+'<button class="bt danger" onclick="logoutAllDevices()">Log out from all devices</button>'+
+'<small class="mu" style="display:block;margin:6px 2px 14px">Signs you out here now, and other devices sign out when they next open FinSab.</small>'+
+(sched?'<button class="bt" onclick="closeModal();cancelLogout()">Cancel scheduled logout ('+Math.max(1,Math.ceil((at-Date.now())/60000))+' min left)</button>'
+:'<button class="bt" onclick="confirmLogout()">Log out from this device in 15 minutes</button>'+
+'<small class="mu" style="display:block;margin:6px 2px 0">You can keep using FinSab until then, and cancel anytime from Account.</small>')+
+'<button class="ghost" onclick="closeModal()">Cancel</button></div>';
+d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
+async function logoutAllDevices(){closeModal();localStorage.removeItem(LOKEY);toast('Logging out from all devices…');
+try{if(window.Cloud&&Cloud.revokeAllSessions)await Cloud.revokeAllSessions()}catch(e){}
+try{await Cloud.out()}catch(e){}S.user=null;save();location.reload()}
 function confirmLogout(){closeModal();localStorage.setItem(LOKEY,String(Date.now()+900000));render();
 toast('Logout scheduled in 15 minutes — cancel anytime from Account')}
 function cancelLogout(){localStorage.removeItem(LOKEY);render();toast('Logout cancelled ')}
@@ -931,6 +954,8 @@ if(at&&Date.now()>=at)doLogout()}
 setInterval(checkLogout,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLogout()});
 checkLogout();
+window.__revokedLogout=()=>{toast('You were logged out from another device');doLogout()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.Cloud&&Cloud.refreshUser)Cloud.refreshUser().then(cu=>{if(cu&&S.user&&cu.emailVerified&&!S.user.emailVerified){S.user.emailVerified=true;save();render();toast('Email verified')}}).catch(()=>{})});
 function vMe(){const P=S.pf||{name:'',r:0,lang:''},u=S.user||{},g=REG[P.r]||REG[0];
 const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0),at=+localStorage.getItem(LOKEY)||0;
 const left=at?Math.max(0,Math.ceil((at-Date.now())/60000)):0;
@@ -939,7 +964,7 @@ return (at&&left?'<div class="lobanner"><b>Logout scheduled</b> — you will be 
 (u.m=='Phone'?''+esc(u.ph):u.m=='Email'?''+(u.email?esc(maskEmail(u.email)):'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>'+ic('edit')+'Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
-vPremiumRows()+vSettings()+vSecurity(at,left)+'<p class="mu" style="text-align:center;margin:18px 0">FinSab v1.5.1 · by The Artful Developers</p>'}
+vPremiumRows()+vSecurity(at,left)+vSettings()+'<p class="mu" style="text-align:center;margin:18px 0 10px">FinSab v1.5.2 · by The Artful Developers</p><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min) — tap for options':'Log out')+'</span><i>›</i></div></div>'}
 function initUI(){const P={tx:'M4 6h16M4 12h16M4 18h10',cal:'M3 8a3 3 0 013-3h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M8 3v4M16 3v4',st:'M12 3a9 9 0 109 9h-9z',bd:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',ac:'M3 9a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M16 15h2',ai:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'};
 document.querySelectorAll('nav button').forEach(b=>b.querySelector('span').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[b.dataset.t]}"/></svg>`);
 const nav=document.querySelector('nav'),gl=document.createElement('i');gl.className='gl';nav.prepend(gl);
@@ -995,7 +1020,7 @@ pl.style.opacity=0;pl.style.transform='translate(-50%,-60px)';
 if(dy>52){render();pg();if(window.Cloud&&Cloud.syncNow)Cloud.syncNow();toast('Refreshed ')}});
 v.addEventListener('touchend',()=>{if(!w)return;const r=w.r;r.style.transition='';if(w.dx<-110){r.style.transform='translateX(-110%)';r.style.opacity=0;const id=r.dataset.id;setTimeout(()=>rmTx(id),230)}else r.style.transform='';w=null});pg()}
 /* AI */
-const vAi=()=>`${vInsights()}<div class="card pd"><b>${ic('spark')} AI Assistant</b> <span class="aibadge"><i></i>Connected · Free</span><small class="mu" style="margin:4px 0 8px;display:block">Ask anything about your money — answers use your real numbers.</small><button class="bt" style="margin-bottom:8px;background:linear-gradient(135deg,#20202e,#8a6d1f)" onclick="deepReport()">AI Deep Report ${isPremium()?'':'· Premium'}</button><button class="bt" onclick="ask('Write a clear summary of this month: total income and expense, top categories with percentages, budget status, and 3 specific saving tips.',''+ym()+' summary')">Summarize my month</button><div class="chips">${['Where did my money go?','How can I save more?','Am I overspending?','Compare with last month','Which expenses can I cut?','Give me a saving plan'].map(s=>`<button class="ch" onclick="ask(this.textContent)">${s}</button>`).join('')}</div><div class="privnote">Privacy: only summary numbers (totals, category amounts, budgets, goals) are sent to the AI. Your name, email, phone and personal notes are never sent.</div></div><div id="ch">${chat.map(m=>`<div class="mg ${m.r}">${m.r=='a'?(m.x=='__typing'?'<span class="typing"><i></i><i></i><i></i></span>':md(m.x)):esc(m.x)}</div>`).join('')}</div><div class="ask"><input id="qi" placeholder="Ask anything about your money…" onkeydown="if(event.key=='Enter')ask()" aria-label="Ask AI"><button class="bt" onclick="ask()" aria-label="Send"></button></div>`;
+const vAi=()=>`<div class="card pd"><b>${ic('spark')} AI Assistant</b> <span class="aibadge"><i></i>Connected · Free</span><small class="mu" style="margin:4px 0 8px;display:block">Ask anything about your money — answers use your real numbers.</small><div class="ask" style="margin:0 0 10px"><input id="qi" placeholder="Ask anything about your money…" onkeydown="if(event.key=='Enter')ask()" aria-label="Ask AI"><button class="bt" onclick="ask()" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div><div class="chips">${['Where did my money go?','How can I save more?','Am I overspending?','Compare with last month','Which expenses can I cut?','Give me a saving plan'].map(x=>`<button class="ch" onclick="ask(this.textContent)">${x}</button>`).join('')}</div><button class="bt" style="margin:8px 0;background:linear-gradient(135deg,#20202e,#8a6d1f)" onclick="deepReport()">AI Deep Report ${isPremium()?'':'· Premium'}</button><button class="bt" onclick="ask('Write a clear summary of this month: total income and expense, top categories with percentages, budget status, and 3 specific saving tips.',''+ym()+' summary')">Summarize my month</button><div class="privnote">Privacy: only summary numbers (totals, category amounts, budgets, goals) are sent to the AI. Your name, email, phone and personal notes are never sent.</div></div><div id="ch">${chat.map(m=>`<div class="mg ${m.r}">${m.r=='a'?(m.x=='__typing'?'<span class="typing"><i></i><i></i><i></i></span>':md(m.x)):esc(m.x)}</div>`).join('')}</div>${vInsights()}`;
 function ctx(){const m=mt(),by={};m.filter(t=>t.t=='e').forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
 const pd=new Date(Y,M-1,1),pm=S.tx.filter(t=>t.d.startsWith(pd.getFullYear()+'-'+p(pd.getMonth()+1))),pb={};
 pm.filter(t=>t.t=='e').forEach(t=>pb[t.c]=(pb[t.c]||0)+t.a);
@@ -1274,13 +1299,13 @@ const GUIDE=[
 ['','Savings goals','Saving for a phone, a trip, an emergency fund? Create a goal, add money as you save, and watch the progress bar fill up.','Budget tab'],
 ['','Recurring entries','Rent, recharge, subscriptions, salary — set them once and they add themselves on the right day, every time.','Budget tab'],
 ['','AI assistant — connected','Ask anything about your money and get real answers instantly, free, no API key needed. Only summary numbers are sent to the AI — never your name, email or personal details. Smart insights are computed on your device.','AI tab'],
-['','App lock & PIN','Turn on fingerprint/face unlock with a 4-digit PIN backup. Your PIN is saved securely to your account, so signing in again never asks you to set a new one.','Account → Settings'],
+['','App lock & PIN','Turn on fingerprint/face unlock with a 4-digit PIN backup. Your PIN is saved securely to your account, so signing in again never asks you to set a new one.','Account → Security'],
 ['','See previous months','Use the arrows beside the month name at the top to go back and view older months. The Calendar tab shows any day at a glance, and Search looks across all months. Your last 12 months are always free — history older than 1 year is part of FinSab Premium.','Header arrows · Calendar · Search'],
 ['','FinSab Premium','Premium themes, up to 10 GB FinSab Cloud Storage and priority AI. Monthly ₹299, Yearly ₹1,999, Lifetime ₹4,999 — see Account → FinSab Premium.','Account tab'],
-['','Excel, reports & widget','Export or import Excel, download a monthly PDF report, and add the FinSab widget to your home screen to see today\'s spend at a glance.','Account → Data']];
+['','Excel, reports & widget','Export or import Excel, download a monthly PDF report, and add the FinSab widget to your home screen to see today\'s spend at a glance.','Account → Settings']];
 let gdStep=0,gdReplay=false;
 function showGuide(replay){gdStep=0;gdReplay=!!replay;const g=$('#guide');g.style.display='block';gdRender()}
-function gdRender(){const[ic,t,d,w]=GUIDE[gdStep],last=gdStep===GUIDE.length-1;
+function gdRender(){const[_e,t,d,w]=GUIDE[gdStep],last=gdStep===GUIDE.length-1;
 $('#guide').innerHTML=`<div class="gdx"><div class="brand" style="margin-bottom:18px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div>
 <div class="gdcard" key="${gdStep}"><div class="gdic">${ic(['spark','bolt','scan','wallet','chart','target','repeat','spark','lock','chart','cloud'][gdStep]||'spark')}</div><h2>${t}</h2><p>${d}</p><span class="gdwhere">${w}</span></div>
 <div class="gddots">${GUIDE.map((_,i)=>`<i class="${i===gdStep?'on':''}"></i>`).join('')}</div>
@@ -1351,11 +1376,33 @@ clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),4500)}
 function trendCard(){const months=[];for(let i=5;i>=0;i--){const d=new Date(Y,M-i,1);
 const key=d.getFullYear()+'-'+p(d.getMonth()+1);
 const bal=S.acc.reduce((s,a)=>s+a.b,0)+S.tx.filter(t=>t.d.slice(0,7)<=key&&t.t!='t').reduce((s,t)=>s+(t.t=='i'?t.a:-t.a),0);
-months.push({lb:d.toLocaleString('en-IN',{month:'short'}),bal})}
+const inc=S.tx.filter(t=>t.d.slice(0,7)==key&&t.t=='i').reduce((s,t)=>s+t.a,0);
+const exp=S.tx.filter(t=>t.d.slice(0,7)==key&&t.t=='e').reduce((s,t)=>s+t.a,0);
+months.push({lb:d.toLocaleString('en-IN',{month:'short'}),full:d.toLocaleString('en-IN',{month:'long',year:'numeric'}),bal,inc,exp,y:d.getFullYear(),m:d.getMonth()})}
 if(S.tx.length<2)return '';
+window._trend=months;
 const mx=Math.max(...months.map(m=>Math.abs(m.bal)),1);
-return `<div class="card pd"><b>Balance trend</b><small class="mu" style="display:block">Net balance at each month end · now ${R(months[5].bal)}</small>
-<div class="trend">${months.map((m,i)=>`<div><small>${K(m.bal)}</small><i class="${m.bal<0?'neg':''}" style="height:${Math.max(4,Math.abs(m.bal)/mx*72)}px;animation-delay:${i*70}ms"></i><small>${m.lb}</small></div>`).join('')}</div></div>`}
+return `<div class="card pd"><b>Balance trend</b><small class="mu" style="display:block">Drag across the chart to explore · tap a month to open it</small>
+<div class="trend" id="trend" onpointerdown="trendScrub(event,1)" onpointermove="trendScrub(event)" onpointerup="trendUp(event)" onpointerleave="trendHide()" onpointercancel="trendHide()"><div class="trendtip" id="trendtip"></div>${months.map((m,i)=>`<div data-ti="${i}"><small>${K(m.bal)}</small><i class="${m.bal<0?'neg':''}" style="height:${Math.max(4,Math.abs(m.bal)/mx*72)}px;animation-delay:${i*70}ms"></i><small>${m.lb}</small></div>`).join('')}</div>
+<div id="trendinfo" class="mu" style="font-size:13px;margin-top:6px">Net balance at each month end · now ${R(months[5].bal)}</div></div>`}
+let _trDown=null;
+function trendIdx(e){const el=$('#trend');if(!el)return -1;const r=el.getBoundingClientRect();
+const i=Math.floor((e.clientX-r.left)/r.width*6);return Math.max(0,Math.min(5,i))}
+function trendScrub(e,down){if(down)_trDown={x:e.clientX,i:trendIdx(e)};
+if(!down&&!_trDown&&e.pointerType=='touch')return;
+const i=trendIdx(e),m=(window._trend||[])[i];if(!m)return;
+document.querySelectorAll('#trend>div[data-ti]').forEach((d,j)=>d.classList.toggle('on',j==i));
+const tip=$('#trendtip'),el=$('#trend');if(tip&&el){const r=el.getBoundingClientRect();
+tip.style.left=Math.min(r.width-70,Math.max(70,(i+.5)/6*r.width))+'px';
+tip.innerHTML='<b>'+m.full+'</b><br>Balance '+R(m.bal)+'<br>Income '+R(m.inc)+' · Expense '+R(m.exp);
+tip.classList.add('show')}
+const inf=$('#trendinfo');if(inf)inf.innerHTML='<b>'+m.full+'</b> · Balance '+R(m.bal)+' · Income '+R(m.inc)+' · Expense '+R(m.exp)+' — tap to open this month'}
+function trendHide(){const tip=$('#trendtip');if(tip)tip.classList.remove('show');_trDown=null}
+function trendUp(e){const was=_trDown;trendHide();
+if(was&&Math.abs(e.clientX-was.x)<10){const m=(window._trend||[])[trendIdx(e)];if(!m)return;
+if(monthDiffFor(m.y,m.m)>12&&!isPremium())return historyLock();
+Y=m.y;M=m.m;render();toast('Showing '+m.full)}}
+function monthDiffFor(y,m){const n=new Date();return (n.getFullYear()-y)*12+(n.getMonth()-m)}
 const splits=()=>{S.set=S.set||{};return S.set.splits=S.set.splits||[]};
 function vSplit(){const L=splits();
 return `<div class="card pd"><b>Split an expense</b><small class="mu" style="display:block;margin:2px 0 8px">Divide a bill and track who owes you.</small>
@@ -1401,7 +1448,7 @@ const row=(icon,label,sub,right)=>'<div class="lr"><span>'+icon+' '+label+'<smal
 return '<h6>SECURITY</h6><div class="grp">'+
 row(ic('lock'),'App lock',S.set.bio?'On — fingerprint / face + PIN':'Off — anyone with your phone can open FinSab',
 '<button class="tgl '+(S.set.bio?'on':'')+'" role="switch" aria-checked="'+!!S.set.bio+'" aria-label="App lock" onclick="bioToggle()"></button>')+
-row(ic('key'),'PIN',S.set.pinHash?'<span class="secok">Set</span> — saved securely (salted hash) to your account':'Not set — turn on App lock to set one','')+
+row(ic('key'),'PIN',S.set.pinHash?'<span class="secok">Set</span> — saved securely to your account':'Not set — turn on App lock to set one','')+
 (ph?row(ic('phone'),'Mobile number','<span class="secok">Verified</span> · '+esc(maskPhone(ph)),'<span class="secok"></span>')
 :row(ic('phone'),'Mobile number','Not connected — connect for secure sign-in','<button class="bt" style="width:auto;padding:8px 16px" onclick="connectMobileSheet()">Connect</button>'))+
 (em?row(ic('mail'),'Email',esc(maskEmail(em))+(emv?' · <span class="secok">Verified</span>':' · <span class="secwarn">Not verified</span>'),
@@ -1409,7 +1456,7 @@ emv?'<span class="secok"></span>':'<button class="bt" style="width:auto;padding:
 
 row(ic('eye'),'Screenshot protection','Blocks screenshots and screen recording inside FinSab',
 '<button class="tgl '+(S.set.secureScreen?'on':'')+'" role="switch" aria-checked="'+!!S.set.secureScreen+'" aria-label="Screenshot protection" onclick="secureToggle()"></button>')+
-'<div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div>'}
+'</div>'}
 
 /* ================= FinSab Premium + Security =================
    PAYMENT CONFIG — Ani, to accept real money fill ONE of these:
@@ -1500,10 +1547,10 @@ ask('Write a deep financial report: income vs expense trend, top categories with
 function linkedPhone(){const cu=window.Cloud&&Cloud.currentUser?Cloud.currentUser():null;
 return (cu&&cu.phone)||(S.user&&S.user.phone)||''}
 const maskPhone=ph=>{const d=String(ph||'');return d.length>6?d.slice(0,d.length-6)+'•••'+d.slice(-3):d};
-function connectMobileSheet(){if(linkedPhone())return toast('Mobile number already verified');
+function connectMobileSheet(presetC,presetN){if(linkedPhone()&&!window._pendingProfile)return toast('Mobile number already verified');
 $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">Connect mobile number</b>
 <p class="mu" style="margin:6px 0 4px">Link your mobile number to this account. We'll send a 6-digit OTP to verify it is yours.</p>
-<div class="fld"><label for="cmpn">Mobile number</label><div class="grp ph"><select id="cmcc" aria-label="Country dial code">${CC.map(c=>`<option ${c=='+91'?'selected':''}>${c}</option>`).join('')}</select><input id="cmpn" class="in" type="tel" inputmode="tel" placeholder="Mobile number"></div></div>
+<div class="fld"><label for="cmpn">Mobile number</label><div class="grp ph"><select id="cmcc" aria-label="Country dial code">${CC.map(c=>`<option ${c==(presetC||'+91')?'selected':''}>${c}</option>`).join('')}</select><input id="cmpn" class="in" type="tel" inputmode="tel" placeholder="Mobile number" value="${esc(presetN||'')}"></div></div>
 <button class="bt" id="cmbtn" style="margin-top:14px" onclick="connectSend()">Send OTP</button>
 <button class="ghost" onclick="cl()">Cancel</button></div>`;$('#sh').className='ni'}
 async function connectSend(){const c=$('#cmcc').value,n=$('#cmpn').value.replace(/\D/g,'');
@@ -1523,10 +1570,22 @@ async function connectVerify(code){const cm=window._cm||{};const btn=$('#cmvbtn'
 if(btn)setBusy(btn,'Verifying…');
 try{const r=await Cloud.verify(code||'',(cm.c||'')+' '+(cm.n||''));
 S.user={...(S.user||{}),phone:r.ph||((cm.c||'')+(cm.n||''))};save();cl();render();confetti(36);
-showModal('Verified!','Your mobile number is connected. You can simply use your account with no worries.','Great','closeModal()')}
+if(window._pendingProfile){const d=window._pendingProfile;window._pendingProfile=null;
+toast('Mobile number verified');
+if(d.pwChange&&S.set&&S.set.pinHash){window._pwPending=d;
+showModal('Confirm with your PIN','Enter your 4-digit app PIN to confirm the password change.'+
+'<input id="pwcpin" class="in" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" style="margin-top:12px;text-align:center;letter-spacing:.4em" oninput="if(this.value.length==4)pinConfirmPw()">'+
+'<p class="err" id="pwcpinerr" style="display:none;text-align:center">Wrong PIN</p>',
+'Confirm','pinConfirmPw()')}
+else await doSaveProfile(d)}
+else showModal('Verified!','Your mobile number is connected. You can simply use your account with no worries.','Great','closeModal()')}
 catch(e){if(btn)clearBusy(btn,'Verify and connect');toast(erm(e))}}
-async function resendVerifyEmail(){try{const r=await Cloud.resendVerification();
-toast(r&&r.already?'Email already verified':'Verification email sent — check inbox and Spam/Junk')}
+async function resendVerifyEmail(){const last=+localStorage.getItem('finsabVerifyAt')||0;
+if(Date.now()-last<60000)return toast('Verification email already sent - check inbox and Spam/Junk, then reopen FinSab');
+try{const r=await Cloud.resendVerification();
+if(r&&r.already){if(S.user){S.user.emailVerified=true;save()}render();toast('Email already verified')}
+else{localStorage.setItem('finsabVerifyAt',String(Date.now()));
+showModal('Verification email sent','We sent a verification link to your email. Open it and tap the link, then come back to FinSab - your status updates automatically.<br><br>If you do not see it within 1 minute, check <b>Spam</b> or <b>Junk</b>. Links in Spam may not be clickable until you mark the email <b>Not spam</b>.','Got it','closeModal()')}}
 catch(e){toast(erm(e))}}
 function secureToggle(){S.set.secureScreen=!S.set.secureScreen;save();render();
 if(window.Cloud&&Cloud.secureScreen)Cloud.secureScreen(S.set.secureScreen);
