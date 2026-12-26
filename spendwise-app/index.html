@@ -1223,7 +1223,7 @@ catch(e){toast('Could not read that receipt — please add it manually')}}
 /* ---- Monthly report PDF ---- */
 async function reportPdf(){busyToast('Preparing your report…');
 try{const data=FL().reportData(S.tx,ym(),S.tb,accBal());
-await Cloud.reportPdf(data,{name:S.pf?S.pf.name:'',cur:CU()});toast('Report ready ')}
+const loc=await Cloud.reportPdf(data,{name:S.pf?S.pf.name:'',cur:CU()});toast('Report downloaded to '+(loc||'your device'))}
 catch(e){toast('Could not create the report')}}
 
 /* ---- Biometric / PIN lock ---- */
