@@ -317,7 +317,7 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
     let g = read(appGradleGroovy);
     const deps = [
       "implementation 'androidx.biometric:biometric:1.1.0'",
-      "implementation 'com.google.mlkit:text-recognition:16.0.1'",
+      "implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'",
     ];
     for (const d of deps) {
       if (!g.includes(d.split("'")[1])) {
