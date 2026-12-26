@@ -440,7 +440,8 @@ eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><cir
 camera:'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
 bank:'<path d="M3 9l9-6 9 6M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 21h18"/>',
 tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-8 8z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
-trend:'<path d="M3 17l6-6 4 4 7-7M15 8h5v5"/>'};
+trend:'<path d="M3 17l6-6 4 4 7-7M15 8h5v5"/>',
+moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'};
 const ic=n=>'<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONP[n]||'')+'</svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const maskEmail=e=>{const t=String(e||'').trim(),i=t.indexOf('@');if(i<1)return t;return t.slice(0,Math.min(3,i))+'***@'+t.slice(i+1)};
@@ -938,15 +939,7 @@ return (at&&left?'<div class="lobanner"><b>Logout scheduled</b> — you will be 
 (u.m=='Phone'?''+esc(u.ph):u.m=='Email'?''+(u.email?esc(maskEmail(u.email)):'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>'+ic('edit')+'Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
-vPremiumRows()+'<h6>DATA</h6><div class="grp">'+
-'<div class="lr" onclick="ex()"><span>'+ic('download')+'Export data (Excel)</span><i>›</i></div>'+
- '<div class="lr" onclick="document.getElementById(\'impf\').click()"><span>'+ic('upload')+'Import data (Excel / CSV)</span><i>›</i></div>'+
-'<div class="lr" onclick="reportPdf()"><span>'+ic('doc')+'Monthly report (PDF)</span><i>›</i></div>'+
-'<div class="lr" onclick="backupJson()"><span>'+ic('cloud')+'Backup (JSON file)</span><i>›</i></div>'+
-'<div class="lr" onclick="document.getElementById(\'bkf\').click()"><span>'+ic('repeat')+'Restore backup</span><i>›</i></div>'+
-'<input id="bkf" type="file" accept=".json,application/json" style="display:none" onchange="restoreJson(this)">'+
-'</div><input id="impf" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="impFile(this)">'+
-vSettings()+vSecurity(at,left)+'<p class="mu" style="text-align:center;margin:18px 0">FinSab v1.5.1 · by The Artful Developers</p>'}
+vPremiumRows()+vSettings()+vSecurity(at,left)+'<p class="mu" style="text-align:center;margin:18px 0">FinSab v1.5.1 · by The Artful Developers</p>'}
 function initUI(){const P={tx:'M4 6h16M4 12h16M4 18h10',cal:'M3 8a3 3 0 013-3h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M8 3v4M16 3v4',st:'M12 3a9 9 0 109 9h-9z',bd:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',ac:'M3 9a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M16 15h2',ai:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'};
 document.querySelectorAll('nav button').forEach(b=>b.querySelector('span').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[b.dataset.t]}"/></svg>`);
 const nav=document.querySelector('nav'),gl=document.createElement('i');gl.className='gl';nav.prepend(gl);
@@ -1116,7 +1109,7 @@ Cloud.autoSetEnabled(!!S.set.autoSms);
 if(S.set.autoSms)Cloud.autoStart();
 autoScan()}
 /* Paste a bank SMS / notification text and add it instantly */
-function pasteSheet(){$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">Paste transaction message</b>
+function pasteSheet(){$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><b style="font-size:19px">Paste bank message</b>
 <p class="mu" style="margin:6px 0 4px">Copy a bank/UPI SMS or notification, paste it here, and FinSab will add it automatically. You can also share any message to FinSab from your Messages app.</p>
 <div class="fld"><label>Message</label><textarea id="pst" class="in" rows="4" placeholder="e.g. Rs.500 debited from A/c XX1234 to SWIGGY via UPI"></textarea></div>
 <button class="bt" style="margin-top:14px" onclick="pasteGo()">Add transaction</button></div>`;
@@ -1301,12 +1294,22 @@ if(gdReplay)toast('Guide finished Replay it anytime from Account settings')}
 function maybeGuide(force){if(S.user&&S.pf&&(force||(S.set.isNewAccount&&!S.set.guideSeen)))setTimeout(()=>showGuide(false),700)}
 
 /* ---- Settings + AI insights UI ---- */
-const vSettings=()=>'<h6>SETTINGS</h6><div class="grp">'+
+const isDark=()=>document.documentElement.dataset.theme=='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);
+function darkToggle(){th();render()}
+const vSettings=()=>'<h6 id="settingsH">SETTINGS</h6><div class="grp">'+
+`<div class="lr"><span>${ic('moon')}Dark mode<small class="mu" style="display:block">Easier on the eyes at night</small></span><button class="tgl ${isDark()?'on':''}" role="switch" aria-checked="${isDark()}" aria-label="Dark mode" onclick="darkToggle()"></button></div>`+
+'<div class="lr" onclick="themeSheet()"><span>'+ic('palette')+'App theme<small class="mu" style="display:block">Personalise how FinSab looks</small></span><span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:8px;background:'+(THEMES.find(t=>t.id==(S.set.theme||'default'))||THEMES[0]).sw+';box-shadow:inset 0 1px 0 rgba(255,255,255,.6)"></span><b>'+(THEMES.find(t=>t.id==(S.set.theme||'default'))||THEMES[0]).name+'</b><i>›</i></span></div>'+
+
 toggleRow(ic('bolt'),'Automatic expense tracking','No permission needed. When a bank/UPI transaction SMS arrives, tap Allow on Google\'s prompt and it adds itself. Personal messages are never read.','autoSms','autoSmsToggle()')+
-`<div class="lr"><span>${ic('paste')}Paste transaction message<small class="mu" style="display:block">Paste a bank SMS or share one to FinSab to add it instantly</small></span><button class="bt" style="width:auto;padding:8px 16px" onclick="pasteSheet()">Paste</button></div>`+
 toggleRow(ic('bell'),'Notifications','Budget alerts and daily reminders','notif','notifToggle()')+
 `<div class="lr"><span>${ic('clock')}Daily reminder time</span><input type="time" class="in sm" style="width:120px" value="${S.set.reminder||'20:00'}" onchange="S.set.reminder=this.value;saveSet()"></div>`+
-toggleRow(ic('lock'),'App lock','Fingerprint / face with PIN backup. Your PIN is saved to your account, so it works after signing in again.','bio','bioToggle()')+
+'<div class="lr" onclick="ex()"><span>'+ic('download')+'Export data (Excel)</span><i>›</i></div>'+
+ '<div class="lr" onclick="document.getElementById(\'impf\').click()"><span>'+ic('upload')+'Import data (Excel / CSV)</span><i>›</i></div>'+
+'<div class="lr" onclick="reportPdf()"><span>'+ic('doc')+'Monthly report (PDF)</span><i>›</i></div>'+
+'<div class="lr" onclick="backupJson()"><span>'+ic('cloud')+'Backup (JSON file)</span><i>›</i></div>'+
+'<div class="lr" onclick="document.getElementById(\'bkf\').click()"><span>'+ic('repeat')+'Restore backup</span><i>›</i></div>'+
+'<input id="bkf" type="file" accept=".json,application/json" style="display:none" onchange="restoreJson(this)">'+
+'<input id="impf" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="impFile(this)">'+
 `<div class="lr" onclick="showGuide(true)"><span>${ic('compass')}App guide<small class="mu" style="display:block">Replay the tour of goals, recurring, AI and more</small></span><i>›</i></div>`+
 '</div><h6>LEGAL</h6><div class="grp">'+
 `<div class="lr" onclick="policyDoc('privacy')"><span>${ic('shield')}Privacy Policy<small class="mu" style="display:block">What we collect and how your data is protected</small></span><i>›</i></div>`+
@@ -1389,22 +1392,22 @@ function vPremiumRows(){const cur=premPlan();
 return '<h6>FINSAB PREMIUM</h6><div class="grp">'+
 '<div class="lr" onclick="premiumSheet()"><span>'+ic('crown')+'FinSab Premium<small class="mu" style="display:block">'+
 (isPremium()?cur.name+' plan · '+cur.gb+' GB cloud storage'+(cur.id=='lifetime'?' · forever':' · expires '+new Date(prem().expiry).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))
-:'Coming Soon · Themes, up to 10 GB cloud storage, priority AI — from ₹299/month')+'</small></span><i>›</i></div></div>'+
-'<h6>APP THEME</h6><div class="grp"><div class="lr" onclick="themeSheet()"><span>'+ic('palette')+'App theme<small class="mu" style="display:block">Personalise how FinSab looks</small></span><span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:8px;background:'+(THEMES.find(t=>t.id==(S.set.theme||'default'))||THEMES[0]).sw+';box-shadow:inset 0 1px 0 rgba(255,255,255,.6)"></span><b>'+(THEMES.find(t=>t.id==(S.set.theme||'default'))||THEMES[0]).name+'</b><i>›</i></span></div></div>'}
+:'Coming Soon · Themes, up to 10 GB cloud storage, priority AI — from ₹299/month')+'</small></span><i>›</i></div></div>'}
 function themeSheet(){$('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sp"><h3 style="margin:4px 0 2px">App theme</h3><p class="mu" style="margin:0 0 6px">Premium themes unlock with any Premium plan.</p><div class="themegrid">${THEMES.map(t=>`<button class="themecard ${(S.set.theme||'default')==t.id?'on':''}" onclick="pickTheme('${t.id}')">${!t.free&&!isPremium()?'<span class="lock">'+ic('crown')+'</span>':''}<span class="sw" style="display:block;background:${t.sw}"></span>${t.name}${t.free?'<br><small class="mu">Free</small>':''}</button>`).join('')}</div><button class="ghost" style="margin-top:14px" onclick="cl()">Close</button></div>`;$('#sh').style.display='block'}
 function vSecurity(at,left){const cu=window.Cloud&&Cloud.currentUser?Cloud.currentUser():null;
 const ph=linkedPhone(),em=(cu&&cu.email)||(S.user&&S.user.email)||'';
 const emv=cu?cu.emailVerified:(S.user&&S.user.emailVerified);
 const row=(icon,label,sub,right)=>'<div class="lr"><span>'+icon+' '+label+'<small class="mu" style="display:block">'+sub+'</small></span>'+right+'</div>';
 return '<h6>SECURITY</h6><div class="grp">'+
-row('','App lock',S.set.bio?'On — fingerprint / face + PIN':'Off — anyone with your phone can open FinSab',
+row(ic('lock'),'App lock',S.set.bio?'On — fingerprint / face + PIN':'Off — anyone with your phone can open FinSab',
 '<button class="tgl '+(S.set.bio?'on':'')+'" role="switch" aria-checked="'+!!S.set.bio+'" aria-label="App lock" onclick="bioToggle()"></button>')+
-row('','PIN',S.set.pinHash?'<span class="secok">Set</span> — saved securely (salted hash) to your account':'Not set — turn on App lock to set one','')+
-(ph?row('','Mobile number','<span class="secok">Verified</span> · '+esc(maskPhone(ph)),'<span class="secok"></span>')
-:row('','Mobile number','Not connected — connect for secure sign-in','<button class="bt" style="width:auto;padding:8px 16px" onclick="connectMobileSheet()">Connect</button>'))+
-(em?row('','Email',esc(maskEmail(em))+(emv?' · <span class="secok">Verified</span>':' · <span class="secwarn">Not verified</span>'),
+row(ic('key'),'PIN',S.set.pinHash?'<span class="secok">Set</span> — saved securely (salted hash) to your account':'Not set — turn on App lock to set one','')+
+(ph?row(ic('phone'),'Mobile number','<span class="secok">Verified</span> · '+esc(maskPhone(ph)),'<span class="secok"></span>')
+:row(ic('phone'),'Mobile number','Not connected — connect for secure sign-in','<button class="bt" style="width:auto;padding:8px 16px" onclick="connectMobileSheet()">Connect</button>'))+
+(em?row(ic('mail'),'Email',esc(maskEmail(em))+(emv?' · <span class="secok">Verified</span>':' · <span class="secwarn">Not verified</span>'),
 emv?'<span class="secok"></span>':'<button class="bt" style="width:auto;padding:8px 16px" onclick="resendVerifyEmail()">Verify</button>'):'')+
-row('','Screenshot protection','Blocks screenshots and screen recording inside FinSab',
+
+row(ic('eye'),'Screenshot protection','Blocks screenshots and screen recording inside FinSab',
 '<button class="tgl '+(S.set.secureScreen?'on':'')+'" role="switch" aria-checked="'+!!S.set.secureScreen+'" aria-label="Screenshot protection" onclick="secureToggle()"></button>')+
 '<div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min)':'Log out')+'</span><i>›</i></div></div>'}
 
