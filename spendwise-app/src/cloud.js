@@ -125,13 +125,13 @@ function mapAuthError(e) {
   if (/weak-password/i.test(s)) return 'Password must be at least 6 characters';
   if (/requires-recent-login/i.test(s)) return 'Sign in again to continue';
   if (/user-disabled/i.test(s)) return 'This account has been disabled. Contact support';
-  if (/too-many-requests|too-many-attempts|blocked all requests/i.test(s))
+  if (/too-many-requests|too-many-attempts|too many attempts|blocked all requests/i.test(s))
     return 'Too many attempts from this device. Please wait a while and try again';
   if (/invalid-phone|missing-phone|invalid-phone-number/i.test(s)) return 'Enter a valid phone number with country code';
   if (/invalid-verification-code|invalid-code/i.test(s)) return 'Wrong code, try again';
   if (/session-expired|code-expired|expired.*code/i.test(s)) return 'Code expired. Request a new one';
   if (/missing-verification|no verification/i.test(s)) return 'Request a new code first';
-  if (/quota-exceeded|billing-not-enabled|billing/i.test(s))
+  if (/quota-exceeded|quota exceeded|billing-not-enabled|billing/i.test(s))
     return 'Daily SMS limit reached. Try email sign-in, or try again tomorrow' + suffix;
   if (/app-not-authorized|invalid-app-credential|missing-client|not authorized|sha|fingerprint|17028/i.test(s))
     return 'This app build is not authorised for phone sign-in yet. Please use email sign-in' + suffix;
@@ -139,8 +139,8 @@ function mapAuthError(e) {
     return 'Google could not verify this device. Update Google Play services, or use email sign-in' + suffix;
   if (/captcha|recaptcha/i.test(s))
     return 'The verification check could not finish. Try again, or use email sign-in' + suffix;
-  if (/operation-not-allowed/i.test(s))
-    return 'Phone sign-in is not enabled for FinSab yet. Please use email sign-in' + suffix;
+  if (/sms unable|region enabled|operation is not allowed|operation-not-allowed/i.test(s))
+    return 'SMS is not enabled for this country yet. Please use email sign-in' + suffix;
   if (/credential-already-in-use|phone-number-already-exists|account-exists-with-different/i.test(s))
     return 'This mobile number is already linked to another FinSab account';
   if (/provider-already-linked/i.test(s)) return 'A mobile number is already connected to this account';
@@ -730,7 +730,7 @@ const Cloud = {
       const q = JSON.parse(localStorage.getItem('finsabErrors') || '[]');
       q.push({ message: String(message || '').slice(0, 300),
                stack: String(stack || '').slice(0, 1200),
-               version: '1.5.3', at: Date.now(),
+               version: '1.5.4', at: Date.now(),
                ua: (navigator.userAgent || '').slice(0, 120) });
       localStorage.setItem('finsabErrors', JSON.stringify(q.slice(-30)));
     } catch (_) {}
