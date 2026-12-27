@@ -9,7 +9,8 @@
     "FirebaseAuthentication": {
       "skipNativeAuth": true,
       "providers": [
-        "phone"
+        "phone",
+        "google.com"
       ]
     }
   },

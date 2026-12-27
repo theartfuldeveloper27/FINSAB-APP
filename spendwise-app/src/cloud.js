@@ -23,6 +23,8 @@ import {
   signOut,
   onAuthStateChanged,
   linkWithCredential,
+  GoogleAuthProvider,
+  signInWithPopup,
   updatePhoneNumber,
   sendEmailVerification
 } from 'firebase/auth';
@@ -139,8 +141,10 @@ function mapAuthError(e) {
     return 'Google could not verify this device. Update Google Play services, or use email sign-in' + suffix;
   if (/captcha|recaptcha/i.test(s))
     return 'The verification check could not finish. Try again, or use email sign-in' + suffix;
-  if (/sms unable|region enabled|operation is not allowed|operation-not-allowed/i.test(s))
+  if (/sms unable|region enabled/i.test(s))
     return 'SMS is not enabled for this country yet. Please use email sign-in' + suffix;
+  if (/operation is not allowed|operation-not-allowed/i.test(s))
+    return 'This sign-in method is not enabled yet. Please use email sign-in' + suffix;
   if (/credential-already-in-use|phone-number-already-exists|account-exists-with-different/i.test(s))
     return 'This mobile number is already linked to another FinSab account';
   if (/provider-already-linked/i.test(s)) return 'A mobile number is already connected to this account';
@@ -476,8 +480,29 @@ const Cloud = {
     await sendPasswordResetEmail(auth, String(email).trim().toLowerCase());
   },
 
+  async google() {
+    requireAuth();
+    let cred;
+    if (nat) {
+      // Native Google account picker via the Capacitor Firebase plugin,
+      // then exchange the ID token with the JS SDK so Firestore sync and
+      // session persistence work exactly like email sign-in.
+      const res = await FA.signInWithGoogle();
+      const idToken = res && res.credential && res.credential.idToken;
+      if (!idToken) throw new Error('Google sign-in did not return a token. Please try again');
+      cred = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+    } else {
+      cred = await signInWithPopup(auth, new GoogleAuthProvider());
+    }
+    const u = cred.user;
+    const isNew = !!(u.metadata && u.metadata.creationTime &&
+      Math.abs(Date.now() - Date.parse(u.metadata.creationTime)) < 120000);
+    return { m: 'Google', email: u.email || '', uid: u.uid, name: u.displayName || '',
+      photo: u.photoURL || '', isNew, emailVerified: !!u.emailVerified };
+  },
+
   async apple() {
-    throw new Error('Apple Sign-In is not configured. Please use Phone or Email.');
+    throw new Error('Apple Sign-In is not configured. Please use Google or Email.');
   },
 
   async start() { await startSync(); },
@@ -730,7 +755,7 @@ const Cloud = {
       const q = JSON.parse(localStorage.getItem('finsabErrors') || '[]');
       q.push({ message: String(message || '').slice(0, 300),
                stack: String(stack || '').slice(0, 1200),
-               version: '1.5.5', at: Date.now(),
+               version: '1.6.0', at: Date.now(),
                ua: (navigator.userAgent || '').slice(0, 120) });
       localStorage.setItem('finsabErrors', JSON.stringify(q.slice(-30)));
     } catch (_) {}

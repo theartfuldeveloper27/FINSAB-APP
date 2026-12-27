@@ -98,6 +98,8 @@ header button{min-width:34px;min-height:34px}
 .sp,#ob{overscroll-behavior:contain}
 :root.tt *{transition:background-color .35s,color .35s,border-color .35s!important}
 .au{display:flex;flex-direction:column;min-height:calc(100vh - 56px - env(safe-area-inset-top,0px))}.au .bot{margin-top:auto;position:static;background:none;padding-bottom:0}.au .logo{margin:30px 0 6px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:15px;border-radius:14px;border:.5px solid var(--bd);background:#fff;color:#1f1f1f;font-size:17px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.08);transition:transform .15s ease,box-shadow .15s ease}
+.gbtn:active{transform:scale(.98)}
 .ab{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px;margin-bottom:10px;border-radius:14px;border:.5px solid var(--bd);background:var(--card);color:var(--tx);font-size:17px;font-weight:600}
 .ab.pn{background:linear-gradient(135deg,var(--pr),var(--pr2));color:#fff;border:0}.ab.ap{background:var(--tx);color:var(--bg);border:0}
 .ph{display:flex;align-items:center}.ph select{width:auto;background:transparent;border:0;border-right:.5px solid var(--bd);border-radius:0;color:var(--tx);padding:14px 10px 14px 16px;margin:0}.ph .in{flex:1;min-width:0}
@@ -657,8 +659,8 @@ APL='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d
 CC=['+91','+1','+44','+971','+61','+65','+81','+49','+92','+880','+977','+94','+966','+974','+965','+60','+62','+63','+27','+234','+55','+52','+86','+82','+41','+64'];
 const obs=[
 ()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['','Track everything','Expenses, income and transfers in seconds'],['','Synced & safe','Your data backed up to your cloud account'],['','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=1;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
-()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Just your email and a password. You can add your name and photo later in Edit profile.</p>
-<div class="fld" style="margin-top:14px"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"><p class="err" id="e-cem"></p></div>
+()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">One tap with Google, or just your email and a password.</p><div style="margin-top:16px"><button class="gbtn" onclick="googleAuth()">'+GI+'Continue with Google</button><div class="ordiv">or</div></div>
+<div class="fld" style="margin-top:6px"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"><p class="err" id="e-cem"></p></div>
 <div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters" value="${esc(OB.pw||'')}"><p class="err" id="e-cpw"></p></div>
 <div class="fld"><label for="ccountry">Country</label><select id="ccountry" class="in" onchange="OB.r=+this.value;OB.c=REG[OB.r][4];OB.cur=REG[OB.r][3];OB.em=document.getElementById('cem').value;ob()">${REG.map((x,i)=>`<option value="${i}" ${OB.r==i?'selected':''}>${x[0]}</option>`).join('')}</select></div>
 <div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
@@ -666,8 +668,8 @@ const obs=[
 <small class="mu" style="display:block;margin:4px 2px 0">No permission needed — tap Allow on Google's prompt when a bank transaction SMS arrives. Personal messages are never read.</small>
 <p class="mu" style="text-align:center;font-size:12.5px;margin:14px 8px 0">By creating an account you agree to our <a href="#" onclick="policyDoc('terms');return false">Terms of Service</a>, <a href="#" onclick="policyDoc('privacy');return false">Privacy Policy</a> and <a href="#" onclick="policyDoc('agreement');return false">User Agreement</a>.</p>
 <div class="bot"><button class="bt" id="cabtn" onclick="createAccount()">Create account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`},
-()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p>
-<div class="fld" style="margin-top:14px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
+()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p><div style="margin-top:16px"><button class="gbtn" onclick="googleAuth()">'+GI+'Continue with Google</button><div class="ordiv">or</div></div>
+<div class="fld" style="margin-top:6px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
 <div class="fld"><label for="pw">Password</label><input id="pw" class="in" type="password" autocomplete="current-password" placeholder="Your password" value="${esc(OB.pw||'')}" onkeydown="if(event.key=='Enter')emailAuth(false)"></div>
 <div class="bot"><button class="bt" onclick="emailAuth(false)">Sign in</button>
 <button class="ab" style="margin-top:10px;opacity:.65" onclick="toast('Mobile OTP sign-in is coming soon. Please use email sign-in for now.')">Sign in with phone number · Coming soon</button>
@@ -823,7 +825,11 @@ OB.em=em;OB.b=1;const btn=$('#fpbtn')||document.querySelector('#ob .bt');setBusy
 try{await Cloud.emailReset(em);OB.b=0;clearBusy();OB.fpSent=true;ob();toast('Reset link sent — check your inbox (and Spam/Junk)')}
 catch(e){OB.b=0;clearBusy(btn,resend?'Resend email':'Send reset link');toast(erm(e))}}
 
-async function au(m){toast('Use Phone or Email to sign in')}
+async function googleAuth(){if(OB.b)return;OB.b=1;
+const btn=document.querySelector('#ob .gbtn');setBusy(btn,'Opening Google…');
+try{const u=await Cloud.google();await fin(u)}
+catch(e){OB.b=0;clearBusy(btn);if(btn)btn.innerHTML=GI+'Continue with Google';toast(erm(e))}}
+async function au(m){toast('Use Google or Email to sign in')}
 function otpRateOk(){try{const k='finsabOtpSends';const now=Date.now();
 const arr=JSON.parse(localStorage.getItem(k)||'[]').filter(t=>now-t<900000);
 if(arr.length>=5)return false;arr.push(now);localStorage.setItem(k,JSON.stringify(arr));return true}catch(e){return true}}
@@ -853,6 +859,7 @@ if(!S.pf){const nm=(u&&u.name)||(cu&&cu.name)||'';
 if(!S.pf&&u&&u.m=='Email'&&u.email){const base=u.email.split('@')[0].replace(/[._-]+/g,' ').replace(/\d+/g,'').trim();
   const nm=base?base.replace(/\b\w/g,c=>c.toUpperCase()):'FinSab user';
   S.pf={name:nm,r:0,country:'India',phone:'',cur:'₹',loc:'en-IN',code:'INR',lang:'English'}}
+if(S.pf&&u&&u.photo&&!S.pf.photo)S.pf.photo=u.photo;
 if(S.pf){pfStore(uid2);
   if(u&&u.isNew){S.set.isNewAccount=true;save();obx();render();confetti(50);
     toast('Welcome to FinSab, '+S.pf.name.split(' ')[0]+' ');maybeGuide(true)}
@@ -961,10 +968,10 @@ const a=accBal(),tot=a.reduce((s,x)=>s+x.bal,0),at=+localStorage.getItem(LOKEY)|
 const left=at?Math.max(0,Math.ceil((at-Date.now())/60000)):0;
 return (at&&left?'<div class="lobanner"><b>Logout scheduled</b> — you will be logged out in about '+left+' minutes.<button onclick="cancelLogout()">Cancel logout</button></div>':'')+
 '<div class="mehero"><div class="av" onclick="document.getElementById(\'mephoto\').click()" title="Change profile photo" style="cursor:pointer">'+(P.photo?'<img src="'+P.photo+'" alt="Profile photo">':ini(P.name))+'</div><input id="mephoto" type="file" accept="image/*" style="display:none" onchange="setPhotoDirect(this)"><b style="font-size:22px">'+esc(P.name)+'</b><br><small>'+
-(u.m=='Phone'?''+esc(u.ph):u.m=='Email'?''+(u.email?esc(maskEmail(u.email)):'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
+(u.m=='Phone'?''+esc(u.ph):(u.m=='Email'||u.m=='Google')?''+(u.email?esc(maskEmail(u.email)):'Signed in with '+u.m):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>'+ic('edit')+'Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
-vPremiumRows()+vSecurity(at,left)+vSettings()+'<p class="mu" style="text-align:center;margin:18px 0 10px">FinSab v1.5.5 · by The Artful Developers</p><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min) — tap for options':'Log out')+'</span><i>›</i></div></div>'}
+vPremiumRows()+vSecurity(at,left)+vSettings()+'<p class="mu" style="text-align:center;margin:18px 0 10px">FinSab v1.6.0 · by The Artful Developers</p><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min) — tap for options':'Log out')+'</span><i>›</i></div></div>'}
 function initUI(){const P={tx:'M4 6h16M4 12h16M4 18h10',cal:'M3 8a3 3 0 013-3h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M8 3v4M16 3v4',st:'M12 3a9 9 0 109 9h-9z',bd:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',ac:'M3 9a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M16 15h2',ai:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'};
 document.querySelectorAll('nav button').forEach(b=>b.querySelector('span').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[b.dataset.t]}"/></svg>`);
 const nav=document.querySelector('nav'),gl=document.createElement('i');gl.className='gl';nav.prepend(gl);

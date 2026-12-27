@@ -12,7 +12,20 @@
           "package_name": "finsab.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "849092495464-h4liavman5r6k4gtpg8q232s8o1r65dg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "finsab.app",
+            "certificate_hash": "ede5214fed301d696a0f3080dd461fbb6d07f595"
+          }
+        },
+        {
+          "client_id": "849092495464-o6rpt08pje1jhpa3r5jc9u6lh1uvkm81.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDTjsYpTxZpwPdqB3CYfJFCvQ4YyD88ZVI"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "849092495464-o6rpt08pje1jhpa3r5jc9u6lh1uvkm81.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
