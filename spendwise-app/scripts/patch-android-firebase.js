@@ -379,3 +379,17 @@ console.log('Android Firebase patch complete (Groovy only, Phone + Email Auth).'
   }
   console.log('FinSab native features injected (SMS consent auto-add, biometric, OCR, widget)');
 })();
+
+// Set Android versionCode/versionName from package.json (1.6.1 -> 10601)
+try {
+  const pkg = JSON.parse(read(path.join(root, 'package.json')));
+  const parts = String(pkg.version || '1.0.0').split('.').map((n) => parseInt(n, 10) || 0);
+  const code = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
+  if (exists(appGradleGroovy)) {
+    let s = read(appGradleGroovy);
+    s = s.replace(/versionCode\s+\d+/, 'versionCode ' + code);
+    s = s.replace(/versionName\s+"[^"]*"/, 'versionName "' + pkg.version + '"');
+    write(appGradleGroovy, s);
+    console.log('Set versionCode', code, 'versionName', pkg.version);
+  }
+} catch (e) { console.warn('version patch skipped:', e.message); }

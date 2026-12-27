@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "849092495464-sdfqnns4lufu6nsum6b9lm1o5gmsh4ek.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "finsab.app",
+            "certificate_hash": "656242d512e7afe552715a1fb1c021e154d68bad"
+          }
+        },
+        {
           "client_id": "849092495464-o6rpt08pje1jhpa3r5jc9u6lh1uvkm81.apps.googleusercontent.com",
           "client_type": 3
         }
