@@ -1,6 +1,31 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FinSab"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#5856d6"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FinSab"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#5856d6"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<script>(function(){try{var ua=navigator.userAgent||'';var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var standalone=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;if(ios)document.documentElement.classList.add('ios');if(standalone)document.documentElement.classList.add('standalone');if(ios&&standalone)document.documentElement.classList.add('ios-pwa');}catch(e){}})();</script>
+<style id="ios-pwa-style">
+/* iOS / PWA-only polish (scoped: Android native app unaffected) */
+html.ios body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+html.ios input,html.ios select,html.ios textarea{font-size:16px!important} /* stops Safari auto-zoom on focus */
+html.ios button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.ios button:active{transform:scale(.97);opacity:.85}
+html.ios nav{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(94vw,520px);border-radius:30px;padding:7px 5px;
+ background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.14) 45%,rgba(255,255,255,.26));
+ -webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);
+ box-shadow:0 18px 44px rgba(30,25,90,.30),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.25)}
+html.ios nav button{min-height:52px;font-size:10px;letter-spacing:-.01em}
+html.ios nav .gl{border-radius:24px;transition:left .5s cubic-bezier(.32,1.3,.36,1),width .5s cubic-bezier(.32,1.3,.36,1)}
+html.ios .fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+html.ios body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+html.ios header{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+html.ios .sp{border-radius:26px 26px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));animation:iosSheet .45s cubic-bezier(.32,.72,0,1)}
+@keyframes iosSheet{from{transform:translateY(60px);opacity:.4}}
+html.ios .card{border-radius:20px}
+html.ios .bt{border-radius:14px;min-height:50px}
+html.ios-pwa body{padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-reduced-motion:reduce){html.ios *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.ft span{display:grid;place-items:center}
+</style>
+
 <title>FinSab – Smart Money Tracker</title>
 <style>
 :root{--bg:#f3f4fb;--card:#fff;--tx:#1b1d2a;--mu:#7a7f94;--pr:#5b4bdb;--pr2:#8b7bff;--inc:#12a37f;--exp:#ef5a6f;--bd:#e6e8f2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -399,7 +424,7 @@ nav{transform:translateX(-50%) translateZ(0);will-change:transform;contain:layou
 .splitrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}
 </style></head><body>
 <header>
- <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span class="tpacts"><span class="havwrap"><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i></span><button class="thbtn" onclick="th()" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button></span></div>
+ <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span class="tpacts"><span class="havwrap"><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i></span><button class="thbtn" onclick="th()" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button></span></div>
  <div class="mnr"><button onclick="mv(-1)">‹</button><b id="mn"></b><button onclick="mv(1)">›</button></div>
  <div class="hero"><small>Balance this month</small><b id="sb"></b></div><div class="pills"><div>↓ Income<b id="si"></b></div><div>↑ Expense<b id="se"></b></div></div>
 </header>
@@ -414,7 +439,7 @@ nav{transform:translateX(-50%) translateZ(0);will-change:transform;contain:layou
  <button data-t="ai" onclick="go('ai')"><span></span>AI</button>
  <button data-t="me" onclick="go('me')"><span></span>Account</button>
 </nav>
-<div id="splash"><span class="orbit" style="width:118px;height:118px"><i></i><u></u><img src="/logo.png" alt="FinSab" style="width:82px;height:82px;border-radius:24px"></span><b style="font-size:30px">Fin<i style="font-style:normal;color:#ffb830">Sab</i></b><div class="bar skel" style="height:8px"></div></div><div id="pull">↓ Pull to refresh</div><div id="sh"></div><div id="ob"></div><div id="guide"></div><div id="ts"></div>
+<div id="splash"><span class="orbit" style="width:118px;height:118px"><i></i><u></u><img src="logo.png" alt="FinSab" style="width:82px;height:82px;border-radius:24px"></span><b style="font-size:30px">Fin<i style="font-style:normal;color:#ffb830">Sab</i></b><div class="bar skel" style="height:8px"></div></div><div id="pull">↓ Pull to refresh</div><div id="sh"></div><div id="ob"></div><div id="guide"></div><div id="ts"></div>
 <script>
 const p=n=>String(n).padStart(2,'0'),$=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 
@@ -677,8 +702,8 @@ const GI='<svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><pa
 APL='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
 CC=['+91','+1','+44','+971','+61','+65','+81','+49','+92','+880','+977','+94','+966','+974','+965','+60','+62','+63','+27','+234','+55','+52','+86','+82','+41','+64'];
 const obs=[
-()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['','Track everything','Expenses, income and transfers in seconds'],['','Synced & safe','Your data backed up to your cloud account'],['','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=1;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
-()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">One tap with Google, or just your email and a password.</p><div style="margin-top:16px"><button class="gbtn" onclick="googleAuth()" aria-label="Continue with Google">${GI}<span>Continue with Google</span></button><div class="ordiv">or</div></div>
+()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[["<svg viewBox='0 0 24 24' width='26' height='26' fill='none' stroke='#5856d6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 19V5M4 15c3-2 5 2 8 0s5 2 8 0V5c-3 2-5-2-8 0S7 3 4 5'/></svg>",'Track everything','Expenses, income and transfers in seconds'],["<svg viewBox='0 0 24 24' width='26' height='26' fill='none' stroke='#5856d6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3z M9 12l2 2 4-4'/></svg>",'Synced & safe','Your data backed up to your cloud account'],["<svg viewBox='0 0 24 24' width='26' height='26' fill='none' stroke='#5856d6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1'/></svg>",'AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=1;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
+()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">One tap with Google, or just your email and a password.</p><div style="margin-top:16px"><button class="gbtn" onclick="googleAuth()" aria-label="Continue with Google">${GI}<span>Continue with Google</span></button><div class="ordiv">or</div></div>
 <div class="fld" style="margin-top:6px"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"><p class="err" id="e-cem"></p></div>
 <div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters" value=""><p class="err" id="e-cpw"></p></div>
 <div class="fld"><label for="ccountry">Country</label><select id="ccountry" class="in" onchange="OB.r=+this.value;OB.c=REG[OB.r][4];OB.cur=REG[OB.r][3];OB.em=document.getElementById('cem').value;ob()">${REG.map((x,i)=>`<option value="${i}" ${OB.r==i?'selected':''}>${x[0]}</option>`).join('')}</select></div>
@@ -687,7 +712,7 @@ const obs=[
 <small class="mu" style="display:block;margin:4px 2px 0">No permission needed — tap Allow on Google's prompt when a bank transaction SMS arrives. Personal messages are never read.</small>
 <p class="mu" style="text-align:center;font-size:12.5px;margin:14px 8px 0">By creating an account you agree to our <a href="#" onclick="policyDoc('terms');return false">Terms of Service</a>, <a href="#" onclick="policyDoc('privacy');return false">Privacy Policy</a> and <a href="#" onclick="policyDoc('agreement');return false">User Agreement</a>.</p>
 <div class="bot"><button class="bt" id="cabtn" onclick="createAccount()">Create account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`},
-()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p><div style="margin-top:16px"><button class="gbtn" onclick="googleAuth()" aria-label="Continue with Google">${GI}<span>Continue with Google</span></button><div class="ordiv">or</div></div>
+()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Welcome back</h1><p class="mu">Sign in to FinSab to see your money, synced across devices.</p><div style="margin-top:16px"><button class="gbtn" onclick="googleAuth()" aria-label="Continue with Google">${GI}<span>Continue with Google</span></button><div class="ordiv">or</div></div>
 <div class="fld" style="margin-top:6px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
 <div class="fld"><label for="pw">Password</label><input id="pw" class="in" type="password" autocomplete="current-password" placeholder="Your password" value="" onkeydown="if(event.key=='Enter')emailAuth(false)"></div>
 <div class="bot"><button class="bt" onclick="emailAuth(false)">Sign in</button>
@@ -698,7 +723,7 @@ const obs=[
 ()=>`<div class="obx au"><h1>Enter the code</h1><p class="mu">Sent to ${esc(OB.c+' '+OB.pn)}</p><div class="grp" style="margin-top:22px"><input id="otp" class="in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==6)vf()"></div><div class="bot"><button class="bt" onclick="vf()">Verify and sign in</button><button class="ghost" onclick="OB.s=3;ob()">Change number</button>
 <button class="ghost" onclick="resendOtp()">Didn't get the code? Resend</button></div></div>`,
 ()=>{const E=!!(S.pf&&S.user),r=REG[OB.r]||REG[0],em=(S.user&&S.user.email)||OB.em||'';
-return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div>
+return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div>
 <h1>${E?'Edit profile':'Set up your profile'}</h1><p class="mu">${E?'Update your details below. Changes save to your account and sync to the cloud.':'Tell us a little about yourself to finish setting up FinSab.'}</p>
 <div class="stepbar"><i class="on"></i><i class="on"></i><i class="on"></i></div>
 <div class="avwrap"><div class="av" id="av" onclick="document.getElementById('pfphoto').click()" title="Change profile photo">${OB.photo?`<img src="${esc(OB.photo)}" alt="Profile photo">`:ini(OB.n||'F')}</div>
@@ -719,14 +744,14 @@ ${E?`<h6 style="margin-left:0">CHANGE PASSWORD</h6>
 <div class="fld"><label for="ccur">Currency</label><select id="ccur" class="in" onchange="OB.cur=this.value">${[...new Map(REG.map(x=>[x[3],x])).values()].map(x=>`<option value="${x[3]}" ${(OB.cur||r[3])==x[3]?'selected':''}>${x[3]} — ${x[1].trim()} (${x[0]})</option>`).join('')}</select><small class="mu" style="margin:5px 2px 0">Suggested from your country. You can change it anytime.</small></div>
 <div class="fld"><label for="clang">AI reply language</label><select id="clang" class="in" onchange="OB.l=this.value">${LANG.map(l=>`<option ${OB.l==l?'selected':''}>${l}</option>`).join('')}</select></div>
 <div class="bot"><button class="bt" id="epbtn" onclick="saveProfileEdit()">${E?'Save changes':'Get started'}</button>${E?'<button class="ghost" onclick="obx();render()">Cancel</button>':''}</div></div>`},
-()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Forgot password</h1><p class="mu">Enter the email you signed up with and we will send you a link to set a new password.</p>
+()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Forgot password</h1><p class="mu">Enter the email you signed up with and we will send you a link to set a new password.</p>
 ${OB.fpSent?`<div class="autonote"><span style="font-size:20px"></span><div><b>Reset link sent</b><br>We sent a password reset link to <b>${esc(OB.em)}</b>. Open the email and tap the link to choose a new password.</div></div>
 <div class="fpnote"><span style="font-size:20px"></span><div><b>Didn't get it?</b><br>If you don't receive the email within <b>1 minute</b>, check your <b>Spam</b> or <b>Junk</b> folder. If it landed in Spam, the link may not be clickable there — first mark it <b>“Not spam”</b>, then open it from your inbox and tap the link.</div></div>`:
 `<div class="fld" style="margin-top:14px"><label for="fpem">Email address</label><input id="fpem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}" onkeydown="if(event.key=='Enter')sendReset()"><p class="err" id="e-fpem"></p></div>
 <div class="fpnote"><span style="font-size:20px"></span><div>If you don't receive the email within <b>1 minute</b>, check your <b>Spam</b> or <b>Junk</b> folder. Links inside Spam may not be clickable until you mark the email <b>“Not spam”</b>.</div></div>`}
 <div class="bot">${OB.fpSent?'<button class="bt" onclick="sendReset(true)">Resend email</button>':'<button class="bt" id="fpbtn" onclick="sendReset()">Send reset link</button>'}
 <button class="ghost" onclick="OB.s=2;OB.fpSent=false;ob()">Back to sign in</button></div></div>`,
-()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Start with your mobile number — we'll text you a 6-digit verification code. No password to remember.</p>
+()=>`<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Start with your mobile number — we'll text you a 6-digit verification code. No password to remember.</p>
 <div class="fld" style="margin-top:16px"><label for="pn">Mobile number</label><div class="grp ph"><select id="cc" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="pn" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Mobile number" value="${esc(OB.pn||'')}" onkeydown="if(event.key=='Enter')sendOtp()"></div><p class="err" id="e-pn"></p></div>
 <div class="autonote"><span style="font-size:20px"></span><div>Your number is only used to sign you in securely. We never share it or send marketing messages.</div></div>
 <p class="mu" style="text-align:center;font-size:12.5px;margin:14px 8px 0">By creating an account you agree to our <a href="#" onclick="policyDoc('terms');return false">Terms of Service</a>, <a href="#" onclick="policyDoc('privacy');return false">Privacy Policy</a> and <a href="#" onclick="policyDoc('agreement');return false">User Agreement</a>.</p><div class="bot"><button class="bt" onclick="sendOtp()">Send OTP</button>
@@ -848,7 +873,7 @@ async function googleAuth(){if(OB.b)return;OB.b=1;
 const btn=document.querySelector('#ob .gbtn');
 document.querySelectorAll('#ob button').forEach(b=>b.disabled=true);
 setBusy(btn,'Opening Google…');
-try{const u=await Cloud.google();await fin(u)}
+try{const u=await Cloud.google();if(u&&u.pendingRedirect)return;await fin(u)}
 catch(e){OB.b=0;clearBusy(btn);if(btn)btn.innerHTML=GI+'<span>Continue with Google</span>';
 document.querySelectorAll('#ob button').forEach(b=>b.disabled=false);toast(erm(e))}}
 async function au(m){toast('Use Google or Email to sign in')}
@@ -1300,7 +1325,7 @@ S.set.pinSalt=newSalt();S.set.pinHash=await pinHash(pin,S.set.pinSalt);S.set.bio
 let lockShown=false,bgAt=0;
 function showLock(){if(lockShown||!S.set.bio||!S.user)return;lockShown=true;
 const d=document.createElement('div');d.className='lockov';d.id='lockov';
-d.innerHTML=`<img src="/logo.png" alt="FinSab" style="width:72px;height:72px;border-radius:20px">
+d.innerHTML=`<img src="logo.png" alt="FinSab" style="width:72px;height:72px;border-radius:20px">
 <h2>FinSab is locked</h2><p class="mu">Unlock to see your money.</p>
 <button class="bt" style="max-width:300px" onclick="tryBio()">Use fingerprint / face</button>
 <input id="pinent" class="in" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" style="max-width:300px;text-align:center;letter-spacing:.4em" oninput="if(this.value.length==4)tryPin()">
@@ -1335,7 +1360,7 @@ const GUIDE=[
 let gdStep=0,gdReplay=false;
 function showGuide(replay){gdStep=0;gdReplay=!!replay;const g=$('#guide');g.style.display='block';gdRender()}
 function gdRender(){const[_e,t,d,w]=GUIDE[gdStep],last=gdStep===GUIDE.length-1;
-$('#guide').innerHTML=`<div class="gdx"><div class="brand" style="margin-bottom:18px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div>
+$('#guide').innerHTML=`<div class="gdx"><div class="brand" style="margin-bottom:18px"><span class="orbit"><i></i><u></u><img src="logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div>
 <div class="gdcard" key="${gdStep}"><div class="gdic">${ic(['spark','bolt','scan','wallet','chart','target','repeat','spark','lock','chart','crown','doc'][gdStep]||'spark')}</div><h2>${t}</h2><p>${d}</p><span class="gdwhere">${w}</span></div>
 <div class="gddots">${GUIDE.map((_,i)=>`<i class="${i===gdStep?'on':''}"></i>`).join('')}</div>
 <div class="gdbot"><button class="bt" onclick="gdNext()">${last?'Start using FinSab':'Next →'}</button>
@@ -1637,6 +1662,7 @@ applyUiTheme();
 render();initUI();initFeatures();if(!S.pf||!S.user)ob();
 setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),520)}},620);
 /* Shared state bridge for module scripts (cloud.js) – do not remove */
+window.__finGoogleRedirect=async function(u){try{if(u&&u.uid)await fin(u)}catch(e){try{toast(erm(e))}catch(_){}}};
 window.ob = typeof ob === 'function' ? ob : window.ob;
 window.gdDone = typeof gdDone === 'function' ? gdDone : window.gdDone;
 window.showGuide = typeof showGuide === 'function' ? showGuide : window.showGuide;

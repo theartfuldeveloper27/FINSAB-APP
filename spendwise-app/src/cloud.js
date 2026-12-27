@@ -27,6 +27,8 @@ import {
   linkWithCredential,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   updatePhoneNumber,
   sendEmailVerification
 } from 'firebase/auth';
@@ -537,6 +539,12 @@ const Cloud = {
       const idToken = res && res.credential && res.credential.idToken;
       if (!idToken) throw new Error('Google sign-in did not return a token. Please try again');
       cred = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+    } else if (/iPhone|iPad|iPod/.test(navigator.userAgent || '') ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      // iOS Safari / home-screen PWA: popups are unreliable, use redirect.
+      // getRedirectResult() below completes sign-in when Google returns.
+      await signInWithRedirect(auth, new GoogleAuthProvider());
+      return { m: 'Google', pendingRedirect: true };
     } else {
       cred = await signInWithPopup(auth, new GoogleAuthProvider());
     }
@@ -883,6 +891,21 @@ const Cloud = {
 
 window.Cloud = Cloud;
 
+// Complete a Google redirect sign-in (iOS web/PWA) when returning from Google.
+if (auth && !nat) {
+  getRedirectResult(auth).then((res) => {
+    if (res && res.user) {
+      const u = res.user;
+      const info = { m: 'Google', email: u.email || '', uid: u.uid, name: u.displayName || '',
+        photo: u.photoURL || '', emailVerified: !!u.emailVerified,
+        isNew: !!(u.metadata && u.metadata.creationTime &&
+          Math.abs(Date.now() - Date.parse(u.metadata.creationTime)) < 300000) };
+      if (typeof window.__finGoogleRedirect === 'function') window.__finGoogleRedirect(info);
+    }
+  }).catch((e) => { try { console.warn('[FinSab] Google redirect result:', e && e.code); } catch (_) {} });
+}
+
+
 window.addEventListener('error', (e) => {
   try { Cloud.logError(e.message, e.error && e.error.stack); } catch (_) {}
 });
@@ -951,7 +974,7 @@ if (nat) {
     App.exitApp();
   });
 } else if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 }
 
 const sy = () => {
