@@ -656,7 +656,7 @@ const GI='<b style="font:700 21px system-ui;background:conic-gradient(from -45de
 APL='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
 CC=['+91','+1','+44','+971','+61','+65','+81','+49','+92','+880','+977','+94','+966','+974','+965','+60','+62','+63','+27','+234','+55','+52','+86','+82','+41','+64'];
 const obs=[
-()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['','Track everything','Expenses, income and transfers in seconds'],['','Synced & safe','Your data backed up to your cloud account'],['','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=7;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
+()=>`<div class="obx wl"><div style="text-align:center;margin-top:30px"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><div class="brand" style="justify-content:center;margin-top:12px"><b>Fin<i>Sab</i></b></div></div><p class="mu big" style="margin-top:10px">Know where every rupee goes.<br>Your money, beautifully organised.</p>${[['','Track everything','Expenses, income and transfers in seconds'],['','Synced & safe','Your data backed up to your cloud account'],['','AI that gets you','Instant summaries and smart answers']].map(([e,t,d])=>`<div class="ft"><span>${e}</span><div><b>${t}</b><small class="mu">${d}</small></div></div>`).join('')}<div class="bot"><button class="bt" onclick="OB.s=1;ob()">Create an account</button><button class="ghost" onclick="OB.s=2;ob()">Already have an account? <b>Sign in</b></button></div></div>`,
 ()=>{const r=REG[OB.r]||REG[0];return `<div class="obx au"><div class="brand"><span class="orbit"><i></i><u></u><img src="/logo.png" alt="FinSab logo"></span><b>Fin<i>Sab</i></b></div><h1>Create an account</h1><p class="mu">Just your email and a password. You can add your name and photo later in Edit profile.</p>
 <div class="fld" style="margin-top:14px"><label for="cem">Email address</label><input id="cem" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"><p class="err" id="e-cem"></p></div>
 <div class="fld"><label for="cpw">Password</label><input id="cpw" class="in" type="password" autocomplete="new-password" placeholder="At least 6 characters" value="${esc(OB.pw||'')}"><p class="err" id="e-cpw"></p></div>
@@ -670,9 +670,9 @@ const obs=[
 <div class="fld" style="margin-top:14px"><label for="em">Email address</label><input id="em" class="in" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(OB.em||'')}"></div>
 <div class="fld"><label for="pw">Password</label><input id="pw" class="in" type="password" autocomplete="current-password" placeholder="Your password" value="${esc(OB.pw||'')}" onkeydown="if(event.key=='Enter')emailAuth(false)"></div>
 <div class="bot"><button class="bt" onclick="emailAuth(false)">Sign in</button>
-<button class="ab" style="margin-top:10px" onclick="OB.s=3;ob()">Sign in with phone number</button>
+<button class="ab" style="margin-top:10px;opacity:.65" onclick="toast('Mobile OTP sign-in is coming soon. Please use email sign-in for now.')">Sign in with phone number · Coming soon</button>
 <button class="ghost" onclick="forgotPw()">Forgot password?</button>
-<button class="ghost" onclick="OB.s=7;ob()">New to FinSab? <b>Create an account</b></button></div></div>`,
+<button class="ghost" onclick="OB.s=1;ob()">New to FinSab? <b>Create an account</b></button></div></div>`,
 ()=>`<div class="obx au"><h1>Your phone number</h1><p class="mu">We'll text you a 6-digit verification code.</p><div class="grp ph" style="margin-top:22px"><select id="cc" aria-label="Country dial code">${CC.map(c=>`<option ${OB.c==c?'selected':''}>${c}</option>`).join('')}</select><input id="pn" class="in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" value="${esc(OB.pn||'')}" onkeydown="if(event.key=='Enter')sendOtp()"></div><div class="bot"><button class="bt" onclick="sendOtp()">Send code</button><button class="ghost" onclick="OB.s=2;ob()">Back to sign in</button></div></div>`,
 ()=>`<div class="obx au"><h1>Enter the code</h1><p class="mu">Sent to ${esc(OB.c+' '+OB.pn)}</p><div class="grp" style="margin-top:22px"><input id="otp" class="in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length==6)vf()"></div><div class="bot"><button class="bt" onclick="vf()">Verify and sign in</button><button class="ghost" onclick="OB.s=3;ob()">Change number</button>
 <button class="ghost" onclick="resendOtp()">Didn't get the code? Resend</button></div></div>`,
@@ -754,9 +754,9 @@ const data={n,dial,ph,em,r,cur,opw,pw,pwChange};
 const verifiedPh=(typeof linkedPhone=='function')?linkedPhone():'';
 if(ph&&dial+ph!==verifiedPh){window._pendingProfile=data;
 const d=document.createElement('div');d.className='mdl';d.id='mdl';
-d.innerHTML='<div class="bx"><h3>Verify your mobile number</h3><p>For your security, a new mobile number must be verified with an OTP before it is saved to your profile.</p>'+
-'<button class="bt" onclick="verifyPhoneForProfile()">Send OTP and verify</button>'+
-'<button class="ghost" onclick="saveProfileWithoutPhone()">Save other changes without the number</button>'+
+d.innerHTML='<div class="bx"><h3>Mobile OTP coming soon</h3><p>Mobile number verification is coming soon. You can save your other changes now and add your number when OTP launches.</p>'+
+'<button class="bt" onclick="saveProfileWithoutPhone()">Save other changes</button>'+
+''+
 '<button class="ghost" onclick="closeModal()">Cancel</button></div>';
 d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d);return}
 if(pwChange&&S.set&&S.set.pinHash){/* confirm with app PIN before completing */
@@ -964,7 +964,7 @@ return (at&&left?'<div class="lobanner"><b>Logout scheduled</b> — you will be 
 (u.m=='Phone'?''+esc(u.ph):u.m=='Email'?''+(u.email?esc(maskEmail(u.email)):'Signed in with email'):u.m?'Signed in with '+esc(u.m):'')+
 '</small><div class="mestats"><div>Net balance<b>'+R(tot)+'</b></div><div>Entries<b>'+S.tx.length+'</b></div><div>Wallets<b>'+S.acc.length+'</b></div></div></div>'+
 '<h6>PROFILE</h6><div class="grp"><div class="lr" onclick="OB=null;ob()"><span>'+ic('edit')+'Edit profile</span><small class="mu">'+g[0]+' · '+esc(P.code||'')+'</small><i>›</i></div></div>'+
-vPremiumRows()+vSecurity(at,left)+vSettings()+'<p class="mu" style="text-align:center;margin:18px 0 10px">FinSab v1.5.4 · by The Artful Developers</p><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min) — tap for options':'Log out')+'</span><i>›</i></div></div>'}
+vPremiumRows()+vSecurity(at,left)+vSettings()+'<p class="mu" style="text-align:center;margin:18px 0 10px">FinSab v1.5.5 · by The Artful Developers</p><div class="grp"><div class="lr" onclick="lo()" style="color:var(--exp)"><span>'+(at&&left?'Logout scheduled ('+left+' min) — tap for options':'Log out')+'</span><i>›</i></div></div>'}
 function initUI(){const P={tx:'M4 6h16M4 12h16M4 18h10',cal:'M3 8a3 3 0 013-3h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M8 3v4M16 3v4',st:'M12 3a9 9 0 109 9h-9z',bd:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',ac:'M3 9a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 10h18M16 15h2',ai:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'};
 document.querySelectorAll('nav button').forEach(b=>b.querySelector('span').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[b.dataset.t]}"/></svg>`);
 const nav=document.querySelector('nav'),gl=document.createElement('i');gl.className='gl';nav.prepend(gl);
@@ -1450,7 +1450,7 @@ row(ic('lock'),'App lock',S.set.bio?'On — fingerprint / face + PIN':'Off — a
 '<button class="tgl '+(S.set.bio?'on':'')+'" role="switch" aria-checked="'+!!S.set.bio+'" aria-label="App lock" onclick="bioToggle()"></button>')+
 row(ic('key'),'PIN',S.set.pinHash?'<span class="secok">Set</span> — saved securely to your account':'Not set — turn on App lock to set one','')+
 (ph?row(ic('phone'),'Mobile number','<span class="secok">Verified</span> · '+esc(maskPhone(ph)),'<span class="secok"></span>')
-:row(ic('phone'),'Mobile number','Not connected — connect for secure sign-in','<button class="bt" style="width:auto;padding:8px 16px" onclick="connectMobileSheet()">Connect</button>'))+
+:row(ic('phone'),'Mobile number','Mobile OTP is coming soon — email sign-in is active','<button class="bt" style="width:auto;padding:8px 16px;opacity:.65" onclick="toast(\'Mobile OTP is coming soon. Your email sign-in is active and secure.\')">Coming soon</button>'))+
 (em?row(ic('mail'),'Email',esc(maskEmail(em))+(emv?' · <span class="secok">Verified</span>':' · <span class="secwarn">Not verified</span>'),
 emv?'<span class="secok"></span>':'<button class="bt" style="width:auto;padding:8px 16px" onclick="resendVerifyEmail()">Verify</button>'):'')+
 
