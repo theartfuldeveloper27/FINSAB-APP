@@ -1,8 +1,148 @@
 rules_version = '2';
+
+// FinSab cloud data: every user can read/write ONLY their own subtree
+// (users/{uid}/**). On top of ownership, writes are validated so a
+// compromised or buggy client cannot store oversized or malformed
+// documents in an account. Shapes match spendwise-app/src/cloud.js.
 service cloud.firestore {
   match /databases/{db}/documents {
-    match /users/{uid}/{doc=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
     }
+    function str(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function optStr(d, k, max) {
+      return !(k in d) || d[k] == null || str(d[k], max);
+    }
+    function amount(v) {
+      return v is number && v > 0 && v <= 1000000000000;
+    }
+
+    // Profile document: users/{uid}
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(
+             ['profile', 'bud', 'tb', 'cats', 'settings',
+              'email', 'phone', 'updatedAt', 'sessionEpoch', 'sessionDevice'])
+        && (!('tb' in request.resource.data) || request.resource.data.tb is number)
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is number)
+        && (!('sessionEpoch' in request.resource.data) || request.resource.data.sessionEpoch is number)
+        && optStr(request.resource.data, 'email', 254)
+        && optStr(request.resource.data, 'phone', 20)
+        && optStr(request.resource.data, 'sessionDevice', 64)
+        && (!('profile' in request.resource.data)
+            || request.resource.data.profile == null
+            || (request.resource.data.profile is map
+                && optStr(request.resource.data.profile, 'name', 100)
+                && optStr(request.resource.data.profile, 'phone', 20)
+                // profile photo is a small data URL (256px JPEG) or a Google URL
+                && optStr(request.resource.data.profile, 'photo', 200000)))
+        && (!('bud' in request.resource.data) || request.resource.data.bud is map)
+        && (!('cats' in request.resource.data)
+            || request.resource.data.cats == null
+            || request.resource.data.cats is map)
+        && (!('settings' in request.resource.data)
+            || request.resource.data.settings == null
+            || request.resource.data.settings is map);
+    }
+
+    // Money entries: users/{uid}/entries/{id}
+    match /users/{uid}/entries/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(
+             ['id', 't', 'a', 'd', 'ac', 'to', 'c', 'n', 'tg',
+              'src', 'autoHash', 'smsHash', 'updatedAt'])
+        && request.resource.data.id == id
+        && request.resource.data.t in ['e', 'i', 't']
+        && amount(request.resource.data.a)
+        && str(request.resource.data.d, 10)
+        && request.resource.data.d.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && str(request.resource.data.ac, 64)
+        && optStr(request.resource.data, 'to', 64)
+        && optStr(request.resource.data, 'c', 80)
+        && optStr(request.resource.data, 'n', 500)
+        && optStr(request.resource.data, 'src', 20)
+        && optStr(request.resource.data, 'autoHash', 64)
+        && optStr(request.resource.data, 'smsHash', 64)
+        && (!('tg' in request.resource.data)
+            || (request.resource.data.tg is list
+                && request.resource.data.tg.size() <= 20))
+        && (!('updatedAt' in request.resource.data)
+            || request.resource.data.updatedAt is number);
+    }
+
+    // Wallets: users/{uid}/wallets/{id}
+    match /users/{uid}/wallets/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['id', 'n', 'b', 'updatedAt'])
+        && request.resource.data.id == id
+        && str(request.resource.data.n, 60)
+        && request.resource.data.b is number
+        && request.resource.data.b >= -1000000000000
+        && request.resource.data.b <= 1000000000000
+        && (!('updatedAt' in request.resource.data)
+            || request.resource.data.updatedAt is number);
+    }
+
+    // Recurring entries: users/{uid}/recurring/{id}
+    match /users/{uid}/recurring/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(
+             ['id', 'name', 'a', 't', 'c', 'ac', 'freq', 'next', 'end',
+              'n', 'paused', 'updatedAt'])
+        && request.resource.data.id == id
+        && str(request.resource.data.name, 80)
+        && amount(request.resource.data.a)
+        && request.resource.data.t in ['e', 'i']
+        && optStr(request.resource.data, 'c', 80)
+        && str(request.resource.data.ac, 64)
+        && request.resource.data.freq in ['daily', 'weekly', 'monthly', 'yearly']
+        && str(request.resource.data.next, 10)
+        && optStr(request.resource.data, 'end', 10)
+        && optStr(request.resource.data, 'n', 500)
+        && (!('paused' in request.resource.data)
+            || request.resource.data.paused is bool)
+        && (!('updatedAt' in request.resource.data)
+            || request.resource.data.updatedAt is number);
+    }
+
+    // Savings goals: users/{uid}/goals/{id}
+    match /users/{uid}/goals/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(
+             ['id', 'name', 'target', 'saved', 'deadline', 'icon', 'updatedAt'])
+        && request.resource.data.id == id
+        && str(request.resource.data.name, 80)
+        && amount(request.resource.data.target)
+        && request.resource.data.saved is number
+        && request.resource.data.saved >= -1000000000000
+        && request.resource.data.saved <= 1000000000000
+        && optStr(request.resource.data, 'deadline', 10)
+        && optStr(request.resource.data, 'icon', 20)
+        && (!('updatedAt' in request.resource.data)
+            || request.resource.data.updatedAt is number);
+    }
+
+    // Crash/error reports: users/{uid}/errors/{id} (no personal data)
+    match /users/{uid}/errors/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(
+             ['message', 'stack', 'version', 'at', 'ua'])
+        && str(request.resource.data.message, 300)
+        && str(request.resource.data.stack, 1200)
+        && str(request.resource.data.version, 20)
+        && request.resource.data.at is number
+        && str(request.resource.data.ua, 120);
+    }
+
+    // Everything else is denied by default.
   }
 }

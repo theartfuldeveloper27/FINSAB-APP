@@ -2,8 +2,10 @@
  * FinSab – Auth layer (Firebase Authentication only)
  *
  * Supported:
- *   - Phone Number + OTP  (Capacitor plugin + JS credential)
+ *   - Continue with Google (native picker + JS credential)
  *   - Email + Password    (Firebase JS SDK only)
+ *   - Phone Number + OTP  (code ready; UI shows Coming Soon until the
+ *     Firebase project has Blaze billing for SMS)
  *
  * Data: offline-first localStorage (key: paisapal1) + Firestore cloud sync
  * under users/{uid} (profile doc, entries/ and wallets/ subcollections),
@@ -145,12 +147,16 @@ function mapAuthError(e) {
     return 'SMS is not enabled for this country yet. Please use email sign-in' + suffix;
   if (/operation is not allowed|operation-not-allowed/i.test(s))
     return 'This sign-in method is not enabled yet. Please use email sign-in' + suffix;
-  if (/credential-already-in-use|phone-number-already-exists|account-exists-with-different/i.test(s))
+  if (/account-exists-with-different/i.test(s))
+    return 'This email is already registered with a different sign-in method. Sign in the way you first created the account';
+  if (/credential-already-in-use|phone-number-already-exists/i.test(s))
     return 'This mobile number is already linked to another FinSab account';
+  if (/popup-blocked/i.test(s)) return 'The sign-in window was blocked. Please try again';
+  if (/unauthorized-domain/i.test(s)) return 'Sign-in is not authorised for this app build yet. Please use email sign-in' + suffix;
   if (/provider-already-linked/i.test(s)) return 'A mobile number is already connected to this account';
   if (/network|unavailable|offline|failed to fetch/i.test(s)) return 'Network error. Check your connection and try again';
   if (/timeout/i.test(s)) return 'Sending the code took too long. Please try again';
-  if (/internal-error/i.test(s)) return 'Phone verification could not start. Please try again' + suffix;
+  if (/internal-error/i.test(s)) return 'Sign-in could not start. Please try again' + suffix;
   return 'Something went wrong. Please try again' + suffix;
 }
 
@@ -159,6 +165,11 @@ function mapAuthError(e) {
 let syncState = 'local'; // local | syncing | synced | pending | error
 let pushTimer = null;
 let syncing = false;
+let pushDirty = false;      // a change arrived while a push was running
+let pulledForUid = null;    // uid whose cloud data has been pulled this run
+let startInFlight = null;   // de-dupe overlapping startSync() calls
+let retryTimer = null;
+let retryDelay = 0;
 const HASH_KEY = 'finsabSyncHashes';
 function setSync(state) {
   syncState = state;
@@ -189,6 +200,14 @@ async function pullCloud() {
     const cur = arr.find((t) => t.id === d.id); if (cur) h[prefix + d.id] = hashOf(cur);
   });
   const h = hashes();
+  /* Remote deletions: if another device deleted an entry/wallet, remove the
+     local copy too — but only when the local copy is unchanged since the
+     last sync (hash match), so unsynced local edits are never lost. */
+  const remoteIds = (snap) => { const s = new Set(); snap.forEach((d) => s.add(d.id)); return s; };
+  const entIds = remoteIds(entSnap), walIds = remoteIds(walSnap);
+  S.tx = S.tx.filter((x) => entIds.has(x.id) || h['e:' + x.id] !== hashOf(x));
+  S.acc = S.acc.filter((x) => walIds.has(x.id) || h['w:' + x.id] !== hashOf(x));
+  if (!S.acc.length) S.acc = [{ id: 'a1', n: 'Cash', b: 0 }];
   mergeInto(S.rec, recSnap, 'r:');
   mergeInto(S.goals, goalSnap, 'g:');
   entSnap.forEach((d) => {
@@ -236,13 +255,21 @@ async function pullCloud() {
     }
   }
   saveHashes(h);
+  pulledForUid = uid;
   try { localStorage.setItem('paisapal1', JSON.stringify(S)); } catch (_) {}
   if (typeof window.render === 'function') window.render();
 }
 
 async function pushCloud() {
   const uid = uidNow();
-  if (!uid || !db || !window.S || syncing) { if (!uid) setSync('local'); return; }
+  if (!uid || !db || !window.S) { if (!uid) setSync('local'); return; }
+  if (syncing) { pushDirty = true; return; }
+  if (pulledForUid !== uid) {
+    /* First pull for this account has not finished: pushing now could
+       overwrite the cloud profile/settings with this device's empty
+       defaults. Pull first, then push. */
+    try { await pullCloud(); } catch (e) { setSync('pending'); scheduleRetry(); return; }
+  }
   syncing = true; setSync('syncing');
   try {
     const S = window.S; const h = hashes(); const now = Date.now(); const jobs = [];
@@ -280,30 +307,49 @@ async function pushCloud() {
       }
     }
     S.pfUpdatedAt = Math.max(now, (S.pfUpdatedAt || 0) + 1);
-    jobs.push(setDoc(doc(db, 'users', uid), {
-      profile: S.pf || null, bud: S.bud || {}, tb: S.tb || 0, cats: S.cats || null,
-      settings: S.set ? { ...S.set } : null, // includes salted PIN hash + guideSeen so returning users keep their PIN
-      email: (auth.currentUser && auth.currentUser.email) || null,
-      phone: (auth.currentUser && auth.currentUser.phoneNumber) || null,
-      updatedAt: S.pfUpdatedAt
-    }, { merge: true }));
+    const profDoc = { bud: S.bud || {}, tb: S.tb || 0, updatedAt: S.pfUpdatedAt };
+    if (S.pf) profDoc.profile = S.pf;
+    if (S.cats) profDoc.cats = S.cats;
+    if (S.set) profDoc.settings = { ...S.set }; // salted PIN hash + guideSeen: returning users keep their PIN
+    if (auth.currentUser && auth.currentUser.email) profDoc.email = auth.currentUser.email;
+    if (auth.currentUser && auth.currentUser.phoneNumber) profDoc.phone = auth.currentUser.phoneNumber;
+    jobs.push(setDoc(doc(db, 'users', uid), profDoc, { merge: true }));
     await Promise.all(jobs);
     saveHashes(h);
     try { localStorage.setItem('paisapal1', JSON.stringify(S)); } catch (_) {}
+    retryDelay = 0;
     setSync('synced');
   } catch (e) {
     console.warn('[FinSab] Cloud sync pending:', e && (e.code || e.message));
     setSync(navigator.onLine ? 'pending' : 'error');
-  } finally { syncing = false; }
+    scheduleRetry();
+  } finally {
+    syncing = false;
+    if (pushDirty) { pushDirty = false; pushCloud(); }
+  }
+}
+
+/* Retry a failed push with backoff (5s -> 15s -> 45s -> 2min cap). */
+function scheduleRetry() {
+  if (retryTimer) return;
+  retryDelay = retryDelay ? Math.min(retryDelay * 3, 120000) : 5000;
+  retryTimer = setTimeout(() => { retryTimer = null; if (uidNow()) pushCloud(); }, retryDelay);
 }
 
 async function startSync() {
-  try { Cloud.flushErrors(); } catch (_) {}
-  if (!uidNow()) { setSync('local'); return; }
-  if (!db) { setSync('pending'); return; }
-  setSync('syncing');
-  try { await pullCloud(); } catch (e) { console.warn('[FinSab] Cloud pull failed:', e && (e.code || e.message)); setSync('pending'); return; }
-  await pushCloud();
+  if (startInFlight) return startInFlight;
+  startInFlight = (async () => {
+    try { Cloud.flushErrors(); } catch (_) {}
+    if (!uidNow()) { setSync('local'); return; }
+    if (!db) { setSync('pending'); return; }
+    setSync('syncing');
+    try { await pullCloud(); } catch (e) {
+      console.warn('[FinSab] Cloud pull failed:', e && (e.code || e.message));
+      setSync('pending'); scheduleRetry(); return;
+    }
+    await pushCloud();
+  })();
+  try { await startInFlight; } finally { startInFlight = null; }
 }
 
 const Cloud = {
@@ -530,6 +576,9 @@ const Cloud = {
 
   async out() {
     outing = true;
+    pulledForUid = null; pushDirty = false;
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    retryDelay = 0;
     await clearPhoneListeners().catch(() => {});
     try { await FA.signOut(); } catch (_) {}
     if (auth) {
@@ -752,10 +801,14 @@ const Cloud = {
   /** Crash/error reporting: no personal or financial data, queued offline. */
   logError(message, stack) {
     try {
+      const scrub = (s) => String(s || '')
+        .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]')
+        .replace(/\+?\d[\d\s-]{8,}\d/g, '[number]')
+        .replace(/[A-Za-z0-9_-]{32,}/g, '[token]');
       const q = JSON.parse(localStorage.getItem('finsabErrors') || '[]');
-      q.push({ message: String(message || '').slice(0, 300),
-               stack: String(stack || '').slice(0, 1200),
-               version: '1.6.0', at: Date.now(),
+      q.push({ message: scrub(message).slice(0, 300),
+               stack: scrub(stack).slice(0, 1200),
+               version: '1.6.1', at: Date.now(),
                ua: (navigator.userAgent || '').slice(0, 120) });
       localStorage.setItem('finsabErrors', JSON.stringify(q.slice(-30)));
     } catch (_) {}
